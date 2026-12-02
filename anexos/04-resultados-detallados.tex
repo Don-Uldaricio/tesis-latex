@@ -1,0 +1,1081 @@
+\chapter{Resultados detallados}\label{chap:anexo-resultados}
+
+\providecommand{\Atwelve}{\ensuremath{\hat{A}_{12}}}
+
+Este anexo reúne el detalle de los resultados sintetizados en el Capítulo~\ref{chapter:resultados}: las tablas completas (mediana, IQR, valores $p$ y \Atwelve) y la descripción por \textit{dataset}. Se mantienen las convenciones estadísticas descritas en la Sección~\ref{sec:resultados-discusion}.
+
+%-------------------------------------
+\section{Selección del \textit{framework} de simulación}
+\label{sec:anexo-framework}
+
+La Tabla~\ref{tab:framework-mannwhitney-res} resume las diferencias entre \textit{snn-simulator} y cada competidor, en base a la mediana, junto con el valor \(p\) de la prueba Mann-Whitney U, con 30 ejecuciones. Las 18 comparaciones por pares (tres \textit{frameworks} por seis configuraciones) arrojan \(U = 0\) y separación total de las distribuciones, con \(p \approx 3{.}0 \times 10^{-11}\) en todos los casos. La comparación ANNarchy frente a NEST, no mostrada en la tabla, también resulta significativa a favor de ANNarchy en todas las configuraciones.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparaciones por pares mediante Mann-Whitney \(U\). Las diferencias corresponden a la mediana de \textit{snn-simulator} menos la del competidor.}
+\label{tab:framework-mannwhitney-res}
+\begin{tabular}{lrrrr}
+\toprule
+Config & $\Delta$ vs ANNarchy (ms) & $p$ & $\Delta$ vs NEST (ms) & $p$ \\
+\midrule
+ds1\_h10 & -113.85 & $<0.0001$ & -2374.07 & $<0.0001$ \\
+ds1\_h20 & -100.13 & $<0.0001$ & -2487.99 & $<0.0001$ \\
+ds4\_h10 &  -38.47 & $<0.0001$ &  -980.50 & $<0.0001$ \\
+ds4\_h20 &  -32.41 & $<0.0001$ & -1001.07 & $<0.0001$ \\
+ds3\_h10 & -165.10 & $<0.0001$ & -3832.01 & $<0.0001$ \\
+ds3\_h20 & -142.74 & $<0.0001$ & -3986.35 & $<0.0001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En cada una de las 18 comparaciones, \textit{snn-simulator} fue menor en las 900 combinaciones posibles de mediciones ($30\times30$), sin ningún caso de solapamiento.
+
+La Figura~\ref{fig:build_s_by_config} muestra el tiempo de construcción de la red por cada \textit{framework} en las seis configuraciones con 30 repeticiones en cada una. ANNarchy incurre además en un costo adicional de compilación Cython de aproximadamente 9{.}6–9{.}8 segundos por corrida. Las Tablas~\ref{tab:framework-evals-res} y~\ref{tab:framework-build-memory-res} detallan los tiempos de evaluación, construcción y memoria pico.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/plot_build_s_by_config.png}
+    \caption{Tiempo de construcción por configuración y \textit{framework}.}
+    \label{fig:build_s_by_config}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tiempo de evaluación de \textit{fitness} en milisegundos con \(K = 30\). La columna \textit{Tendencia} indica si la correlación de Spearman entre iteración y tiempo fue significativa ($p<0.05$); el detalle se encuentra en la Sección~\ref{sec:anexo-independencia}.}
+\label{tab:framework-evals-res}
+\begin{tabular}{llrrrl}
+\toprule
+Config & Framework & \(n\) & Media \(\pm\) DE (ms) & Mediana (ms) & Tendencia \\
+\midrule
+ds1\_h10 & snn-simulator & 30 & 44.40 \(\pm\) 1.15   & 44.09 & sí \\
+ds1\_h10 & ANNarchy      & 30 & 158.52 \(\pm\) 2.40  & 157.95 & no \\
+ds1\_h10 & NEST          & 30 & 2475.41 \(\pm\) 1043.56 & 2418.16 & sí \\ \hline
+ds1\_h20 & snn-simulator & 30 & 60.39 \(\pm\) 1.72   & 59.92 & sí \\
+ds1\_h20 & ANNarchy      & 30 & 160.60 \(\pm\) 2.91  & 160.05 & no \\
+ds1\_h20 & NEST          & 30 & 2601.42 \(\pm\) 1067.47 & 2547.92 & sí \\ \hline
+ds4\_h10 & snn-simulator & 30 & 39.15 \(\pm\) 0.60   & 39.05 & no \\
+ds4\_h10 & ANNarchy      & 30 & 77.62 \(\pm\) 0.53   & 77.52 & no \\
+ds4\_h10 & NEST          & 30 & 1023.46 \(\pm\) 323.54 & 1019.55 & sí \\ \hline
+ds4\_h20 & snn-simulator & 30 & 46.00 \(\pm\) 4.08   & 45.11 & no \\
+ds4\_h20 & ANNarchy      & 30 & 77.95 \(\pm\) 1.67   & 77.52 & no \\
+ds4\_h20 & NEST          & 30 & 1045.15 \(\pm\) 305.28 & 1046.18 & sí \\ \hline
+ds3\_h10 & snn-simulator & 30 & 90.25 \(\pm\) 0.91   & 90.09 & no \\
+ds3\_h10 & ANNarchy      & 30 & 254.58 \(\pm\) 2.97  & 255.19 & sí \\
+ds3\_h10 & NEST          & 30 & 3841.14 \(\pm\) 1545.16 & 3922.09 & sí \\ \hline
+ds3\_h20 & snn-simulator & 30 & 115.27 \(\pm\) 2.67  & 114.39 & no \\
+ds3\_h20 & ANNarchy      & 30 & 257.45 \(\pm\) 3.37  & 257.13 & no \\
+ds3\_h20 & NEST          & 30 & 3938.56 \(\pm\) 1489.22 & 4100.74 & sí \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tiempo de construcción y memoria pico por configuración y framework.}
+\label{tab:framework-build-memory-res}
+\begin{tabular}{llrr}
+\toprule
+Config & Framework & Construcción & Memoria pico \\
+\midrule
+ds1\_h10 & SNN-Simulator & 0.040 ms & 13.35 MB \\
+ds1\_h10 & ANNarchy      & 773.39 ms (+ 9.79 s compilación Cython) & 4.63 MB \\
+ds1\_h10 & NEST          & 3.04 ms  & 96.72 MB \\
+ds1\_h20 & SNN-Simulator & 0.053 ms & 13.35 MB \\
+ds1\_h20 & ANNarchy      & 762.32 ms (+ 9.69 s compilación) & 4.57 MB \\
+ds1\_h20 & NEST          & 3.33 ms  & 97.11 MB \\
+ds4\_h10 & SNN-Simulator & 0.072 ms & 13.35 MB \\
+ds4\_h10 & ANNarchy      & 760.77 ms (+ 9.74 s compilación) & 4.71 MB \\
+ds4\_h10 & NEST          & 5.21 ms  & 28.56 MB \\
+ds4\_h20 & SNN-Simulator & 0.180 ms & 13.35 MB \\
+ds4\_h20 & ANNarchy      & 768.38 ms (+ 9.69 s compilación) & 4.69 MB \\
+ds4\_h20 & NEST          & 5.62 ms  & 29.01 MB \\
+ds3\_h10 & SNN-Simulator & 0.037 ms & 13.35 MB \\
+ds3\_h10 & ANNarchy      & 766.97 ms (+ 9.64 s compilación) & 4.59 MB \\
+ds3\_h10 & NEST          & 3.51 ms  & 137.68 MB \\
+ds3\_h20 & SNN-Simulator & 0.059 ms & 13.35 MB \\
+ds3\_h20 & ANNarchy      & 764.19 ms (+ 9.82 s compilación) & 4.59 MB \\
+ds3\_h20 & NEST          & 3.89 ms  & 138.08 MB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diagnóstico de independencia entre iteraciones en el \textit{benchmark} de \textit{frameworks}}
+\label{sec:anexo-independencia}
+
+Esta sección detalla los resultados del diagnóstico de independencia descrito en la Sección~\ref{sec:benchmark-framework-metodologia}. Para cada combinación de configuración y \textit{framework} se calculó la correlación de Spearman $\rho$ entre el número de iteración (0 a 29) y el tiempo de evaluación \texttt{eval\_s}, marcando como \textit{tendencia} los casos con $p<0.05$. Los resultados se presentan en la Tabla~\ref{tab:anexo-spearman}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Correlación de Spearman entre el número de iteración y el tiempo de evaluación ($n=30$ por celda). Se marca \textit{tendencia} cuando $p<0.05$. En las dos celdas de NEST con $\rho=1.000$ el valor $p$ calculado es numéricamente nulo.}
+\label{tab:anexo-spearman}
+\begin{tabular}{llrrl}
+\toprule
+Config & Framework & $\rho$ & $p$ & Tendencia \\
+\midrule
+ds1\_h10 & snn-simulator & $-0.515$ & $3.6\times10^{-3}$  & sí \\
+ds1\_h10 & ANNarchy      & $-0.156$ & $0.409$             & no \\
+ds1\_h10 & NEST          & $0.9996$ & $2.9\times10^{-44}$ & sí \\ \hline
+ds1\_h20 & snn-simulator & $-0.399$ & $0.029$             & sí \\
+ds1\_h20 & ANNarchy      & $-0.031$ & $0.869$             & no \\
+ds1\_h20 & NEST          & $0.9991$ & $4.8\times10^{-40}$ & sí \\ \hline
+ds4\_h10 & snn-simulator & $0.093$  & $0.624$             & no \\
+ds4\_h10 & ANNarchy      & $-0.121$ & $0.525$             & no \\
+ds4\_h10 & NEST          & $0.9987$ & $1.4\times10^{-37}$ & sí \\ \hline
+ds4\_h20 & snn-simulator & $0.061$  & $0.750$             & no \\
+ds4\_h20 & ANNarchy      & $0.117$  & $0.537$             & no \\
+ds4\_h20 & NEST          & $0.9991$ & $4.8\times10^{-40}$ & sí \\ \hline
+ds3\_h10 & snn-simulator & $-0.253$ & $0.177$             & no \\
+ds3\_h10 & ANNarchy      & $-0.372$ & $0.043$             & sí \\
+ds3\_h10 & NEST          & $1.000$  & $\approx 0$         & sí \\ \hline
+ds3\_h20 & snn-simulator & $-0.294$ & $0.115$             & no \\
+ds3\_h20 & ANNarchy      & $-0.070$ & $0.715$             & no \\
+ds3\_h20 & NEST          & $1.000$  & $\approx 0$         & sí \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La tendencia de NEST es de signo positivo y de magnitud casi perfecta en las seis configuraciones, mientras que las tendencias detectadas en el simulador propio (\texttt{ds1\_h10} y \texttt{ds1\_h20}) y en ANNarchy (\texttt{ds3\_h10}) son de signo negativo y moderadas ($|\rho|\leq 0.52$). La Tabla~\ref{tab:anexo-nest-crecimiento} cuantifica el crecimiento de NEST: entre la primera y la última iteración de una misma corrida, el tiempo de evaluación se multiplica entre 2.8 y 5.5 veces. En las seis configuraciones el mínimo de NEST coincide con su primera iteración, es decir, el momento en que aún no se ha acumulado estado, y aun así es entre 12 y 17 veces mayor que el mínimo del simulador propio.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Crecimiento del tiempo de evaluación de NEST dentro de una corrida y comparación del mínimo de NEST con el del \textit{snn-simulator}.}
+\label{tab:anexo-nest-crecimiento}
+\begin{tabular}{lrrrr}
+\toprule
+Config & Iteración 0 (ms) & Iteración 29 (ms) & Factor de crecimiento & Mín.\ NEST / mín.\ \textit{snn-simulator} \\
+\midrule
+ds1\_h10 &  752.6 & 4106.7 & 5.46 & 17.1 \\
+ds1\_h20 &  859.9 & 4210.5 & 4.90 & 14.4 \\
+ds4\_h10 &  502.9 & 1547.3 & 3.08 & 12.9 \\
+ds4\_h20 &  540.9 & 1511.5 & 2.79 & 12.0 \\
+ds3\_h10 & 1345.5 & 6620.7 & 4.92 & 15.0 \\
+ds3\_h20 & 1485.2 & 6523.8 & 4.39 & 13.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como evidencia complementaria sobre el origen de la tendencia, se comparó la memoria pico de NEST entre dos corridas del mismo \textit{benchmark} que diferían únicamente en el número de repeticiones $K$. En una corrida previa, las configuraciones \texttt{ds3} se habían ejecutado con $K=15$ para acotar el tiempo total de medición, y posteriormente se aumentaron a $K=30$ para igualar el tamaño de muestra entre todas las configuraciones. Los valores de $K=15$ provienen del registro de esa corrida previa. En las configuraciones \texttt{ds1} y \texttt{ds4}, donde $K$ no cambió, la memoria de NEST se mantuvo idéntica entre ambas corridas. La Tabla~\ref{tab:anexo-nest-memoria} resume la comparación para \texttt{ds3}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Memoria pico de NEST en las configuraciones \texttt{ds3} al duplicar el número de repeticiones $K$.}
+\label{tab:anexo-nest-memoria}
+\begin{tabular}{lrrr}
+\toprule
+Config & Memoria con $K=15$ (MB) & Memoria con $K=30$ (MB) & Factor \\
+\midrule
+ds3\_h10 & 66.55 & 137.68 & 2.07 \\
+ds3\_h20 & 66.94 & 138.08 & 2.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La memoria de NEST creció de forma aproximadamente proporcional a $K$, mientras que la del \textit{snn-simulator} se mantuvo constante (13.35 MB, Tabla~\ref{tab:framework-build-memory-res}). Este patrón sugiere que NEST acumula estado entre evaluaciones sucesivas dentro de un mismo proceso, lo que es coherente con el aumento monótono del tiempo observado en la Tabla~\ref{tab:anexo-spearman}.
+
+\paragraph{Alcance y limitaciones.} La correlación de Spearman detecta tendencias monótonas, pero no otras formas de dependencia serial (por ejemplo, autocorrelación sin tendencia), por lo que el diagnóstico se interpreta como un aviso de validez y no como una prueba formal de independencia. Del mismo modo, el crecimiento de la memoria es una evidencia indirecta: respalda la existencia de acumulación de estado, pero no se identificó qué componente de NEST la produce ni se probó que sea la causa única del aumento del tiempo. En conjunto, los resultados son consistentes con una violación del supuesto de independencia entre iteraciones en NEST. Dado que el tiempo crece a lo largo de la corrida, los tiempos de NEST reportados son, si acaso, una subestimación de su costo en corridas largas, sin alterar la conclusión del \textit{benchmark}. Aislar el efecto, por ejemplo mediante un proceso nuevo de NEST por iteración, queda como trabajo futuro.
+
+%-------------------------------------
+\section{Búsqueda de hiperparámetros por \textit{dataset}}
+\label{sec:anexo-hiper}
+
+\subsection{\textit{Dataset} 1: Statlog Australian}
+
+Ambos algoritmos alcanzan un HV medio muy similar en sus mejores configuraciones: 0.8707 para MOEA-CKF y 0.8742 para S-NSGA-II. La diferencia principal es el codificador, Poisson en MOEA-CKF y TTFS en S-NSGA-II. Estas configuraciones se detallan en la Tabla~\ref{tab:hiper_mejor_config}, donde se observa además que los índices de distribución de cruce y mutación adoptan valores distintos entre algoritmos. Los parámetros de esparsidad (\texttt{disSM}, \texttt{proSM}, \texttt{sLower} y \texttt{sGap}) solo tienen efecto en S-NSGA-II; en MOEA-CKF no intervienen en la corrida, por lo que sus valores en la tabla no son informativos (Subsección~\ref{subsec:configuracion_evaluacion_presupuesto}).
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Hiperparámetros de la mejor configuración por algoritmo y \textit{dataset}. \texttt{max\_rate} y \texttt{refractory\_period} solo aplican al codificador Poisson. \texttt{disSM}, \texttt{proSM}, \texttt{sLower} y \texttt{sGap} solo tienen efecto en S-NSGA-II; para MOEA-CKF se marcan como n.a. (no aplica), ya que su valor muestreado no interviene en el algoritmo. El paso de integración ($dt=1.0$\,ms), la ventana de codificación (75\,ms) y la duración total de evaluación (150\,ms) se mantuvieron fijos en todos los estudios.}
+    \label{tab:hiper_mejor_config}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{lcccccccc}
+            \hline
+            Parámetro &
+            ds1-CKF &
+            ds1-NSGA &
+            ds2-CKF &
+            ds2-NSGA &
+            ds3-CKF &
+            ds3-NSGA &
+            ds4-CKF &
+            ds4-NSGA \\
+            \hline
+            disC   & 28.01 & 16.61 & 9.90  & 5.03  & 99.85 & 9.84  & 74.56 & 6.01  \\
+            disM   & 28.35 & 9.55  & 8.04  & 50.62 & 21.35 & 8.14  & 5.66  & 56.64 \\
+            proM   & 1.79  & 2.99  & 2.07  & 2.90  & 0.74  & 2.44  & 0.58  & 1.66  \\
+            disSM  & n.a.  & 35.44 & n.a.  & 61.71 & n.a.  & 63.25 & n.a.  & 82.44 \\
+            proSM  & n.a.  & 1.69  & n.a.  & 1.49  & n.a.  & 0.99  & n.a.  & 2.67  \\
+            sLower & n.a.  & 0.66  & n.a.  & 0.85  & n.a.  & 0.69  & n.a.  & 0.63  \\
+            sGap   & n.a.  & 0.23  & n.a.  & 0.30  & n.a.  & 0.27  & n.a.  & 0.05  \\
+            wScale & 34.75 & 13.63 & 8.99  & 44.41 & 36.96 & 16.42 & 27.12 & 40.27 \\
+            Codificador & Poisson & TTFS & TTFS & Poisson & TTFS & Poisson & TTFS & TTFS \\
+            max\_rate (Hz) & 148.45 & --- & --- & 56.65 & --- & 73.59 & --- & --- \\
+            refractory\_period (ms) & 1 & --- & --- & 3 & --- & 1 & --- & --- \\
+            \hline
+        \end{tabular}%
+    }
+\end{table}
+
+Las trayectorias de convergencia del HV medio por \emph{trial} muestran que el mejor valor acumulado de ambos estudios sobre el \textit{dataset} 1 se estabiliza antes del final de los 60 \textit{trials}: en S-NSGA-II el mejor \textit{trial} aparece en el número 17 y no se supera en los 42 siguientes, mientras que en MOEA-CKF se alcanza en el número 50 con una mejora marginal respecto del mejor valor previo (0.8700). Los \textit{trials} individuales, en cambio, siguen mostrando una dispersión alta hasta el final, ya que el muestreador continúa explorando regiones de bajo HV. Este comportamiento se ilustra en las Figuras~\ref{fig:ds1_convergencia_ckf} y~\ref{fig:ds1_convergencia_nsga}.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_MOEACKF_ds1.png}
+        \caption{HV medio por \textit{trial} en \texttt{ds1} para MOEA-CKF.}
+        \label{fig:ds1_convergencia_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_SNSGAII_ds1.png}
+        \caption{HV medio por \emph{trial} en \texttt{ds1} para S-NSGA-II.}
+        \label{fig:ds1_convergencia_nsga}
+    \end{subfigure}
+
+    \caption{Convergencia del hipervolumen entre ambos algoritmos para el \textit{dataset} 1.}
+    \label{fig:comparacion_hv_ds1}
+\end{figure}
+
+El análisis de importancia de hiperparámetros en \texttt{ds1} muestra que \texttt{wScale} concentra la mayor parte de la varianza explicada del HV en ambos algoritmos, de forma casi absoluta en MOEA-CKF (94.7\%) y más repartida en S-NSGA-II (53.7\%), donde \texttt{sLower} aporta una contribución secundaria relevante (31.8\%). Estas relaciones se muestran en las Figuras~\ref{fig:ds1_fanova_ckf} y~\ref{fig:ds1_fanova_nsga}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_MOEACKF_ds1.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds1} para MOEA-CKF.}
+        \label{fig:ds1_fanova_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_SNSGAII_ds1.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds1} para S-NSGA-II.}
+        \label{fig:ds1_fanova_nsga}
+    \end{subfigure}
+
+    \caption{Importancia de hiperparámetros en \texttt{ds1} para ambos algoritmos.}
+    \label{fig:importancia_hiper_ds1}
+\end{figure}
+
+\subsection{Dataset 2: Climate}
+
+
+Los mejores HV medios alcanzados en \texttt{ds2} son 0.9297 para MOEA-CKF y 0.9291 para S-NSGA-II. La configuración ganadora correspondió a TTFS en MOEA-CKF y Poisson en S-NSGA-II. Las Figuras~\ref{fig:ds2_convergencia_ckf} y~\ref{fig:ds2_convergencia_nsga} muestran la convergencia del HV medio por \emph{trial} para MOEA-CKF y S-NSGA-II en \texttt{ds2}, respectivamente. La gran mayoría de los \emph{trials} se concentra en una banda alta y estrecha entre 0.91 y 0.93 (55 de 60 en MOEA-CKF y 46 de 60 en S-NSGA-II); los restantes caen por debajo de 0.91, y en S-NSGA-II 13 de ellos quedan cerca de 0.63 o 0.80.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_MOEACKF_ds2.png}
+        \caption{Convergencia del HV medio por \emph{trial} en \texttt{ds2} para MOEA-CKF.}
+        \label{fig:ds2_convergencia_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_SNSGAII_ds2.png}
+        \caption{Convergencia del HV medio por \emph{trial} en \texttt{ds2} para S-NSGA-II.}
+        \label{fig:ds2_convergencia_nsga}
+    \end{subfigure}
+
+    \caption{Comparación de convergencia del hipervolumen entre ambos algoritmos para el \textit{Dataset} 2.}
+    \label{fig:comparacion_hv_ds2}
+\end{figure}
+
+El análisis fANOVA en \texttt{ds2} muestra que, al igual que en \texttt{ds1}, es \texttt{wScale} quien concentra casi toda la varianza explicada del HV en ambos algoritmos (95.9\% en MOEA-CKF, 96.2\% en S-NSGA-II), mientras que \texttt{architecture} queda con una importancia prácticamente nula (por debajo del 0.2\% en ambos algoritmos), consistente con que ninguna de las dos resulte claramente superior a la otra en este dataset (Tabla~\ref{tab:hv_por_dataset_resultados}). Esta relación se ilustra en las Figuras~\ref{fig:ds2_fanova_ckf} y~\ref{fig:ds2_fanova_nsga}.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_MOEACKF_ds2.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds2} para MOEA-CKF.}
+        \label{fig:ds2_fanova_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_SNSGAII_ds2.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds2} para S-NSGA-II.}
+        \label{fig:ds2_fanova_nsga}
+    \end{subfigure}
+
+    \caption{Importancia de hiperparámetros en \texttt{ds2} para ambos algoritmos.}
+    \label{fig:importancia_hiper_ds2}
+\end{figure}
+
+% Una limitación metodológica importante en \texttt{ds2} es la asimetría del espacio de búsqueda: a diferencia de \texttt{ds1}, \texttt{ds3} y \texttt{ds4}, donde los 60 \emph{trials} se reparten íntegramente entre dos arquitecturas competitivas, en \texttt{ds2} el mismo presupuesto se distribuye entre cuatro arquitecturas, lo que reduce el número efectivo de \emph{trials} invertidos en la región de arquitecturas de dos salidas. Por ejemplo, S-NSGA-II invierte 46 de 60 \emph{trials} en arquitecturas de dos salidas (40 + 6) frente a los 60 de 60 en los demás datasets; esto no invalida el resultado, pero conviene explicitarlo como una asimetría real en la eficiencia de la búsqueda, más que como una diferencia atribuible únicamente a la dificultad intrínseca del problema de clasificación.
+
+\subsection{\textit{Dataset} 3: Statlog German}
+
+En este dataset ambos algoritmos alcanzan un HV medio muy cercano, con S-NSGA-II por sobre MOEA-CKF (0.7550 frente a 0.7501). La Tabla~\ref{tab:hiper_mejor_config} muestra que ambas configuraciones difieren en varios hiperparámetros continuos, incluyendo \texttt{wScale} (36.96 en MOEA-CKF frente a 16.42 en S-NSGA-II). Los límites de esparsidad solo son relevantes para S-NSGA-II, que selecciona una banda inicial de esparsidad entre 0.69 y 0.96 (\texttt{sLower}$\approx$0.69); en MOEA-CKF esos hiperparámetros no tienen efecto.
+
+Las Figuras~\ref{fig:ds3_convergencia_ckf} y~\ref{fig:ds3_convergencia_nsga} ilustran las trayectorias de convergencia del HV medio por \emph{trial} en \texttt{ds3} para ambos algoritmos. Ambos estudios estabilizan su mejor valor acumulado antes del final de los 60 \emph{trials} (en el número 40 para MOEA-CKF y en el 24 para S-NSGA-II), pero MOEA-CKF muestra menos dispersión entre los \emph{trials} cercanos al final de la búsqueda: en los últimos 15 \emph{trials}, el rango intercuartílico del HV es de 0.0029 en MOEA-CKF frente a 0.0081 en S-NSGA-II, que además presenta valores aislados de hasta 0.64.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_MOEACKF_ds3.png}
+        \caption{Convergencia del HV medio por \emph{trial} en \texttt{ds3} para MOEA-CKF.}
+        \label{fig:ds3_convergencia_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_SNSGAII_ds3.png}
+        \caption{Convergencia del HV medio por \emph{trial} en \texttt{ds3} para S-NSGA-II.}
+        \label{fig:ds3_convergencia_nsga}
+    \end{subfigure}
+
+    \caption{Comparación de convergencia del hipervolumen entre ambos algoritmos para el \textit{Dataset} 3.}
+    \label{fig:comparacion_hv_ds3}
+\end{figure}
+
+En cuanto a la importancia de hiperparámetros, el análisis fANOVA en \texttt{ds3} muestra que \texttt{wScale} vuelve a ser el hiperparámetro más influyente para ambos algoritmos (82.4\% en MOEA-CKF, 89.8\% en S-NSGA-II), con \texttt{proSM} como contribución secundaria en MOEA-CKF (11.4\%); como este hiperparámetro no interviene en MOEA-CKF, esa importancia refleja variabilidad entre \textit{trials} y no un efecto real. Las Figuras~\ref{fig:ds3_fanova_ckf} y~\ref{fig:ds3_fanova_nsga} reflejan este patrón.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_MOEACKF_ds3.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds3} para MOEA-CKF.}
+        \label{fig:ds3_fanova_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_SNSGAII_ds3.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds3} para S-NSGA-II.}
+        \label{fig:ds3_fanova_nsga}
+    \end{subfigure}
+
+    \caption{Importancia de hiperparámetros en \texttt{ds3} para ambos algoritmos.}
+    \label{fig:importancia_hiper_ds3}
+\end{figure}
+
+\subsection{\textit{Dataset} 4: Connectionist Bench Sonar}
+
+En este dataset S-NSGA-II supera a MOEA-CKF por el margen más amplio de los cuatro estudios, con HV medio 0.8268 frente a 0.8008. Las arquitecturas ganadoras tienen codificación TTFS en ambos casos, pero difieren en varios hiperparámetros continuos, incluyendo \texttt{wScale} (27.12 en MOEA-CKF frente a 40.27 en S-NSGA-II).
+
+Las Figuras~\ref{fig:ds4_convergencia_ckf} y~\ref{fig:ds4_convergencia_nsga} muestran las curvas de HV medio por \emph{trial} en \texttt{ds4}, evidenciando comportamientos distintos entre algoritmos. En S-NSGA-II el mejor valor acumulado se alcanza temprano (\emph{trial} 11) y no se supera después. En MOEA-CKF, en cambio, el mejor \emph{trial} es el último de la búsqueda (el número 59, que sube el mejor valor de 0.790 a 0.8008), por lo que su búsqueda no llegó a estabilizarse dentro de los 60 \emph{trials}. En los últimos 15 \emph{trials}, el HV medio es de 0.749 en MOEA-CKF y 0.774 en S-NSGA-II.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_MOEACKF_ds4.png}
+        \caption{Convergencia del HV medio por \emph{trial} en \texttt{ds4} para MOEA-CKF.}
+        \label{fig:ds4_convergencia_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/convergencia_SNSGAII_ds4.png}
+        \caption{Convergencia del HV medio por \emph{trial} en \texttt{ds4} para S-NSGA-II.}
+        \label{fig:ds4_convergencia_nsga}
+    \end{subfigure}
+
+    \caption{Comparación de convergencia del hipervolumen entre ambos algoritmos para el \textit{Dataset} 4.}
+    \label{fig:comparacion_hv_ds4}
+\end{figure}
+
+El análisis fANOVA en \texttt{ds4} muestra una repartición de importancia más equilibrada y divergente entre algoritmos que en el resto de los datasets: en MOEA-CKF domina \texttt{architecture} (52.7\%), seguido de \texttt{wScale} (32.7\%), mientras que en S-NSGA-II la contribución se reparte principalmente entre \texttt{wScale} (35.9\%) y \texttt{sGap} (35.1\%), con \texttt{sLower} (8.4\%) y \texttt{architecture} (7.9\%) como aportes secundarios. Estos patrones se visualizan en las Figuras~\ref{fig:ds4_fanova_ckf} y~\ref{fig:ds4_fanova_nsga}.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_MOEACKF_ds4.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds4} para MOEA-CKF.}
+        \label{fig:ds4_fanova_ckf}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/importancia_SNSGAII_ds4.png}
+        \caption{Importancia de hiperparámetros (fANOVA) en \texttt{ds4} para S-NSGA-II.}
+        \label{fig:ds4_fanova_nsga}
+    \end{subfigure}
+
+    \caption{Importancia de hiperparámetros en \texttt{ds4} para ambos algoritmos.}
+    \label{fig:importancia_hiper_ds4}
+\end{figure}
+
+
+%-------------------------------------
+\section{Comparación de MOEA-CKF y S-NSGA-II por \textit{dataset}}
+\label{sec:anexo-comparacion}
+
+\subsection{Hipervolumen}\label{sec:hv}
+
+Esta sección detalla, por \textit{dataset}, los resultados de la Tabla~\ref{tab:hv-summary}.
+
+\paragraph{Dataset 1: Statlog Australian}\label{sec:ds1}\label{sec:ds1-hv}
+La prueba de Wilcoxon signed-rank arroja una diferencia significativa entre ambos algoritmos, que se mantiene tras la corrección. Esta diferencia se refleja también corrida por corrida: MOEA-CKF superó a S-NSGA-II en 22 de las 31 corridas pareadas (71.0\%), sin empates, lo que corresponde a un efecto a favor de MOEA-CKF.
+
+En este \textit{dataset}, MOEA-CKF obtiene un HV estadísticamente superior al de S-NSGA-II, con un tamaño de efecto de moderado a grande ($\Atwelve=0.710$). MOEA-CKF es además mucho más consistente entre corridas: la desviación estándar del HV de S-NSGA-II ($0.0392$) es unas 27 veces la de MOEA-CKF ($0.0015$), y la corrida más baja de S-NSGA-II ($0.778$) queda muy por debajo del mínimo de MOEA-CKF ($0.869$).
+
+\paragraph{Dataset 2: Climate}\label{sec:ds2}\label{sec:ds2-hv}
+Existe una diferencia significativa entre ambos algoritmos, que se mantiene tras corrección, aunque de magnitud pequeña: MOEA-CKF superó a S-NSGA-II en 20 de las 31 corridas (64.5\%). La diferencia mediana es de apenas $0.0021$, la más pequeña entre los tres datasets con diferencia significativa, y S-NSGA-II se muestra extremadamente concentrado en torno a su mediana (IQR de solo $0.0001$), mientras que MOEA-CKF exhibe una dispersión bastante mayor (IQR de $0.0042$) pese a tener la mediana más alta.
+
+\paragraph{Dataset 3: Statlog German}\label{sec:ds3}\label{sec:ds3-hv}
+No se encuentra una diferencia significativa entre ambos algoritmos, lo que se mantiene tras corrección. MOEA-CKF superó a S-NSGA-II en 20 de las 31 corridas (64.5\%), pero la diferencia mediana es pequeña ($0.0043$) y las medianas de ambos quedan dentro del rango intercuartílico del otro. En conjunto, no hay evidencia suficiente de una diferencia real entre ambos algoritmos en HV para este dataset, pese a que MOEA-CKF gane más seguido corrida por corrida.
+
+\paragraph{Dataset 4: Sonar}\label{sec:ds4}\label{sec:ds4-hv}
+Existe una diferencia significativa entre ambos algoritmos, que se mantiene tras corrección ($p_{\text{holm}}=0.0254$), menos marcada que la de \texttt{ds1}. S-NSGA-II superó a MOEA-CKF en 22 de las 31 corridas (71.0\%), lo que corresponde a un efecto a favor de S-NSGA-II.
+
+Este es el único dataset donde se invierte el patrón observado en los tres anteriores: S-NSGA-II supera a MOEA-CKF de forma significativa. Es, además, el dataset con mayor dispersión entre corridas para MOEA-CKF (DE$=0.0326$, con 60 características), mientras que S-NSGA-II presenta ahí una dispersión menor ($0.0256$) que en \texttt{ds1} ($0.0392$).
+
+\subsection{Frentes de Pareto}
+\label{sec:fronts}
+
+En la Tabla \ref{tab:fronts-all-datasets} se muestran los resultados de la soluciones de los frentes obtenidos por cada combinación de algoritmo y \textit{dataset}. La tabla fue construida usando la solución de menor error de entrenamiento por cada una de las 31 corridas.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Indicadores de la solución de mejor exactitud por corrida para ambos algoritmos en los cuatro \textit{datasets} en base a la mediana [IQR]. El asterisco (*) indica diferencias estadísticamente significativas, marcando el algoritmo con mejor rendimiento estadístico.}
+\label{tab:fronts-all-datasets}
+
+\begin{tabular}{@{}cl|p{3.5cm}p{3.5cm}|cc@{}}
+\toprule
+\textbf{\textit{Dataset}} &
+\textbf{Indicador} &
+\textbf{MOEA-CKF} &
+\textbf{S-NSGA-II} &
+\textbf{$p$ (Wilcoxon)} &
+\Atwelve \\
+\midrule
+
+\multirow{3}{*}{1}& Complejidad &
+$0.0118\ [0.0088,\,0.0132]$ &
+$0.0118\ [0.0074,\,0.0154]$ &
+$0.5962$ & 0.581 \\
+
+& Error &
+\cellcolor{gray!20}$0.1413\ [0.1395,\,0.1413]$ &
+$0.1685\ [0.1395,\,0.2310]$ &
+$3.10\times10^{-4}$* & 0.290 \\
+
+& Frente &
+$6\ [5,\,7]$ &
+$5\ [4,\,7]$ &
+$0.4246$ & 0.645 \\
+\midrule
+
+\multirow{3}{*}{2}& Complejidad &
+$0.0202\ [0.0107,\,0.0339]$ &
+\cellcolor{gray!20}$0.0024\ [0.0024,\,0.0048]$ &
+$2.86\times10^{-6}$* & 0.919 \\
+
+& Error &
+\cellcolor{gray!20}$0.0764\ [0.0741,\,0.0787]$ &
+$0.0787\ [0.0787,\,0.0787]$ &
+$0.0136$* & 0.306 \\
+
+& Frente &
+\cellcolor{gray!20}$5\ [5,\,6]$ &
+$3\ [2.5,\,4]$ &
+$4.40\times10^{-6}$* & 0.903 \\
+\midrule
+
+\multirow{3}{*}{3}& Complejidad &
+$0.0120\ [0.0074,\,0.0255]$ &
+\cellcolor{gray!20}$0.0028\ [0.0019,\,0.0037]$ &
+$3.86\times10^{-6}$* & 0.952 \\
+
+& Error &
+$0.2675\ [0.2581,\,0.2762]$ &
+$0.2725\ [0.2675,\,0.2750]$ &
+$0.1037$ & 0.355 \\
+
+& Frente &
+\cellcolor{gray!20}$8\ [5.5,\,10]$ &
+$3\ [3,\,4]$ &
+$5.26\times10^{-6}$* & 0.935 \\
+\midrule
+
+\multirow{3}{*}{4}& Complejidad &
+$0.0492\ [0.0167,\,0.0879]$ &
+$0.0393\ [0.0333,\,0.0617]$ &
+$0.2167$ & 0.548 \\
+
+& Error &
+$0.2096\ [0.1856,\,0.2216]$ &
+\cellcolor{gray!20}$0.1916\ [0.1707,\,0.2156]$ &
+$0.0216$* & 0.677 \\
+
+& Frente &
+$10\ [7,\,11.5]$ &
+\cellcolor{gray!20}$11\ [9.5,\,14]$ &
+$0.0282$* & 0.371 \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Atwelve\ se reporta en el mismo sentido que en la Tabla~\ref{tab:hv-summary} (un \Atwelve\ alto significa que MOEA-CKF tiene mayor complejidad o mayor error, no necesariamente que "gane"). En \texttt{ds4}, tanto la diferencia de error como la de tamaño de frente son significativas antes de corrección pero dejan de serlo tras Holm-Bonferroni ($p_{\text{holm}}=0.086$ en ambos casos); se reportan igual en el texto por transparencia, marcando explícitamente que no sobreviven la corrección.
+
+\paragraph{Dataset 1: Statlog Australian}\label{sec:ds1-fronts}
+De los tres indicadores, solo la diferencia de error resulta significativa (y se mantiene tras corrección); complejidad y tamaño de frente no muestran diferencias estadísticamente distinguibles entre algoritmos.
+
+El 42.9\% de los puntos del frente combinado de S-NSGA-II están cubiertos (dominados o igualados) por el de MOEA-CKF, y el 40.0\% de los de MOEA-CKF por el de S-NSGA-II (Figura~\ref{fig:combined-front-ds1}): una cobertura mutua casi simétrica, coherente con que la complejidad y el tamaño de frente no difieran significativamente entre ambos.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds1_combined_front.png}
+        \caption{Frente combinado (unión no dominada de las 31 corridas) de MOEA-CKF vs.\ S-NSGA-II, \textit{dataset} 1.}
+        \label{fig:combined-front-ds1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds1_complexity_bands.png}
+        \caption{Error de entrenamiento mediano por banda de complejidad, \textit{dataset} 1.}
+        \label{fig:complexity-bands-ds1}
+    \end{subfigure}
+
+    \caption{Frente combinado y bandas de complejidad para \textit{dataset} 1.}
+    \label{fig:frente-bandas-ds1}
+\end{figure}
+
+Los deciles sobre el pool de puntos crudos de ambos algoritmos son mostrados en la Figura~\ref{fig:complexity-bands-ds1}. MOEA-CKF obtiene un error mediano menor que S-NSGA-II en la mayoría de las bandas, salvo en una franja de complejidad baja-media ($\sim0.0015$–$0.0044$), donde S-NSGA-II es mejor (p.\,ej.\ $0.251$ vs.\ $0.304$). La distribución de puntos por banda es similar en conjunto, con diferencias locales (por ejemplo, MOEA-CKF concentra 31 puntos frente a 12 de S-NSGA-II en la banda $0.0044$–$0.0059$, y S-NSGA-II 23 frente a 9 en la banda de mayor complejidad), consistente con la ausencia de diferencia significativa en complejidad y tamaño de frente.
+
+\paragraph{Dataset 2: Climate.}\label{sec:ds2-fronts}
+Complejidad y tamaño de frente son significativos y se mantienen tras corrección; el error de las mejores redes también es significativo, aunque con una diferencia mediana pequeña ($0.0764$ vs.\ $0.0787$). En cuanto a complejidad, S-NSGA-II encuentra redes de mejor exactitud considerablemente más pequeñas que MOEA-CKF ($\Atwelve=0.919$), a costa de un error de entrenamiento ligeramente mayor ($0.0787$ frente a $0.0764$), diferencia pequeña pero significativa tras corrección y a favor de MOEA-CKF. Este último necesita, en cambio, redes más densas y más variables, y retiene además un frente más grande (mediana 5 frente a 3). La cobertura de los frentes combinados no es simétrica: el 33.3\% de los puntos del frente de S-NSGA-II están cubiertos (dominados o igualados) por el de MOEA-CKF, y el 42.9\% de los de MOEA-CKF por el de S-NSGA-II (Figura~\ref{fig:combined-front-ds2}).
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds2_combined_front.png}
+        \caption{Frente combinado (unión no dominada de las 31 corridas) de MOEA-CKF vs.\ S-NSGA-II, \textit{dataset} 2.}
+        \label{fig:combined-front-ds2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds2_complexity_bands.png}
+        \caption{Error de entrenamiento mediano por banda de complejidad, \textit{dataset} 2.}
+        \label{fig:complexity-bands-ds2}
+    \end{subfigure}
+
+    \caption{Frente combinado y bandas de complejidad para \textit{dataset} 2.}
+    \label{fig:frente-bandas-ds2}
+\end{figure}
+
+Los deciles sobre el pool de puntos crudos de ambos algoritmos son mostrados en la Figura \ref{fig:complexity-bands-ds2}. S-NSGA-II prácticamente no tiene puntos más allá de la banda de complejidad $0.0060$–$0.0143$ (un solo punto de 31 corridas cae ahí, y ninguno en la banda superior): sus corridas concentran casi toda su masa en las bandas de menor complejidad, mientras que MOEA-CKF se extiende hasta $\sim0.09$. En la banda de complejidad más baja distinta de cero, MOEA-CKF tiene un error mediano algo mayor que S-NSGA-II ($0.0856$ vs.\ $0.0787$); de ahí en adelante ambos alcanzan errores prácticamente idénticos ($0.0810$ en la banda siguiente y $0.0787$ en las restantes), de modo que la ventaja de S-NSGA-II en esta zona es sobre todo de complejidad, no de error.
+
+\paragraph{Dataset 3: Statlog German.}\label{sec:ds3-fronts}
+Complejidad y tamaño de frente son significativos y se mantienen tras corrección; la diferencia de error, en cambio, no es significativa. S-NSGA-II incurre en menos complejidad en sus mejores redes, con un error estadísticamente indistinguible del de MOEA-CKF, pero retiene frentes sustancialmente más pequeños (mediana 3 frente a 8, $\Atwelve=0.935$).
+
+Como se observa en la Figura~\ref{fig:combined-front-ds3}, el $20.0\%$ de las soluciones del frente combinado de S-NSGA-II (5 puntos) están cubiertas (dominadas o igualadas) por alguna solución de MOEA-CKF. De manera recíproca, S-NSGA-II cubre el $50.0\%$ de las soluciones del frente combinado de MOEA-CKF (10 puntos): pese a que MOEA-CKF tiene el doble de puntos, es su propio frente el más cubierto por el del otro algoritmo, no al revés.
+
+% Este comportamiento sugiere que ninguno de los algoritmos domina de forma concluyente al otro en toda la región de interés. Más bien, ambos conservan soluciones competitivas en distintas zonas del frente de Pareto, aunque S-NSGA-II presenta una mayor capacidad para generar alternativas no dominadas y, con ello, una representación más extensa entre complejidad estructural y error de clasificación.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds3_combined_front.png}
+        \caption{Frente combinado (unión no dominada de las 31 corridas) de MOEA-CKF vs.\ S-NSGA-II, \textit{dataset} 3.}
+        \label{fig:combined-front-ds3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds3_complexity_bands.png}
+        \caption{Error de entrenamiento mediano por banda de complejidad, \textit{dataset} 3.}
+        \label{fig:complexity-bands-ds3}
+    \end{subfigure}
+
+    \caption{Frente combinado y bandas de complejidad para \textit{dataset} 3.}
+    \label{fig:frente-bandas-ds3}
+\end{figure}
+
+La distribución del error según bandas de complejidad se presenta en la Figura~\ref{fig:complexity-bands-ds3}. En la banda de complejidad nula ambos algoritmos son prácticamente idénticos. Desde $\approx0.001$ y hasta $\approx0.0065$, S-NSGA-II obtiene errores consistentemente menores que MOEA-CKF, aunque con muestras cada vez más pequeñas a medida que sube la complejidad; de ahí en adelante los pocos puntos restantes de S-NSGA-II (2–3 por banda) quedan cerca de MOEA-CKF, y solo este último alcanza la banda de mayor complejidad ($>0.0445$, 37 puntos).
+
+\paragraph{\textit{Dataset} 4: Sonar}\label{sec:ds4-fronts}
+
+De los tres indicadores, complejidad no resulta significativa; error y tamaño de frente sí lo son antes de corrección, pero ninguno de los dos sobrevive Holm-Bonferroni (ver nota bajo la Tabla~\ref{tab:fronts-all-datasets}). Con esa salvedad, S-NSGA-II tiende a redes con menor error y frentes algo más grandes que MOEA-CKF.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds4_combined_front.png}
+        \caption{Frente combinado (unión no dominada de las 31 corridas) de MOEA-CKF vs.\ S-NSGA-II, \textit{dataset} 4.}
+        \label{fig:combined-front-ds4}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds4_complexity_bands.png}
+        \caption{Error de entrenamiento mediano por banda de complejidad, \textit{dataset} 4.}
+        \label{fig:complexity-bands-ds4}
+    \end{subfigure}
+
+    \caption{Frente combinado y bandas de complejidad para \textit{dataset} 4.}
+    \label{fig:frente-bandas-ds4}
+\end{figure}
+
+El 84.6\% de las soluciones del frente combinado de MOEA-CKF (13 puntos) están cubiertas (dominadas o igualadas) por alguna solución del frente de S-NSGA-II (14 puntos). Al revés, solo el 21.4\% de las soluciones de S-NSGA-II están cubiertas por alguna solución de MOEA-CKF. Es el resultado más asimétrico de los cuatro datasets y va en el mismo sentido que el observado en \texttt{ds3}, donde también es el frente de MOEA-CKF el más cubierto por el de S-NSGA-II, aunque con una asimetría mucho menor (Figura~\ref{fig:combined-front-ds4}).
+
+S-NSGA-II presenta un error menor que MOEA-CKF en la mayor parte del rango de complejidad (Figura \ref{fig:complexity-bands-ds4}), con MOEA-CKF por delante únicamente en las tres bandas de menor complejidad (hasta $\approx0.0044$); a partir de ahí S-NSGA-II obtiene un error menor o igual de forma sostenida hasta la banda de mayor complejidad, donde alcanza el menor error ($0.162$ frente a $0.228$), aunque con una muestra mucho menor de puntos (9 frente a 59 de MOEA-CKF). La ventaja de S-NSGA-II en este dataset es amplia y se concentra en la región de complejidad media a alta, mientras que MOEA-CKF solo es preferible en el extremo más esparso y es quien concentra la mayor parte de los puntos en la banda de mayor complejidad.
+
+\subsection{Convergencia}\label{sec:convergencia}
+
+\begin{figure}[htbp]
+    \centering
+
+    % Fila 1
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds1_convergence.png}
+        \caption{Curva de convergencia, \textit{dataset} 1.}
+        \label{fig:convergence-ds1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds2_convergence.png}
+        \caption{Curva de convergencia, \textit{dataset} 2.}
+        \label{fig:convergence-ds2}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+
+    % Fila 2
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds3_convergence.png}
+        \caption{Curva de convergencia \textit{dataset} 3.}
+        \label{fig:convergence-ds3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ds4_convergence.png}
+        \caption{Curva de convergencia \textit{dataset} 4.}
+        \label{fig:convergence-ds4}
+    \end{subfigure}
+
+    \caption{Comparación de las curvas de convergencia para los cuatro \textit{datasets}.}
+    \label{fig:cuadrante}
+\end{figure}
+
+\paragraph{\textit{Dataset} 1: Statlog Australian}\label{sec:ds1-convergencia}
+
+Según la Figura~\ref{fig:convergence-ds1}, MOEA-CKF converge más rápido al comienzo: sube abruptamente y se estabiliza cerca de $\text{FE}\approx3000$-$5000$ en $\text{HV}\approx0.87$. S-NSGA-II, en cambio, arranca más bajo y asciende de forma escalonada, sin llegar a superar el \textit{plateau} de MOEA-CKF y terminando establemente por debajo, en $\text{HV}\approx0.845$.
+
+En las 31 corridas, MOEA-CKF alcanza el 95\% de su propio HV final antes que S-NSGA-II, siendo la diferencia significativa tras corrección. MOEA-CKF en este dataset es más rápido para llegar a su techo como y el que alcanza el techo más alto (Sección~\ref{sec:ds1-hv}).
+
+% \begin{table}[htbp]
+% \centering
+% \small
+% \caption{FE aproximado hasta alcanzar el 95\% del HV final de cada corrida, dataset 1.}
+% \label{tab:convergence-speed-ds1}
+% \begin{tabular}{@{}lc}
+% \toprule
+% \textbf{Grupo} & \textbf{Mediana [IQR]} \\
+% \midrule
+% MOEA-CKF & $1212.1\ [969.7,\,1515.2]$ \\
+% S-NSGA-II & $5226.1\ [5025.1,\,6733.7]$ \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\paragraph{Dataset 2: Climate}\label{sec:ds2-convergencia}
+
+En las 31 corridas de \textbf{ambos} algoritmos, la población inicial (generación 0) ya alcanza el 90\% del HV final en la mediana, sin diferencia significativa entre algoritmos en ese umbral. Al 95\% sí aparece una diferencia pequeña pero significativa tras corrección: S-NSGA-II llega más consistentemente ya en $\text{FE}\approx0$. 
+% (mediana y IQR completos en 0), mientras que el IQR superior de MOEA-CKF llega hasta FE$\approx127$, es decir, unas pocas corridas de MOEA-CKF tardan algo más en estabilizarse. Esto es consistente con que Climate sea, para ambos algoritmos, un problema comparativamente \textit{saturado}: el margen de mejora sobre la población inicial es pequeño, de modo que la velocidad de convergencia aquí mide más bien qué tan rápido se estabiliza la búsqueda que una carrera real de optimización.
+
+\paragraph{Dataset 3: Statlog German}\label{sec:ds3-convergencia}
+
+La curva (Figura~\ref{fig:convergence-ds3}) muestra a S-NSGA-II arrancando más bajo ($\sim0.709$) y ascendiendo con pendiente más pronunciada al inicio, superando a MOEA-CKF cerca de $\text{FE}\approx1000$ y manteniéndose por encima de él hasta aproximadamente $\text{FE}\approx24000$. A partir de ahí MOEA-CKF lo alcanza y termina con una mediana de HV algo mayor al final del presupuesto, con una banda de incertidumbre que se ensancha hacia el final y se solapa ampliamente con la de S-NSGA-II.
+
+A diferencia de \texttt{ds1} y \texttt{ds2}, la diferencia de velocidad de convergencia al 95\% no es significativa aquí, aunque la mediana de MOEA-CKF sigue siendo menor que la de S-NSGA-II. Al umbral del 90\% ambos algoritmos alcanzan ese nivel ya en la generación 0 en las 31 corridas, por lo que no hay evidencia de diferencia en ese umbral más laxo.
+
+\paragraph{Dataset 4: Sonar}\label{sec:ds4-convergencia}
+
+Según la Figura~\ref{fig:convergence-ds4}, S-NSGA-II asciende de forma más pronunciada desde el inicio y supera a MOEA-CKF a partir de $\text{FE}\approx7000$, manteniéndose por encima durante el resto del presupuesto, mientras que MOEA-CKF parte más alto en las primeras evaluaciones pero avanza con mayor lentitud y termina por debajo, sin llegar a aplanarse del todo cerca de $\text{FE}=40000$.
+
+La diferencia de velocidad de convergencia al 95\% no resulta significativa en este dataset, pese a que S-NSGA-II obtiene el HV final más alto (Sección~\ref{sec:ds4-hv}): ambos algoritmos tardan una fracción comparable de su presupuesto en estabilizarse (medianas de $14212$ y $12632$ FE, respectivamente). Al umbral del 90\% aparece una diferencia, con MOEA-CKF llegando algo antes ($p=0.025$ sin corregir, por ser un chequeo de sensibilidad fuera de las familias de Holm-Bonferroni).
+
+\subsection{Tiempo de cómputo}\label{sec:tiempo-referencia}
+
+Cada algoritmo usa aquí los hiperparámetros que encontró en su propia búsqueda bayesiana, incluyendo el codificador (Poisson o TTFS) y el nivel de esparsidad, por lo que el tiempo medido refleja el costo real incurrido en el experimento principal.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tiempo de ejecución de MOEA-CKF y S-NSGA-II en el conjunto de referencia, $N=31$ corridas pareadas por semilla. Se muestra la mediana [IQR]. El asterisco (*) indica diferencias estadísticamente significativas según la prueba de Wilcoxon. El algoritmo más rápido está destacado.}
+\label{tab:time-referencia}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Dataset} &
+\textbf{MOEA-CKF} &
+\textbf{S-NSGA-II} &
+\textbf{$p$ (Wilcoxon)} &
+\Atwelve \\
+\midrule
+
+1 &
+$275.4\ [259.7,\,284.3]$ s &
+\cellcolor{gray!20}$159.5\ [155.3,\,165.3]$ s &
+$9.31\times10^{-10}$* & 1.000 \\
+
+2 &
+\cellcolor{gray!20}$188.1\ [174.4,\,213.1]$ s &
+$223.4\ [204.0,\,243.8]$ s &
+$4.53\times10^{-4}$* & 0.226 \\
+
+3 &
+\cellcolor{gray!20}$627.8\ [578.8,\,664.6]$ s &
+$1026.0\ [995.4,\,1063.0]$ s &
+$9.31\times10^{-10}$* & 0.000 \\
+
+4 &
+$477.4\ [427.4,\,640.3]$ s &
+\cellcolor{gray!20}$167.4\ [166.5,\,170.9]$ s &
+$9.31\times10^{-10}$* & 1.000 \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las cuatro comparaciones son significativas, tanto antes como después de la corrección por comparaciones múltiples (Tabla~\ref{tab:time-referencia}), y el algoritmo más rápido cambia según el \textit{dataset}: S-NSGA-II es más rápido en \texttt{ds1} y \texttt{ds4}, mientras que MOEA-CKF lo es en \texttt{ds2} y \texttt{ds3}. El codificador seleccionado por cada algoritmo se indica en la Tabla~\ref{tab:hv_por_dataset_resultados}; la relación entre codificador y tiempo de cómputo se discute en la Sección~\ref{sec:discusion-tiempo-referencia}.
+
+%-------------------------------------
+\section{SNN vs.\ ANN por \textit{dataset}}
+\label{sec:anexo-plataforma}
+
+Esta sección presenta, para cada algoritmo y \textit{dataset}, las tablas completas resumidas en la Tabla~\ref{tab:snn-ann-resumen}.
+
+\paragraph{\textit{Dataset} 1: Statlog Australian}
+\label{sec:ds1-plataforma}
+Las seis comparaciones (Tablas~\ref{tab:platform-MOEA-CKF-ds1} y \ref{tab:platform-S-NSGA-II-ds1}) son significativas y se mantienen tras corrección. La implementación original en ANN (MATLAB) supera de forma consistente a la SNN en HV, con un error de entrenamiento menor para ambos algoritmos y una brecha de error de $\sim0.02$ en MOEA-CKF y $\sim0.06$ en S-NSGA-II. Las redes de menor error en ANN también son más densas que las SNN en ambos algoritmos, con la brecha de complejidad más marcada en S-NSGA-II (impulsada por algunas corridas en MATLAB que alcanzan redes casi densas).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{MOEA-CKF: SNN vs.\ ANN (MATLAB), \textit{dataset} 1.}
+\label{tab:platform-MOEA-CKF-ds1}
+\begin{tabular}{@{}l|p{3.2cm}p{3.2cm}|cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{MOEA-CKF: SNN} & \textbf{MOEA-CKF: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.8705\ [0.8704,\,0.8721]$ &  \cellcolor{gray!20}$0.8891\ [0.8891,\,0.8907]$ &
+  $1.37\times10^{-11}$* & 0.000 \\
+Complejidad &  \cellcolor{gray!20}$0.0118\ [0.0088,\,0.0132]$ &  $0.0203\ [0.0140,\,0.0390]$ &
+  $1.99\times10^{-6}$* & 0.149 \\
+Error &  $0.1413\ [0.1395,\,0.1413]$ &  \cellcolor{gray!20}$0.1196\ [0.1178,\,0.1196]$ &
+  $5.26\times10^{-12}$* & 1.000 \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\centering
+\caption{S-NSGA-II: SNN vs.\ ANN (MATLAB), \textit{dataset} 1.}
+\label{tab:platform-S-NSGA-II-ds1}
+\begin{tabular}{@{}l|p{3.2cm}p{3.2cm}|cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{S-NSGA-II: SNN} & \textbf{S-NSGA-II: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.8459\ [0.7895,\,0.8712]$ &  \cellcolor{gray!20}$0.8972\ [0.8948,\,0.8979]$ &
+  $1.54\times10^{-11}$* & 0.001 \\
+Complejidad &  \cellcolor{gray!20}$0.0118\ [0.0074,\,0.0154]$ &  $0.0265\ [0.0265,\,0.1256]$ &
+  $4.88\times10^{-11}$* & 0.020 \\
+Error &  $0.1685\ [0.1395,\,0.2310]$ &  \cellcolor{gray!20}$0.1105\ [0.1096,\,0.1123]$ &
+  $1.08\times10^{-11}$* & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\textit{Dataset} 2: Climate}
+\label{sec:ds2-plataforma}
+Todas las comparaciones son significativas tras corrección (Tablas~\ref{tab:platform-MOEA-CKF-ds2} y \ref{tab:platform-S-NSGA-II-ds2}). La brecha ANN-SNN en HV es de $0.047$ para MOEA-CKF y de $0.020$ para S-NSGA-II, y en error de entrenamiento de $0.053$ y $0.044$ respectivamente; en este \textit{dataset} no es la más grande, pues la de \texttt{ds4} la supera en ambos algoritmos. La complejidad, en cambio, diverge fuertemente según el algoritmo: para MOEA-CKF las redes ANN son más densas que las de SNN, mientras que para S-NSGA-II las redes ANN de menor error son casi completamente densas frente a las redes SNN. Para llegar a su menor error, S-NSGA-II-ANN necesita casi todos los pesos activos, mientras que en SNN logra un error de entrenamiento bastante mayor con una fracción minúscula de la red.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{MOEA-CKF: SNN vs.\ ANN (MATLAB), \textit{dataset} 2.}
+\label{tab:platform-MOEA-CKF-ds2}
+\begin{tabular}{@{}l|p{3.2cm}p{3.2cm}|cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{MOEA-CKF: SNN} & \textbf{MOEA-CKF: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.9298\ [0.9277,\,0.9319]$ &  \cellcolor{gray!20}$0.9767\ [0.9747,\,0.9770]$ &
+  $1.40\times10^{-11}$* & 0.000 \\
+Complejidad &  \cellcolor{gray!20}$0.0202\ [0.0107,\,0.0339]$ &  $0.0487\ [0.0399,\,0.0662]$ &
+  $1.88\times10^{-7}$* & 0.114 \\
+Error &  $0.0764\ [0.0741,\,0.0787]$ &  \cellcolor{gray!20}$0.0232\ [0.0232,\,0.0255]$ &
+  $7.31\times10^{-12}$* & 1.000 \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\centering
+\caption{S-NSGA-II: SNN vs.\ ANN (MATLAB), \textit{dataset} 2.}
+\label{tab:platform-S-NSGA-II-ds2}
+\begin{tabular}{@{}l|p{3.2cm}p{3.2cm}|cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{S-NSGA-II: SNN} & \textbf{S-NSGA-II: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.9278\ [0.9277,\,0.9278]$ &  \cellcolor{gray!20}$0.9477\ [0.9440,\,0.9539]$ &
+  $1.39\times10^{-11}$* & 0.000 \\
+Complejidad &  \cellcolor{gray!20}$0.0024\ [0.0024,\,0.0048]$ &  $0.9114\ [0.7316,\,0.9601]$ &
+  $5.12\times10^{-12}$* & 0.000 \\
+Error &  $0.0787\ [0.0787,\,0.0787]$ &  \cellcolor{gray!20}$0.0347\ [0.0301,\,0.0370]$ &
+  $3.04\times10^{-12}$* & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\textit{Dataset} 3: Statlog German}
+\label{sec:ds3-plataforma}
+Todas las comparaciones son significativas tras corrección (Tablas~\ref{tab:platform-MOEA-CKF-ds3} y \ref{tab:platform-S-NSGA-II-ds3}): las redes ANN de MOEA-CKF son más densas que las SNN, mientras que las redes ANN de S-NSGA-II vuelven a ser casi totalmente densas frente a redes SNN mucho más esparsas.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{MOEA-CKF: SNN vs.\ ANN (MATLAB), \textit{dataset} 3.}
+\label{tab:platform-MOEA-CKF-ds3}
+\begin{tabular}{@{}l|p{3.2cm}p{3.2cm}|cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{MOEA-CKF: SNN} & \textbf{MOEA-CKF: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.7563\ [0.7484,\,0.7634]$ &  \cellcolor{gray!20}$0.8098\ [0.8082,\,0.8111]$ &
+  $1.40\times10^{-11}$* & 0.000 \\
+Complejidad &  \cellcolor{gray!20}$0.0120\ [0.0074,\,0.0255]$ &  $0.0413\ [0.0375,\,0.0644]$ &
+  $1.80\times10^{-6}$* & 0.147 \\
+Error &  $0.2675\ [0.2581,\,0.2763]$ &  \cellcolor{gray!20}$0.2075\ [0.2063,\,0.2094]$ &
+  $1.24\times10^{-11}$* & 1.000 \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\centering
+\caption{S-NSGA-II: SNN vs.\ ANN (MATLAB), \textit{dataset} 3.}
+\label{tab:platform-S-NSGA-II-ds3}
+\begin{tabular}{@{}l|p{3.2cm}p{3.2cm}|cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{S-NSGA-II: SNN} & \textbf{S-NSGA-II: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.7520\ [0.7498,\,0.7566]$ &  \cellcolor{gray!20}$0.8119\ [0.8098,\,0.8132]$ &
+  $1.40\times10^{-11}$* & 0.000 \\
+Complejidad &  \cellcolor{gray!20}$0.0028\ [0.0019,\,0.0037]$ &  $0.8751\ [0.3506,\,0.9942]$ &
+  $1.01\times10^{-11}$* & 0.000 \\
+Error &  $0.2725\ [0.2675,\,0.2750]$ &  \cellcolor{gray!20}$0.2025\ [0.1994,\,0.2038]$ &
+  $1.27\times10^{-11}$* & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\textit{Dataset} 4: Sonar}
+\label{sec:ds4-plataforma}
+
+Cinco de las seis comparaciones son significativas tras corrección (Tablas~\ref{tab:platform-MOEA-CKF-ds4} y \ref{tab:platform-S-NSGA-II-ds4}); la única excepción de las 24 comparaciones de plataforma del estudio completo es la complejidad de S-NSGA-II, que no resulta significativa ($p=0.0635$, ni siquiera antes de corrección). Para S-NSGA-II, la brecha ANN-SNN de HV y de error de entrenamiento es la más grande de los cuatro datasets. Para MOEA-CKF, en cambio, las redes SNN de menor error resultan más densas que las ANN, a diferencia del resto de las combinaciones con una brecha clara de complejidad, donde es la ANN la más densa.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{MOEA-CKF: SNN vs.\ ANN (MATLAB), \textit{dataset} 4.}
+\label{tab:platform-MOEA-CKF-ds4}
+\begin{tabular}{@{}lp{3.2cm}p{3.2cm}cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{MOEA-CKF: SNN} & \textbf{MOEA-CKF: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.8043\ [0.7936,\,0.8283]$ &  \cellcolor{gray!20}$0.8740\ [0.8659,\,0.8849]$ &
+  $2.06\times10^{-11}$* & 0.004 \\
+Complejidad &  $0.0492\ [0.0167,\,0.0879]$ &  \cellcolor{gray!20}$0.0097\ [0.0063,\,0.0151]$ &
+  $6.61\times10^{-6}$* & 0.834 \\
+Error &  $0.2096\ [0.1856,\,0.2216]$ &  \cellcolor{gray!20}$0.1377\ [0.1258,\,0.1467]$ &
+  $4.96\times10^{-11}$* & 0.985 \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\centering
+\caption{S-NSGA-II: SNN vs.\ ANN (MATLAB), \textit{dataset} 4.}
+\label{tab:platform-S-NSGA-II-ds4}
+\begin{tabular}{@{}lp{3.2cm}p{3.2cm}cc@{}}
+\toprule
+\textbf{Indicador} & \textbf{S-NSGA-II: SNN} & \textbf{S-NSGA-II: ANN} &
+  \textbf{$p$ (Mann-Whitney)} & \Atwelve \\
+\midrule
+HV &  $0.8229\ [0.8020,\,0.8418]$ &  \cellcolor{gray!20}$0.9143\ [0.8994,\,0.9158]$ &
+  $1.70\times10^{-11}$* & 0.002 \\
+Complejidad & $0.0393\ [0.0333,\,0.0617]$ &  $0.1503\ [0.0254,\,0.9942]$ &
+  $0.0635$ (no sig.) & 0.363 \\
+Error &  $0.1916\ [0.1707,\,0.2156]$ &  \cellcolor{gray!20}$0.0898\ [0.0719,\,0.0958]$ &
+  $1.30\times10^{-11}$* & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------
+\section{Remuestreo vs.\ evaluación completa}
+\label{sec:otros-bootstrap}
+
+La Tabla~\ref{tab:bootstrap-all} muestra la comparación de HV por dataset y algoritmo, entre el entrenamiento de SNN de forma normal y el entrenamiento usando remuestreo.
+
+El remuestreo mejora el HV de forma significativa y con efecto grande para ambos algoritmos en \texttt{ds2}. El costo relativo de tiempo del remuestreo es de $\times4.4$ a $\times5.0$ en siete de las ocho combinaciones; la excepción es MOEA-CKF en \texttt{ds4}, con $\times2.8$. En \texttt{ds1}, en cambio, solo MOEA-CKF mejora significativamente ($\Atwelve=0.000$, el remuestreo gana las 31 corridas), mientras que en S-NSGA-II no hay efecto significativo ($p=0.44$). En \texttt{ds3} el patrón se invierte respecto de \texttt{ds1}: es S-NSGA-II quien mejora significativamente con el remuestreo, mientras que en MOEA-CKF no hay efecto significativo, con la dirección de $\Atwelve=0.516$ incluso sugiriendo que la evaluación normal iguala o supera al remuestreo más seguido que a la inversa. En \texttt{ds4} el remuestreo no produce una mejora significativa en ninguno de los dos algoritmos.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{HV con evaluación normal vs.\ remuestreo en los cuatro \textit{datasets}. Se muestra la mediana y el IQR entre paréntesis. La diferencia estadística a favor es marcada en la tabla.}
+\label{tab:bootstrap-all}
+\begin{tabular}{lllllll}
+\hline
+\textbf{Dataset}            & \textbf{Algoritmo} & \textbf{Normal}             & \textbf{Remuestreo}         & $p$ \textbf{Wilcoxon}            & $p$ \textbf{Corregido}          & \Atwelve \\ \hline
+\multirow{2}{*}{1} & MOEA-CKF  & $0.8705\ (0.0017)$ & \cellcolor{gray!20}$0.8854\ (0.0023)$ & $9.31\times10^{-10}$* & $1.86\times10^{-9}$* & 0.000                   \\
+                   & S-NSGA-II & $0.8459\ (0.0817)$ & $0.8652\ (0.1254)$ & $0.4442$  & $0.4442$ & 0.516                   \\\hline
+\multirow{2}{*}{2} & MOEA-CKF  & $0.9298\ (0.0042)$ & \cellcolor{gray!20}$0.9401\ (0.0012)$ & $2.79\times10^{-9}$*  & $2.79\times10^{-9}$*  & 0.032                   \\
+                   & S-NSGA-II & $0.9278\ (0.0001)$ & \cellcolor{gray!20}$0.9403\ (0.0017)$ & $9.31\times10^{-10}$* & $1.86\times10^{-9}$* & 0.000                   \\\hline
+\multirow{2}{*}{3} & MOEA-CKF  & $0.7563\ (0.0150)$ & $0.7540\ (0.0022)$ & $0.3570$   & $0.3570$   & 0.516                   \\
+                   & S-NSGA-II & $0.7520\ (0.0068)$ & \cellcolor{gray!20}$0.7565\ (0.0031)$ & $0.00159$* & $0.00318$* & 0.323                   \\\hline
+\multirow{2}{*}{4} & MOEA-CKF  & $0.8043\ (0.0347)$ & $0.8049\ (0.0257)$ & $0.7352$ & $1.000$ & 0.484                   \\
+                   & S-NSGA-II & $0.8229\ (0.0398)$ & $0.8246\ (0.0320)$ & $1.000$  & $1.000$ & 0.581    \\\hline
+\end{tabular}
+\end{table}
+
+%-------------------------------------
+\section{Verificación de supuestos y análisis de sensibilidad}
+\label{sec:verificacion-supuestos}
+
+Esta subsección contrasta con los datos la elección de pruebas no paramétricas descrita en la Subsección~\ref{subsec:pruebas-estadisticas-correccion}. La Tabla~\ref{tab:supuestos-resumen} resume, para cada experimento, la proporción de comparaciones en las que se rechaza la normalidad ($\alpha=0.05$) y en las que la decisión de significancia tras la corrección de Holm-Bonferroni coincide entre la prueba no paramétrica utilizada y su contraparte paramétrica. El detalle de cada comparación, incluyendo los p-valores de las pruebas de normalidad y de homogeneidad de varianzas, se encuentra en el repositorio \texttt{platemo-cpp} (Anexo~\ref{chap:anexo-repos}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Verificación de supuestos y sensibilidad a la elección de la prueba. En las comparaciones pareadas, la normalidad se evalúa sobre las diferencias pareadas; en las independientes, se cuenta cuántas comparaciones tienen al menos un grupo con rechazo de normalidad.}
+\label{tab:supuestos-resumen}
+\begin{tabular}{p{4.2cm}p{2.9cm}cccc}
+\toprule
+\textbf{Experimento} & \textbf{Prueba usada (alternativa)} & \textbf{Comp.} & \textbf{Rechazo normalidad} & \textbf{Varianzas distintas} & \textbf{Misma decisión} \\
+\midrule
+SNN vs.\ SNN (HV, mejor red, convergencia) & Wilcoxon ($t$ pareada) & 20 & 12/20 & --- & 20/20 \\
+SNN vs.\ SNN (tiempo de cómputo) & Wilcoxon ($t$ pareada) & 4 & 3/4 & --- & 4/4 \\
+Remuestreo vs.\ referencia (HV) & Wilcoxon ($t$ pareada) & 8 & 2/8 & --- & 8/8 \\
+SNN vs.\ ANN (HV, complejidad, exactitud) & Mann-Whitney (Welch) & 24 & 21/24 & 17/24 & 22/24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados respaldan la elección de forma desigual según el diseño. En la comparación entre plataformas, que usa muestras independientes, se rechaza la normalidad en al menos un grupo en 21 de 24 comparaciones y la homogeneidad de varianzas en 17 de 24, de modo que ni el supuesto de normalidad ni el de varianzas iguales se sostienen de forma general. En las comparaciones pareadas el panorama es mixto: se rechaza la normalidad de las diferencias en 17 de 32 casos. El rechazo es sistemático en la complejidad de la mejor red (12 de 12 comparaciones, entre pareadas e independientes), frecuente en el tiempo de cómputo (3 de 4) y menos frecuente en el HV pareado (2 de 4) y en el remuestreo (2 de 8). Por esta razón no se afirma que los datos sean no normales en general, sino que no es posible garantizar la normalidad, y que la regla uniforme basada en el diseño es la opción más segura.
+
+En cuanto a la sensibilidad, la prueba no paramétrica y su contraparte paramétrica llevan a la misma decisión en 54 de las 56 comparaciones. Todas las comparaciones pareadas (32 de 32) coinciden, por lo que en ellas las conclusiones no dependen de la prueba elegida. Las dos discrepancias ocurren en la complejidad de la mejor red en la comparación entre plataformas, indicador de colas pesadas, y en ambas la media es poco representativa de la corrida típica. En \texttt{ds3} con MOEA-CKF, Mann-Whitney detecta una diferencia significativa ($p$ corregido $=1.8\times10^{-6}$; medianas $0.012$ en SNN y $0.041$ en ANN), pero la prueba de Welch no ($p$ corregido $=0.50$), porque unas pocas corridas SNN con redes más densas (hasta $0.28$) elevan su media a $0.041$, cercana a la de ANN ($0.051$). En \texttt{ds4} con S-NSGA-II ocurre lo inverso: Welch detecta diferencia significativa ($p$ corregido $=2.6\times10^{-5}$) y Mann-Whitney no ($p$ corregido $=0.064$), porque la distribución de ANN es muy dispersa, con mediana $0.15$, media $0.46$ y corridas con redes completamente densas, mientras que la de SNN se concentra en valores bajos (mediana $0.039$). En ambos casos las medias resumen mal la distribución, lo que respalda el uso de pruebas basadas en rangos y de la mediana como medida descriptiva. Como la significancia de estas dos comparaciones depende de la prueba elegida, sus conclusiones se interpretan con cautela.
+
+%-------------------------------------
+\section{Conectividad de las redes: ejemplos por combinación}
+\label{sec:anexo-conectividad}
+
+La Figura~\ref{fig:conectividad-ejemplo} muestra, para \texttt{ds1}, \texttt{ds2} y \texttt{ds3}, la solución de mejor exactitud de una corrida representativa por combinación de \textit{dataset} y algoritmo, elegida por tener un porcentaje de conexiones inútiles cercano a la mediana de su combinación. Las combinaciones de \texttt{ds4} se muestran por separado en la Sección~\ref{sec:anexo-conectividad-ds4}. La convención de colores es la misma de la Figura~\ref{fig:conectividad-resumen}: círculos azules para las neuronas de entrada; neuronas ocultas verdes (\emph{vivas}), rojas (\emph{muertas}), naranjas (\emph{sumidero}) y amarillas (\emph{fuente}); estrellas rojas para las neuronas de salida. Todas las conexiones activas se dibujan en negro.
+
+El panel de ds2-S-NSGA-II (Figura~\ref{fig:conectividad-ds2-nsga}, corrida 0) ilustra el caso más extremo de la Tabla~\ref{tab:conectividad-combo}: prácticamente toda la red está muerta salvo una única neurona oculta viva, y esa neurona alimenta exclusivamente la clase que sí queda conectada, dejando a la otra clase sin ninguna vía de activación posible.
+
+Los cinco paneles restantes de la Figura~\ref{fig:conectividad-ejemplo} ilustran fenómenos parecidos. El problema de conexiones inútiles sin desconexión de clases aparece en ds1-MOEA-CKF (Figura~\ref{fig:conectividad-ds1-ckf}). La desconexión de una clase de salida aparece tanto en redes relativamente densas con muchas conexiones inútiles (ds2-MOEA-CKF y ds3-MOEA-CKF, Figuras~\ref{fig:conectividad-ds2-ckf} y~\ref{fig:conectividad-ds3-ckf}) como en redes mínimas donde, pese a no tener ninguna conexión inútil, la única o las pocas neuronas activas alimentan exclusivamente a la otra clase (ds1-S-NSGA-II y ds3-S-NSGA-II, Figuras~\ref{fig:conectividad-ds1-nsga} y~\ref{fig:conectividad-ds3-nsga}). En \texttt{ds4} (Sonar, Sección~\ref{sec:anexo-conectividad-ds4}), el dataset de mayor dimensionalidad, ambas combinaciones activan en promedio muchas más sinapsis en términos absolutos (medianas de 124 en MOEA-CKF y 99 en S-NSGA-II, frente a medianas de hasta 17 en el resto de los \textit{datasets}). La corrida de MOEA-CKF mostrada (Figura~\ref{fig:anexo-conectividad-ds4-ckf}) es, sin embargo, un caso extremo y poco típico: su única sinapsis activa queda atrapada en una neurona sumidero, sin que ninguna de las dos clases quede alcanzada. En cambio, en S-NSGA-II (Figura~\ref{fig:anexo-conectividad-ds4-nsga}) ambas clases están conectadas pero una parte considerable de las sinapsis activas terminan en neuronas sumidero en lugar de propagarse hacia la salida.
+
+\begin{figure}[htbp]
+\centering
+
+% Fila 1
+\begin{subfigure}[b]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/conectividad_ds1_moeackf.png}
+    \caption{ds1-MOEA-CKF (corrida 3). Fila 1 de la Tabla~\ref{tab:conectividad-combo}.}
+    \label{fig:conectividad-ds1-ckf}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/conectividad_ds1_snsgaii.png}
+    \caption{ds1-S-NSGA-II (corrida 0). Fila 2 de la Tabla~\ref{tab:conectividad-combo}.}
+    \label{fig:conectividad-ds1-nsga}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/conectividad_ds2_moeackf.png}
+    \caption{ds2-MOEA-CKF (corrida 24). Fila 3 de la Tabla~\ref{tab:conectividad-combo}.}
+    \label{fig:conectividad-ds2-ckf}
+\end{subfigure}
+
+\par\vspace{0.4cm}
+
+% Fila 2
+\begin{subfigure}[b]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/conectividad_ds2_snsgaii.png}
+    \caption{ds2-S-NSGA-II (corrida 0). Fila 4 de la Tabla~\ref{tab:conectividad-combo}.}
+    \label{fig:conectividad-ds2-nsga}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/conectividad_ds3_moeackf.png}
+    \caption{ds3-MOEA-CKF (corrida 20). Fila 5 de la Tabla~\ref{tab:conectividad-combo}.}
+    \label{fig:conectividad-ds3-ckf}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/conectividad_ds3_snsgaii.png}
+    \caption{ds3-S-NSGA-II (corrida 5). Fila 6 de la Tabla~\ref{tab:conectividad-combo}.}
+    \label{fig:conectividad-ds3-nsga}
+\end{subfigure}
+
+\caption{Solución de mejor exactitud de una corrida representativa por combinación de dataset y algoritmo, \texttt{ds1}-\texttt{ds3} (\texttt{ds4} en la Sección~\ref{sec:anexo-conectividad-ds4}). Neuronas ocultas: vivas (verde), muertas (roja), sumidero (naranjo) y fuente (amarillo); estrellas rojas: neuronas de salida.}
+\label{fig:conectividad-ejemplo}
+
+\end{figure}
+
+\subsection{\textit{Dataset} 4 (Sonar)}
+\label{sec:anexo-conectividad-ds4}
+
+Las Figuras~\ref{fig:anexo-conectividad-ds4-ckf} y~\ref{fig:anexo-conectividad-ds4-nsga} muestran, para MOEA-CKF y S-NSGA-II respectivamente, la solución de mejor exactitud de una corrida representativa de \texttt{ds4} (Sonar), seleccionada con el mismo criterio y bajo la misma convención de colores que la Figura~\ref{fig:conectividad-ejemplo} (verde: viva; roja: muerta; naranjo: sumidero; amarillo: fuente; estrellas rojas: neuronas de salida). Se presentan por separado y a mayor tamaño, en vez de como subfiguras agrupadas, debido a que \texttt{ds4} tiene 60 características de entrada —más del doble que cualquier otro dataset del estudio (Tabla~\ref{tab:datasets_resumen})—, lo que hace ilegible una versión reducida con las 60 etiquetas de entrada.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{images/conectividad_ds4_moeackf.png}
+\caption{ds4-MOEA-CKF (corrida 14). Fila 7 de la Tabla~\ref{tab:conectividad-combo}: ilustra el problema de conexiones inútiles (100\% en esta corrida, 63.9\% en promedio) junto con clase de salida desconectada.}
+\label{fig:anexo-conectividad-ds4-ckf}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{images/conectividad_ds4_snsgaii.png}
+\caption{ds4-S-NSGA-II (corrida 2). Fila 8 de la Tabla~\ref{tab:conectividad-combo}: ilustra principalmente el problema de conexiones inútiles (60.1\% en esta corrida, 57.0\% en promedio), sin clases de salida desconectadas.}
+\label{fig:anexo-conectividad-ds4-nsga}
+\end{figure}
