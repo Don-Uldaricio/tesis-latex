@@ -26,12 +26,12 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \providecommand{\Atwelve}{\ensuremath{\hat{A}_{12}}}
 
-\title{Implementación de un algoritmo evolutivo basado en optimización esparsa multiobjetivo a gran escala para Redes Neuronales de Espigas}
+\title{Implementación de un algoritmo evolutivo basado en optimización dispersa multiobjetivo a gran escala para Redes Neuronales de Espigas}
 \author{Nicolás Aguilera González}
 % La fecha de la portada solo requiere el año
 \date{\the\year}
 
-\keywordsEs{Redes Neuronales de Espigas, Computación Neuromórfica, Neuroevolución, Optimización Multiobjetivo Esparsa a Gran Escala, Modelo de Izhikevich, Algoritmos Evolutivos, Frente de Pareto, Hipervolumen}
+\keywordsEs{Redes Neuronales de Espigas, Computación Neuromórfica, Neuroevolución, Optimización Multiobjetivo Dispersa a Gran Escala, Modelo de Izhikevich, Algoritmos Evolutivos, Frente de Pareto, Hipervolumen}
 \keywordsEn{Spiking Neural Networks, Neuromorphic Computing, Neuroevolution, Large-Scale Sparse Multi-Objective Optimization, Izhikevich Model, Evolutionary Algorithms, Pareto Front, Hypervolume}
 
 % Acá el texto está en minúscula solo para probar la versalita en la portada
@@ -75,11 +75,11 @@
 
 	
 	\begin{resumenEs}
-		Las Redes Neuronales de Espigas (SNN) son un paradigma de computación neuromórfica inspirado en el cerebro, donde la información se procesa mediante eventos discretos (espigas), lo que promete mayor eficiencia energética que las redes neuronales artificiales (ANN) convencionales. Sin embargo, su entrenamiento se ve limitado por la naturaleza no diferenciable de la función de disparo, que impide aplicar directamente \textit{Backpropagation}. Esta tesis aborda el problema mediante neuroevolución, empleando algoritmos evolutivos multiobjetivo esparsos a gran escala (SMOEA) que optimizan simultáneamente topología y pesos sinápticos de una SNN sin depender de gradientes, buscando equilibrar precisión de clasificación y esparsidad estructural.
+		Las Redes Neuronales de Espigas (SNN) son un paradigma de computación neuromórfica inspirado en el cerebro, donde la información se procesa mediante eventos discretos (espigas), lo que promete mayor eficiencia energética que las redes neuronales artificiales (ANN) convencionales. Sin embargo, su entrenamiento se ve limitado por la naturaleza no diferenciable de la función de disparo, que impide aplicar directamente \textit{Backpropagation}. Esta tesis aborda el problema mediante neuroevolución, empleando algoritmos evolutivos multiobjetivo dispersos a gran escala (SMOEA) que optimizan simultáneamente topología y pesos sinápticos de una SNN sin depender de gradientes, buscando equilibrar precisión de clasificación y dispersión estructural.
 
 		A partir de una taxonomía de SMOEAs, se seleccionaron dos algoritmos, S-NSGA-II y MOEA-CKF, migrados desde PlatEMO (MATLAB) a una implementación propia en C++, integrada con un simulador de SNN basado en el modelo de Izhikevich, validado en este trabajo con desempeño estadísticamente superior a ANNarchy y NEST. El sistema se evaluó en cuatro \textit{datasets} de clasificación binaria del repositorio UCI (Statlog Australian, Climate, Statlog German y Connectionist Bench Sonar), mediante 31 corridas pareadas por semilla y análisis estadístico del Hipervolumen (HV), los frentes de Pareto y la velocidad de convergencia.
 
-		Los resultados muestran que MOEA-CKF obtiene un HV significativamente mayor en los dos \textit{datasets} de menor dimensionalidad (Statlog Australian y Climate), S-NSGA-II en el de mayor dimensionalidad (Sonar) y no hay diferencia significativa en Statlog German, además de diferencias en tiempo de cómputo asociadas al codificador seleccionado por cada algoritmo. Frente a la ANN (PlatEMO/MATLAB), esta superó a la SNN en HV y exactitud en las ocho combinaciones evaluadas, aunque la SNN resultó más esparsa en la mayoría de ellas. El análisis de conectividad reveló que, al no incorporar noción de topología, los operadores de dispersión generan una fracción relevante de soluciones estructuralmente incoherentes. Se concluye que el objetivo general se cumple parcialmente, con una plataforma funcional y validada estadísticamente, y líneas claras de trabajo futuro.
+		Los resultados muestran que MOEA-CKF obtiene un HV significativamente mayor en los dos \textit{datasets} de menor dimensionalidad (Statlog Australian y Climate), S-NSGA-II en el de mayor dimensionalidad (Sonar) y no hay diferencia significativa en Statlog German, además de diferencias en tiempo de cómputo asociadas al codificador seleccionado por cada algoritmo. Frente a la ANN (PlatEMO/MATLAB), esta superó a la SNN en HV y exactitud en las ocho combinaciones evaluadas, aunque la SNN resultó más dispersa en la mayoría de ellas. El análisis de conectividad reveló que, al no incorporar noción de topología, los operadores de dispersión generan una fracción relevante de soluciones estructuralmente incoherentes. Se concluye que el objetivo general se cumple parcialmente, con una plataforma funcional y validada estadísticamente, y líneas claras de trabajo futuro.
 	\end{resumenEs}
 
 	\begin{resumenEn}

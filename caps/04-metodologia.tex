@@ -189,7 +189,7 @@ El \textit{framework} de simulación se seleccionó considerando: (i) tiempo de 
 
 
 \section{Diseño del problema experimental \textit{Sparse} SNN}
-El problema experimental de entrenamiento de SNN se definió con el propósito de aplicar algoritmos de optimización multiobjetivo con énfasis en esparsidad al entrenamiento de SNN para tareas de clasificación. En términos generales, el objetivo es encontrar configuraciones de red que logren, de manera simultánea, un buen desempeño en exactitud y una baja complejidad estructural.
+El problema experimental de entrenamiento de SNN se definió con el propósito de aplicar algoritmos de optimización multiobjetivo con énfasis en dispersión al entrenamiento de SNN para tareas de clasificación. En términos generales, el objetivo es encontrar configuraciones de red que logren, de manera simultánea, un buen desempeño en exactitud y una baja complejidad estructural.
 
 \subsection{Formulación multiobjetivo y representación del problema}\label{subsec:formulacion_representacion}
 El problema se modela como una tarea de optimización multiobjetivo en la que ambos objetivos se plantean en forma de minimización (ver \ref{sec:optimizacion-multi}). El primer objetivo, $f_1$, cuantifica la complejidad estructural de la red asociada a la solución $x$, definido como la fracción de pesos estrictamente no nulos respecto del total de componentes del vector de decisión:
@@ -200,7 +200,7 @@ f_1(\mathbf{x}) =
 \label{eq:structural_sparsity}
 \end{equation}
 
-donde $\|x\|_0$ corresponde a la cantidad de pesos no nulos de la red, y $\|x\|$ corresponde a la cantidad total de pesos de la red. El valor de $f_1(x)$ (Ecuación~\ref{eq:structural_sparsity}) se encuentra acotado en el intervalo $[0,1]$. Un valor cercano a cero describe una solución altamente esparsa, mientras que un valor cercano a uno representa una red densa.
+donde $\|x\|_0$ corresponde a la cantidad de pesos no nulos de la red, y $\|x\|$ corresponde a la cantidad total de pesos de la red. El valor de $f_1(x)$ (Ecuación~\ref{eq:structural_sparsity}) se encuentra acotado en el intervalo $[0,1]$. Un valor cercano a cero describe una solución altamente dispersa, mientras que un valor cercano a uno representa una red densa.
 
 El segundo objetivo, $f_2$, corresponde al error de clasificación obtenido sobre el conjunto de entrenamiento, y depende del proceso de simulación y decodificación de la respuesta de la SNN. Para cada muestra del conjunto de entrenamiento, el vector de entrada, previamente normalizado al intervalo $[0,1]$, se transforma en trenes de \textit{espigas} mediante el esquema de codificación seleccionado, ya sea \textit{Poisson} o \textit{TTFS}. La red se simula durante una ventana temporal de duración fija y la predicción final se obtiene a partir de la actividad de las neuronas de salida, mediante el decodificador \textit{Rate argmax}. Para problemas multiclase, la clase predicha se asigna a la neurona de salida que presenta mayor actividad durante la ventana de evaluación. El objetivo se define como el complemento de una métrica de desempeño, donde $\operatorname{Acc}(x)$ representa la exactitud en la tarea de clasificación:
 
@@ -219,7 +219,7 @@ x = (w_0,w_1,\ldots,w_{D-1})
 \label{eq:vector_pesos}
 \end{equation}
 
-donde cada componente $w_i$ corresponde al peso asociado a una sinapsis específica de la red. Los valores se encuentran acotados en el intervalo $[0,1]$, de manera que $w_i = 0$ indica que la conexión está inactiva y $w_i > 0$ representa una sinapsis excitatoria activa, cuya intensidad es proporcional al valor del peso. Esta codificación incorpora implícitamente la esparsidad en el genotipo: un mayor número de valores exactamente nulos se traduce en una red con una menor cantidad de conexiones activas.
+donde cada componente $w_i$ corresponde al peso asociado a una sinapsis específica de la red. Los valores se encuentran acotados en el intervalo $[0,1]$, de manera que $w_i = 0$ indica que la conexión está inactiva y $w_i > 0$ representa una sinapsis excitatoria activa, cuya intensidad es proporcional al valor del peso. Esta codificación incorpora implícitamente la dispersión en el genotipo: un mayor número de valores exactamente nulos se traduce en una red con una menor cantidad de conexiones activas.
 
 Este vector $x$ (Ecuación~\ref{eq:vector_pesos}) corresponde al vector de decisión efectivamente evaluado por las funciones objetivo $f_1$ y $f_2$, con independencia del algoritmo que lo genere. Dicha independencia es relevante porque S-NSGA-II y MOEA-CKF no comparten la misma representación interna de sus individuos (ver Subsección \ref{subsec:algoritmos_relevantes}): mientras que en S-NSGA-II el genotipo manipulado por sus operadores S-SBX y S-PM coincide directamente con $x$, en MOEA-CKF el genotipo emplea una codificación bi-nivel, compuesta por una máscara binaria $m \in \{0,1\}^D$ y un vector real $d \in \mathbb{R}^D$, de modo que $x_i = m_i \cdot d_i$ se obtiene recién al combinar ambas capas antes de la evaluación. En ambos casos, el problema recibe únicamente el vector combinado $x$, sin distinguir si proviene de una codificación de una o de dos capas.
 
@@ -309,13 +309,13 @@ La Tabla \ref{tab:espacio-busqueda-hiper} resume los hiperparámetros incluidos 
 \hline
 \texttt{proM} & Operadores SMOEA & Continuo & Multiplicador de la probabilidad de mutación polinomial por variable (tasa $=$ proM$/D$). \\
 \hline
-\texttt{disSM} & Esparsidad & Continuo & Índice de distribución de la mutación de esparsidad; regula la magnitud del cambio en el patrón de activación/desactivación. \\
+\texttt{disSM} & Dispersión & Continuo & Índice de distribución de la mutación de dispersión; regula la magnitud del cambio en el patrón de activación/desactivación. \\
 \hline
-\texttt{proSM} & Esparsidad & Continuo & Multiplicador de la probabilidad de mutación de esparsidad por variable (tasa $=$ proSM$/D$). \\
+\texttt{proSM} & Dispersión & Continuo & Multiplicador de la probabilidad de mutación de dispersión por variable (tasa $=$ proSM$/D$). \\
 \hline
-\texttt{sLower} & Esparsidad & Continuo & Fracción mínima de ceros usada al inicializar la población mediante VSSPS. \\
+\texttt{sLower} & Dispersión & Continuo & Fracción mínima de ceros usada al inicializar la población mediante VSSPS. \\
 \hline
-\texttt{sGap} & Esparsidad & Continuo & Amplitud del rango de esparsidad inicial; junto con \texttt{sLower} determina la fracción máxima de ceros ($s_{\text{upper}} = s_{\text{lower}} + \texttt{sGap}$). \\
+\texttt{sGap} & Dispersión & Continuo & Amplitud del rango de dispersión inicial; junto con \texttt{sLower} determina la fracción máxima de ceros ($s_{\text{upper}} = s_{\text{lower}} + \texttt{sGap}$). \\
 \hline
 \texttt{wScale} & Simulación/red & Continuo & Factor de escala global aplicado a los pesos antes de simular la SNN. \\
 \hline
@@ -328,7 +328,7 @@ La Tabla \ref{tab:espacio-busqueda-hiper} resume los hiperparámetros incluidos 
 
 \subsection{Configuración experimental, evaluación y presupuesto computacional}\label{subsec:configuracion_evaluacion_presupuesto}
 
-Para S-NSGA-II se mantuvieron fijos los componentes definidos en su formulación original, incluyendo la selección por torneo binario, la selección ambiental de NSGA-II y la probabilidad de cruzamiento unitaria. La optimización externa ajustó los parámetros asociados a los operadores S-SBX y S-PM, la esparsidad, la escala de pesos y el tipo de codificador de entrada (Poisson o TTFS). En MOEA-CKF se conservaron sus mecanismos internos de análisis, agrupamiento y reproducción, pues forman parte de la definición del algoritmo. Ambos métodos se evaluaron sobre el mismo espacio externo de hiperparámetros, de modo que las diferencias de desempeño se atribuyan principalmente a sus mecanismos evolutivos. Sin embargo, no todos los hiperparámetros tienen efecto en ambos algoritmos: la inicialización mediante VSSPS (\texttt{sLower}, \texttt{sGap}) y la mutación de esparsidad (\texttt{disSM}, \texttt{proSM}) forman parte de S-NSGA-II, mientras que MOEA-CKF inicializa mediante su propio análisis previo y reproduce con sus operadores internos, por lo que en MOEA-CKF solo influyen \texttt{disC}, \texttt{disM}, \texttt{proM}, \texttt{wScale} y los parámetros de la arquitectura. Para MOEA-CKF, el optimizador externo muestreó igualmente esas cuatro variables, pero sus valores no alteran la corrida y los valores reportados para ellas son irrelevantes; esto se considera en la interpretación de los resultados de la Sección~\ref{sec:resultados-discusion}.
+Para S-NSGA-II se mantuvieron fijos los componentes definidos en su formulación original, incluyendo la selección por torneo binario, la selección ambiental de NSGA-II y la probabilidad de cruzamiento unitaria. La optimización externa ajustó los parámetros asociados a los operadores S-SBX y S-PM, la dispersión, la escala de pesos y el tipo de codificador de entrada (Poisson o TTFS). En MOEA-CKF se conservaron sus mecanismos internos de análisis, agrupamiento y reproducción, pues forman parte de la definición del algoritmo. Ambos métodos se evaluaron sobre el mismo espacio externo de hiperparámetros, de modo que las diferencias de desempeño se atribuyan principalmente a sus mecanismos evolutivos. Sin embargo, no todos los hiperparámetros tienen efecto en ambos algoritmos: la inicialización mediante VSSPS (\texttt{sLower}, \texttt{sGap}) y la mutación de dispersión (\texttt{disSM}, \texttt{proSM}) forman parte de S-NSGA-II, mientras que MOEA-CKF inicializa mediante su propio análisis previo y reproduce con sus operadores internos, por lo que en MOEA-CKF solo influyen \texttt{disC}, \texttt{disM}, \texttt{proM}, \texttt{wScale} y los parámetros de la arquitectura. Para MOEA-CKF, el optimizador externo muestreó igualmente esas cuatro variables, pero sus valores no alteran la corrida y los valores reportados para ellas son irrelevantes; esto se considera en la interpretación de los resultados de la Sección~\ref{sec:resultados-discusion}.
 
 % \paragraph{Evaluación de cada trial}
 Cada \textit{trial} de Optuna se ejecutó para tres tamaños de capa oculta: 20, 40 y 80 neuronas. Las ejecuciones compartieron la misma configuración, semilla y presupuesto \texttt{maxFE}; solo varió el tamaño de la red y, por tanto, la dimensionalidad del problema. El valor retornado al optimizador externo correspondió al promedio del Hipervolumen (HV) de las tres ejecuciones. Así, se favorecieron configuraciones con desempeño robusto frente a cambios en la topología de la red.
@@ -344,7 +344,7 @@ El Algoritmo \ref{alg:optuna-objective} resume la función objetivo evaluada por
 \label{alg:optuna-objective}
 \KwIn{$trial$ (propuesta de hiperparámetros de Optuna); $\mathcal{H} = \{20, 40, 80\}$ (valores de \texttt{nHidden} evaluados); $\text{maxFE}$ (presupuesto de evaluaciones); $\mathcal{A}$ (SMOEA fijo: S-NSGA-II o MOEA-CKF)}
 \KwOut{$\overline{HV}$ (hipervolumen medio de la configuración propuesta)}
-$(arch, disC, disM, proM, disSM, proSM, sLower, sGap, wScale) \leftarrow trial.\text{suggest}(\ldots)$ \tcp*{arquitectura, operadores SMOEA, esparsidad inicial y escala de pesos}
+$(arch, disC, disM, proM, disSM, proSM, sLower, sGap, wScale) \leftarrow trial.\text{suggest}(\ldots)$ \tcp*{arquitectura, operadores SMOEA, dispersión inicial y escala de pesos}
 $sUpper \leftarrow \min(sLower + sGap,\ 1)$\;
 \If{$arch = $ Poisson}{
     $(maxRate, refractoryPeriod) \leftarrow trial.\text{suggest}(\ldots)$\;
@@ -414,7 +414,7 @@ Dado que HV resume el frente de Pareto en un escalar, pero no describe de qué e
 \begin{enumerate}
     \item \textbf{Solución de mejor exactitud por corrida.} En cada frente se seleccionó la solución con mejor exactitud, generando una muestra pareada por error de entrenamiento, complejidad y tamaño del frente.
     \item \textbf{Frente combinado y C-metric.} Se construyó un \textit{frente combinado} por algoritmo uniendo las soluciones de las 31 corridas, eliminando duplicados y filtrando a soluciones no dominadas. Sobre estos frentes combinados se calculó la métrica de cobertura \(C(A,B)\) de Zitzler y Thiele \cite{Zitzler2007HV_revisited}, que mide la fracción de puntos del frente \(B\) dominados o igualados por al menos un punto de \(A\).
-    \item \textbf{Bandas de complejidad.} Se construyeron deciles de complejidad sobre el \textit{pool} de puntos de ambos algoritmos, y se comparó el error mediano por banda y algoritmo. Esto permitió distinguir si uno de los algoritmos domina en la zona de baja complejidad (redes esparsas) y el otro en la zona de alta precisión (redes densas), en vez de asumir que el HV resume de forma concisa la distribución de las redes.
+    \item \textbf{Bandas de complejidad.} Se construyeron deciles de complejidad sobre el \textit{pool} de puntos de ambos algoritmos, y se comparó el error mediano por banda y algoritmo. Esto permitió distinguir si uno de los algoritmos domina en la zona de baja complejidad (redes dispersas) y el otro en la zona de alta precisión (redes densas), en vez de asumir que el HV resume de forma concisa la distribución de las redes.
 \end{enumerate}
 
 \paragraph{Convergencia}

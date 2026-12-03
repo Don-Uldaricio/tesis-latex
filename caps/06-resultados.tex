@@ -2,7 +2,7 @@
 
 \providecommand{\Atwelve}{\ensuremath{\hat{A}_{12}}}
 
-Este capítulo presenta los resultados en el orden en que se obtuvieron y con distinta jerarquía respecto del objetivo general. Las Secciones~\ref{sec:benchmark-framework-resultados} y~\ref{sec:resultados-hiper} contienen la selección del simulador SNN y la configuración de cada algoritmo. La Sección~\ref{sec:resultados-discusion} contiene el resultado central del trabajo: la comparación de MOEA-CKF y S-NSGA-II entrenando SNN, en exactitud y esparsidad, y su contraste con la implementación ANN original. La Sección~\ref{sec:conectividad} caracteriza la estructura de las redes obtenidas. En cada sección se presenta una síntesis de los resultados. El detalle por \textit{dataset} y las tablas completas se encuentran en el Anexo~\ref{chap:anexo-resultados}, y su interpretación, en el Capítulo~\ref{chapter:discusion}.
+Este capítulo presenta los resultados en el orden en que se obtuvieron y con distinta jerarquía respecto del objetivo general. Las Secciones~\ref{sec:benchmark-framework-resultados} y~\ref{sec:resultados-hiper} contienen la selección del simulador SNN y la configuración de cada algoritmo. La Sección~\ref{sec:resultados-discusion} contiene el resultado central del trabajo: la comparación de MOEA-CKF y S-NSGA-II entrenando SNN, en exactitud y dispersión, y su contraste con la implementación ANN original. La Sección~\ref{sec:conectividad} caracteriza la estructura de las redes obtenidas. En cada sección se presenta una síntesis de los resultados. El detalle por \textit{dataset} y las tablas completas se encuentran en el Anexo~\ref{chap:anexo-resultados}, y su interpretación, en el Capítulo~\ref{chapter:discusion}.
 
 %---------------
 \section{Selección del \textit{framework} de simulación SNN}
@@ -145,11 +145,11 @@ En las soluciones de menor error, la complejidad de S-NSGA-II es significativame
 Esta comparación contrasta cada algoritmo en su implementación SNN (C++) con la implementación ANN original de PlatEMO/MATLAB, con Mann-Whitney U y corrección de Holm-Bonferroni. La Tabla~\ref{tab:snn-ann-resumen} resume las 24 comparaciones. Las tablas completas por \textit{dataset}, con IQR, valores $p$ y \Atwelve, se encuentran en la Sección~\ref{sec:anexo-plataforma}.
 
 \begin{table}[htbp]
-\centering
-\small
+    \centering
+    \small
 \caption{SNN vs.\ ANN: mediana de HV, error de entrenamiento y complejidad de la solución de menor error, $N=31$ corridas por grupo. Se destaca el mejor valor de cada par. * indica diferencia significativa tras Holm-Bonferroni (Mann-Whitney U).}
 \label{tab:snn-ann-resumen}
-\resizebox{\textwidth}{!}{%
+% \resizebox{\textwidth}{!}{%
 \begin{tabular}{cl|cc|cc|cc}
 \toprule
 & & \multicolumn{2}{c|}{\textbf{HV}} & \multicolumn{2}{c|}{\textbf{Error}} & \multicolumn{2}{c}{\textbf{Complejidad}} \\
@@ -165,10 +165,10 @@ Esta comparación contrasta cada algoritmo en su implementación SNN (C++) con l
                    & S-NSGA-II & 0.8229 & \cellcolor{gray!20}0.9143* & 0.1916 & \cellcolor{gray!20}0.0898* & 0.0393 & 0.1503 \\
 \bottomrule
 \end{tabular}%
-}
+% }
 \end{table}
 
-La implementación ANN supera a la SNN en HV y en error de entrenamiento en las ocho combinaciones de \textit{dataset} y algoritmo, siempre de forma significativa. La brecha de error va de 0.02 (\texttt{ds1}, MOEA-CKF) a 0.10 (\texttt{ds4}, S-NSGA-II). En complejidad, la red SNN de menor error es significativamente más esparsa que la ANN en seis de las ocho combinaciones. La diferencia es mayor en S-NSGA-II en \texttt{ds2} y \texttt{ds3}, donde las redes ANN son casi densas (medianas de 0.91 y 0.88). Las excepciones ocurren en \texttt{ds4}: con MOEA-CKF, la red SNN es más densa que la ANN, y con S-NSGA-II la diferencia no es significativa. Dos comparaciones de complejidad (\texttt{ds3} con MOEA-CKF y \texttt{ds4} con S-NSGA-II) cambian de decisión según se use la prueba paramétrica o la no paramétrica (Sección~\ref{sec:verificacion-supuestos}).
+La implementación ANN supera a la SNN en HV y en error de entrenamiento en las ocho combinaciones de \textit{dataset} y algoritmo, siempre de forma significativa. La brecha de error va de 0.02 (\texttt{ds1}, MOEA-CKF) a 0.10 (\texttt{ds4}, S-NSGA-II). En complejidad, la red SNN de menor error es significativamente más dispersa que la ANN en seis de las ocho combinaciones. La diferencia es mayor en S-NSGA-II en \texttt{ds2} y \texttt{ds3}, donde las redes ANN son casi densas (medianas de 0.91 y 0.88). Las excepciones ocurren en \texttt{ds4}: con MOEA-CKF, la red SNN es más densa que la ANN, y con S-NSGA-II la diferencia no es significativa. Dos comparaciones de complejidad (\texttt{ds3} con MOEA-CKF y \texttt{ds4} con S-NSGA-II) cambian de decisión según se use la prueba paramétrica o la no paramétrica (Sección~\ref{sec:verificacion-supuestos}).
 
 \subsection{Remuestreo}
 \label{sec:otros-resultados}

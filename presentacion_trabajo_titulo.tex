@@ -3,7 +3,13 @@
 % =====================================================================
 % Presentación de Trabajo de Título
 % "Implementación de un algoritmo evolutivo basado en optimización
-%  esparsa multiobjetivo a gran escala para Redes Neuronales de Espigas"
+%  dispersa multiobjetivo a gran escala para Redes Neuronales de Espigas"
+% ---------------------------------------------------------------------
+% Estructura:
+%   - Bloque principal (~20 min): problema, fundamentos, metodología,
+%     implementación, RESULTADOS (destacados) y cierre.
+%   - Respaldo (\appendix): material de los anexos para preguntas,
+%     con un índice navegable (botones de hipervínculo).
 % =====================================================================
 
 \usepackage[utf8]{inputenc}
@@ -19,6 +25,7 @@
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{tabularx}
+\usepackage{appendixnumberbeamer}
 
 \graphicspath{{images/}}
 
@@ -32,8 +39,16 @@
 \definecolor{semyellow}{RGB}{237,165,30}
 \definecolor{semred}{RGB}{198,40,40}
 \definecolor{lightbg}{RGB}{247,245,244}
+\definecolor{ckfcol}{RGB}{31,119,180}
+\definecolor{nsgacol}{RGB}{214,98,20}
 
 \newcommand{\Atwelve}{\ensuremath{\hat{A}_{12}}}
+\newcommand{\CKF}{\textcolor{ckfcol}{\textbf{MOEA-CKF}}}
+\newcommand{\NSGA}{\textcolor{nsgacol}{\textbf{S-NSGA-II}}}
+\newcommand{\ns}{\textcolor{usachgray}{n.s.}}
+
+% Botón hacia una diapositiva de respaldo
+\newcommand{\respaldo}[2]{\hyperlink{#1}{\beamergotobutton{\tiny #2}}}
 
 % ---------------------------------------------------------------------
 % Tema
@@ -50,6 +65,7 @@
 \setbeamercolor{alerted text}{fg=usachred}
 \setbeamercolor{item}{fg=usachred}
 \setbeamercolor{footline}{fg=usachgray}
+\setbeamercolor{button}{bg=usachred!15,fg=usachred}
 \setbeamerfont{frametitle}{series=\bfseries,size=\large}
 \setbeamertemplate{itemize items}[circle]
 \setbeamertemplate{blocks}[rounded][shadow=false]
@@ -81,7 +97,7 @@
   \ifnum#1=3 \cellcolor{semred!20}#2\fi
 }
 
-\title[Neuroevolución esparsa para SNN]{\large Implementación de un algoritmo evolutivo basado en optimización esparsa multiobjetivo a gran escala para Redes Neuronales de Espigas}
+\title[Neuroevolución dispersa para SNN]{\large Implementación de un algoritmo evolutivo basado en optimización dispersa multiobjetivo a gran escala para Redes Neuronales de Espigas}
 \author[N. Aguilera González]{Nicolás Aguilera González}
 \institute[USACH]{
   Facultad de Ingeniería\\
@@ -100,7 +116,7 @@
   \end{center}
   \vspace{-4pt}
   {\usebeamercolor[fg]{title}\usebeamerfont{title}\centering\Large\bfseries
-  Implementación de un algoritmo evolutivo basado en optimización esparsa multiobjetivo a gran escala para Redes Neuronales de Espigas\par}
+  Implementación de un algoritmo evolutivo basado en optimización dispersa multiobjetivo a gran escala para Redes Neuronales de Espigas\par}
   \vspace{10pt}
   \begin{center}
   \normalsize Trabajo de Título para optar al grado de Ingeniero Civil en Informática\\[10pt]
@@ -121,14 +137,14 @@
         \item \textbf{Problema y objetivos} \hfill \textcolor{usachgray}{\small 3 min}
         \item \textbf{Fundamentos mínimos} \hfill \textcolor{usachgray}{\small 3 min}
         \item \textbf{Metodología} \hfill \textcolor{usachgray}{\small 4 min}
-        \item \textbf{Implementación} \hfill \textcolor{usachgray}{\small 1,5 min}
-        \item \textbf{Resultados} \hfill \textcolor{usachgray}{\small 6 min}
-        \item \textbf{Cierre} \hfill \textcolor{usachgray}{\small 2,5 min}
+        \item \textbf{Implementación} \hfill \textcolor{usachgray}{\small 1 min}
+        \item \alert{\textbf{Resultados}} \hfill \textcolor{usachgray}{\small 7 min}
+        \item \textbf{Cierre} \hfill \textcolor{usachgray}{\small 2 min}
       \end{enumerate}
     \end{column}
     \begin{column}{0.45\textwidth}
       \begin{block}{En una frase}
-        \small Entrenar SNN esparsas sin gradientes mediante neuroevolución multiobjetivo, comparando dos SMOEA (S-NSGA-II, MOEA-CKF) entre sí y contra su contraparte ANN.
+        \small Entrenar SNN dispersas sin gradientes mediante neuroevolución multiobjetivo, comparando dos SMOEA (S-NSGA-II, MOEA-CKF) entre sí y contra su contraparte ANN.
       \end{block}
     \end{column}
   \end{columns}
@@ -144,21 +160,18 @@
         \item Un computador estándar reconociendo 1000 tipos de objetos requiere \alert{$\approx$250\,W}.
         \item El cerebro humano realiza razonamiento, reconocimiento y control \emph{simultáneamente} con $\approx$\alert{20\,W}.
         \item Las \textbf{Redes Neuronales de Espigas (SNN)} son un paradigma \emph{event-driven}: procesan información mediante impulsos discretos (espigas), no de forma continua.
-        \item Esparsidad temporal $\rightarrow$ menor consumo energético teórico frente a ANN.
+        \item Dispersión temporal $\rightarrow$ menor consumo energético teórico frente a ANN.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
       \begin{center}
       \begin{tikzpicture}[scale=1]
         \def\hmax{4.2}
-        % Ejes
         \draw[thick,-{Latex}] (0,0) -- (0,4.6);
         \node[rotate=90,anchor=south] at (-0.55,2.3) {\small Consumo (W)};
-        % Barra 250W
         \draw[fill=usachred!85] (0.4,0) rectangle (1.6,\hmax);
         \node at (1.0,\hmax+0.35) {\bfseries 250\,W};
         \node[align=center] at (1.0,-0.55) {\small ANN\\[-2pt]\small (1000 objetos)};
-        % Barra 20W (escala real ~0.336 pero se exagera minimamente para legibilidad; anotado)
         \pgfmathsetmacro{\hbrain}{\hmax*20/250}
         \draw[fill=semgreen!80] (2.2,0) rectangle (3.4,\hbrain);
         \node at (2.8,\hbrain+0.35) {\bfseries 20\,W};
@@ -201,14 +214,14 @@
 % ---------------------------------------------------------------------
 \begin{frame}{Propuesta y objetivos}
   \begin{block}{Propuesta}
-    \small \textbf{Neuroevolución} mediante optimización esparsa multiobjetivo a gran escala (SMOEA): el \emph{único} enfoque de la tabla anterior que optimiza la topología \textbf{explícitamente} durante el entrenamiento, sin depender de gradientes.
+    \small \textbf{Neuroevolución} mediante optimización dispersa multiobjetivo a gran escala (SMOEA): el \emph{único} enfoque de la tabla anterior que optimiza la topología \textbf{explícitamente} durante el entrenamiento, sin depender de gradientes.
   \end{block}
   \begin{exampleblock}{Objetivo general}
-    \small Evaluar un algoritmo evolutivo de optimización esparsa multiobjetivo a gran escala para SNN, optimizando simultáneamente precisión de clasificación y eficiencia estructural (sparsity).
+    \small Evaluar un algoritmo evolutivo de optimización dispersa multiobjetivo a gran escala para SNN, optimizando simultáneamente precisión de clasificación y eficiencia estructural (dispersión).
   \end{exampleblock}
   \small
   \begin{enumerate}
-    \item Seleccionar $\geq$1 SMOEA esparso, multiobjetivo y a gran escala para SNN.
+    \item Seleccionar $\geq$1 SMOEA disperso, multiobjetivo y a gran escala para SNN.
     \item Seleccionar un framework de simulación SNN (Izhikevich) eficiente en C++.
     \item Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos.
     \item Evaluar el desempeño en $\geq$3 datasets (generalización, convergencia).
@@ -253,36 +266,25 @@
 \begin{frame}{Codificación y decodificación de espigas}
   \begin{center}
   \begin{tikzpicture}[scale=0.82, every node/.style={transform shape}, font=\small]
-    % Valor normalizado
     \node[draw,rounded corners,fill=usachred!10,minimum height=1cm] (val) at (0,0) {$x_i \in [0,1]$};
-
-    % Poisson
     \node[draw,rounded corners,fill=lightbg,minimum height=1cm,align=center] (poi) at (3.3,1.3) {Poisson\\[-1pt]\scriptsize (rate coding)};
     \draw[-{Latex}] (val) -- (poi);
     \draw[thick] (2.1,0.55) -- (4.5,0.55);
     \foreach \x in {2.35,2.55,2.95,3.15,3.55,3.85,4.1,4.3} \draw[semgreen,line width=1pt] (\x,0.4) -- (\x,0.7);
-
-    % TTFS
     \node[draw,rounded corners,fill=lightbg,minimum height=1cm,align=center] (ttfs) at (3.3,-1.3) {TTFS\\[-1pt]\scriptsize (latencia)};
     \draw[-{Latex}] (val) -- (ttfs);
     \draw[thick] (2.1,-1.95) -- (4.5,-1.95);
     \draw[usachred,line width=1.4pt] (2.6,-2.1) -- (2.6,-1.8);
     \node[below,font=\scriptsize] at (2.6,-2.15) {1$^{\text{er}}$ spike};
-
-    % Red
     \node[draw,rounded corners,fill=usachred!10,minimum height=2.3cm,minimum width=1.6cm,align=center] (red) at (6.2,0) {Red\\SNN\\(Izhikevich)};
     \draw[-{Latex}] (4.5,0.55) .. controls (5.3,0.55) .. (red.north west);
     \draw[-{Latex}] (4.5,-1.95) .. controls (5.3,-1.95) .. (red.south west);
-
-    % Conteo de salida
     \node[align=center] (cnt) at (9,0.9) {\scriptsize conteo espigas};
     \draw[-{Latex}] (red) -- (7.9,0);
     \draw[fill=semgreen!70] (7.9,-0.9) rectangle (8.3,1.1);
     \draw[fill=usachred!60] (8.5,-0.9) rectangle (8.9,-0.1);
     \node[below,font=\scriptsize] at (8.1,-0.9) {c0};
     \node[below,font=\scriptsize] at (8.7,-0.9) {c1};
-
-    % Argmax
     \node[draw,rounded corners,fill=usachred,text=white,align=center] (arg) at (11,0) {\scriptsize\textbf{Rate}\\[-2pt]\scriptsize\textbf{argmax}};
     \draw[-{Latex}] (8.9,0) -- (arg);
     \draw[-{Latex}] (arg) -- ++(1.6,0) node[right,align=left,font=\scriptsize] {clase\\predicha};
@@ -291,13 +293,13 @@
   \begin{itemize}\small
     \item \textbf{Poisson}: espiga por paso con probabilidad $\propto$ valor normalizado (tasa media).
     \item \textbf{TTFS}: a lo sumo una espiga; la latencia codifica la intensidad (más alto $\Rightarrow$ más temprano).
-    \item \textbf{Rate argmax}: cuenta espigas de salida en la ventana y elige la neurona con más conteo (empates $\rightarrow$ azar uniforme).
+    \item \textbf{Rate argmax} (fijo): cuenta espigas de salida en la ventana y elige la neurona con más conteo (empates $\rightarrow$ azar uniforme).
   \end{itemize}
-  \centering\footnotesize\textit{Este esquema explica más adelante las diferencias de tiempo de cómputo entre algoritmos.}
+  \centering\footnotesize\textit{El codificador es el único elemento de arquitectura que se optimiza; reaparecerá en el tiempo de cómputo.}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Multiobjetivo, esparsidad e hipervolumen}
+\begin{frame}{Multiobjetivo, dispersión e hipervolumen}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \small
@@ -318,9 +320,7 @@
       \begin{tikzpicture}[scale=3.1, font=\scriptsize]
         \draw[-{Latex}] (0,0) -- (1.15,0) node[right] {$f_1$ (complejidad)};
         \draw[-{Latex}] (0,0) -- (0,1.15) node[above] {$f_2$ (error)};
-        % puntos del frente (orden por f1 ascendente, f2 descendente)
         \def\pts{(0.08,0.85),(0.18,0.55),(0.32,0.38),(0.5,0.27),(0.72,0.18)}
-        % sombreado HV: rectangulos desde cada punto hasta r=(1,1)
         \foreach \p in \pts {
           \fill[semgreen!45] \p rectangle (1,1);
         }
@@ -344,13 +344,13 @@
         f_1(x)=\frac{\|x\|_0}{\|x\|} \qquad f_2(x)=1-\mathrm{Acc}(x)
       \]
       \begin{itemize}
-        \item $x=(w_0,\ldots,w_{D-1})\in[0,1]^D$: vector real; $w_i=0$ desactiva la sinapsis.
+        \item $x=(w_0,\ldots,w_{D-1})\in[0,1]^D$: vector de decisión real; $w_i=0$ desactiva la sinapsis.
         \item Dimensión del espacio de decisión:
       \end{itemize}
       \[
         D=(n_F+1)\cdot n_H + n_H\cdot n_O
       \]
-      \small La topología es fija; el \emph{genotipo} decide simultáneamente presencia de conexión e intensidad.
+      \small La topología es fija; el vector decide simultáneamente \textbf{presencia} de conexión e \textbf{intensidad}.
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
@@ -379,25 +379,62 @@
         \node[align=center] at (3,-4.1) {\small Oculta ($n_H$)};
         \node[align=center] at (6,-4.1) {\small Salida (2 clases)};
       \end{tikzpicture}
-      \small\textit{Figura 4.1 --- topología \textit{feedforward} del problema Sparse SNN}
+      \small\textit{Topología \textit{feedforward} del problema Sparse SNN}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Los dos algoritmos: S-NSGA-II y MOEA-CKF}
+\begin{frame}[label=sel-algoritmos]{Selección de algoritmos: regla jerárquica}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \small
+      Taxonomía de SMOEAs $\to$ preselección por familia $\to$ \textbf{regla de decisión}:
+      \begin{enumerate}
+        \item \textbf{Criterios de eliminación} (conjuntos, sin compensación):
+        \begin{itemize}\footnotesize
+          \item \textbf{C1}: código disponible (PlatEMO).
+          \item \textbf{C2}: resuelve entrenamiento de redes neuronales en su estudio original.
+          \item \textbf{C3}: datasets y protocolo reportados.
+        \end{itemize}
+        \item \textbf{Desempate}: publicación más reciente.
+      \end{enumerate}
+      \vspace{2pt}
+      \footnotesize Condición previa (no de mérito): viabilidad de hasta 100\,000 evaluaciones por corrida.
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.1}
+      \begin{tabular}{lcccl}
+        \toprule
+        \textbf{Algoritmo} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{Resultado} \\
+        \midrule
+        MOEA-ESD  & $\times$ & $\times$ & --- & Descartado (C1) \\
+        LRMOEA    & $\checkmark$ & $\times$ & --- & Descartado (C2) \\
+        SCEA      & $\checkmark$ & $\times$ & --- & Descartado (C2) \\
+        SparseEA2 & $\checkmark$ & $\checkmark$ & $\checkmark$ & Desempate (2021) \\
+        \rowcolor{semgreen!20} S-NSGA-II & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{Seleccionado} (2024) \\
+        \rowcolor{semgreen!20} MOEA-CKF  & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{Seleccionado} (2024) \\
+        \bottomrule
+      \end{tabular}\\[4pt]
+      \scriptsize CNEA (revisión de literatura): descartada por C1.\\[4pt]
+      \respaldo{bk-preseleccion}{Preselección por familia}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Representación de individuos: mismo problema, genotipos distintos}
   \begin{columns}[T]
     \begin{column}{0.46\textwidth}
       \small
-      \textbf{Selección:} Taxonomía de SMOEAs $\to$ preselección por familia $\to$ selección final con criterios:
       \begin{itemize}
-        \item Código disponible en PlatEMO
-        \item Datasets reportados en el estudio original
-        \item Resuelve tareas de \textit{NN training}
+        \item El \textbf{problema} recibe siempre el mismo vector $x$ $\Rightarrow$ simulador y evaluación \textbf{idénticos} para ambos.
+        \item El \textbf{genotipo} es propio de cada algoritmo (se conservó el de PlatEMO):
       \end{itemize}
-      \vspace{4pt}
-      \textbf{S-NSGA-II}: vector único, operadores \texttt{S-SBX}/\texttt{S-PM} actúan directamente sobre $x$.\\[4pt]
-      \textbf{MOEA-CKF}: codificación \textbf{bi-nivel}, $x_j = m_j \cdot d_j$.
+      \vspace{2pt}
+      \NSGA: \textbf{una capa}. El individuo \emph{es} $x$; \texttt{S-SBX}/\texttt{S-PM} actúan sobre él; la dispersión emerge de sus ceros.\\[4pt]
+      \CKF: \textbf{bi-nivel}. Máscara $m\in\{0,1\}^D$ y valores $d\in\mathbb{R}^D$, variados por separado; $x_j = m_j \cdot d_j$. Si $m_j=0$, $d_j$ se conserva y la conexión puede \textbf{reactivarse}.
     \end{column}
     \begin{column}{0.54\textwidth}
       \centering
@@ -446,49 +483,61 @@
     \end{column}
   \end{columns}
   \vspace{2pt}
-  \centering\footnotesize\textit{Esta diferencia explica, más adelante, el patrón de conectividad de cada algoritmo.}
+  \centering\footnotesize\textit{Esta diferencia ayuda a interpretar, más adelante, el patrón de conectividad de cada algoritmo.}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Datasets y diseño experimental}
   \begin{table}
-  \centering\small
-  \begin{tabular}{clcccc}
+  \centering\footnotesize
+  \begin{tabular}{clccccc}
     \toprule
-    N\textdegree & Dataset & Usado en & Muestras & Características & Clases \\
+    N\textdegree & Dataset & Usado en & Muestras & Características & Clases & Clase minoritaria \\
     \midrule
-    1 & Statlog Australian & S-NSGA-II & 690  & 14 & 2 \\
-    2 & Climate            & S-NSGA-II & 540  & 18 & 2 \\
-    3 & Statlog German     & S-NSGA-II & 1000 & 24 & 2 \\
-    4 & Connectionist Bench Sonar & MOEA-CKF & 208 & 60 & 2 \\
+    1 & Statlog Australian & S-NSGA-II & 690  & 14 & 2 & 44.5\% \\
+    2 & Climate            & S-NSGA-II & 540  & 18 & 2 & \textbf{8.5\%} \\
+    3 & Statlog German     & S-NSGA-II & 1000 & 24 & 2 & \textbf{30.0\%} \\
+    4 & Connectionist Bench Sonar & MOEA-CKF & 208 & 60 & 2 & 46.6\% \\
     \bottomrule
   \end{tabular}
   \end{table}
-  \small
-  \textbf{Tres conjuntos experimentales:}
-  \begin{itemize}
-    \item \textbf{Referencia}: comparación principal SNN vs.\ SNN + tiempo de cómputo.
-    \item \textbf{Remuestreo}: ¿el \textit{bootstrap} de $f_2$ mejora o empeora el HV?
-    \item \textbf{ANN}: SNN (C++) vs.\ ANN original de PlatEMO/MATLAB.
-  \end{itemize}
-  \begin{alertblock}{Rigor experimental}
-    \footnotesize \textbf{31 corridas pareadas por semilla} por combinación algoritmo-dataset; \texttt{maxFE} igualado entre algoritmos en cada dataset.
-  \end{alertblock}
+  \vspace{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      \textbf{Tres conjuntos experimentales:}
+      \begin{itemize}
+        \item \textbf{Referencia}: MOEA-CKF vs.\ S-NSGA-II en SNN + tiempo de cómputo.
+        \item \textbf{Remuestreo}: ¿estimar $f_2$ por remuestreo mejora el HV?
+        \item \textbf{ANN}: SNN (C++) vs.\ ANN original de PlatEMO/MATLAB.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Configuración del experimento final}
+        \footnotesize
+        \textbf{31 corridas pareadas por semilla} por combinación; 40 neuronas ocultas; población 100.\\
+        \texttt{maxFE}: 20\,000 (\texttt{ds1}, \texttt{ds2}) y 40\,000 (\texttt{ds3}, \texttt{ds4}), igual para ambos algoritmos.\\
+        Hardware controlado (mismos procesos e hilos).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Rigor estadístico}
+\begin{frame}{Búsqueda de hiperparámetros}
   \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.48\textwidth}
       \small
       \begin{itemize}
-        \item \textbf{Wilcoxon signed-rank} (pareado por semilla): SNN vs.\ SNN, remuestreo, tiempo.
-        \item \textbf{Mann-Whitney U} (no pareado): SNN vs.\ ANN (semillas/RNG no equivalentes).
-        \item \textbf{\Atwelve\ de Vargha-Delaney}: tamaño de efecto, umbrales est\'andar (insignificante/pequeño/mediano/grande).
-        \item \textbf{Holm-Bonferroni}: corrección por comparaciones múltiples, por familia de tests.
+        \item \textbf{Optuna + TPE}: 60 \emph{trials} por combinación algoritmo--dataset (8 estudios).
+        \item Cada \emph{trial} ejecuta el SMOEA completo con 20, 40 y 80 neuronas ocultas; objetivo externo: \textbf{HV medio}.
+        \item Espacio mixto: continuos (\texttt{disC}, \texttt{disM}, \texttt{wScale}, \texttt{max\_rate}\ldots), discretos (\texttt{refractory\_period}) y categórico (\texttt{architecture} = codificador Poisson/TTFS).
       \end{itemize}
+      \begin{alertblock}{Precisión importante}
+        \footnotesize \texttt{sLower}, \texttt{sGap} (VSSPS) y \texttt{disSM}, \texttt{proSM} \textbf{solo intervienen en S-NSGA-II}. En MOEA-CKF se muestrearon, pero no alteran la corrida.
+      \end{alertblock}
     \end{column}
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.52\textwidth}
       \centering
       \begin{tikzpicture}[scale=0.85, every node/.style={transform shape}, font=\small]
         \node[draw,rounded corners,minimum width=6.6cm,minimum height=3.6cm,fill=usachred!8] (outer) at (0,0) {};
@@ -500,6 +549,31 @@
         \draw[-{Latex},usachred,thick] (mid.east) .. controls +(1.9,0.6) and +(0.2,-1.1) .. (outer.east) node[midway,right,font=\tiny,text=black,xshift=2pt] {frente final};
         \node[below=0.15cm of outer,font=\tiny] {objetivo externo: HV medio $\leftarrow$ frente final $\leftarrow$ $(f_1,f_2)$};
       \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Rigor estadístico: la prueba se elige por el diseño}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Pareado por semilla} ($N=31$) $\to$ \textbf{Wilcoxon signed-rank}: algoritmos, remuestreo, tiempo.
+        \item \textbf{Independiente} (RNG MATLAB $\neq$ C++) $\to$ \textbf{Mann-Whitney U}: SNN vs.\ ANN.
+        \item \textbf{Tamaño de efecto} \Atwelve\ de Vargha-Delaney: $P(\text{MOEA-CKF} > \text{S-NSGA-II})$, empates $=0.5$.
+        \item \textbf{Holm-Bonferroni por familia}: 5 pruebas por dataset (algoritmos), 3 por dataset y algoritmo (plataformas), 2 por dataset (remuestreo).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{¿Por qué no paramétricas?}
+        \footnotesize
+        HV con efecto techo, complejidad acotada en $[0,1]$ y cercana a 0, frentes como conteos, tiempos asimétricos. Decidir la prueba tras un test de normalidad altera las tasas de error (Rochon, 2012). Costo bajo: eficiencia $\approx0.955$ frente a $t$ bajo normalidad. Práctica recomendada en computación evolutiva (Demšar; Derrac; Arcuri).
+      \end{block}
+      \begin{exampleblock}{Verificación de sensibilidad}
+        \footnotesize Repetido con $t$ pareada / Welch: \textbf{misma decisión en 54 de 56} comparaciones.
+        \respaldo{bk-supuestos}{Detalle}
+      \end{exampleblock}
     \end{column}
   \end{columns}
 \end{frame}
@@ -525,7 +599,7 @@
     \end{column}
   \end{columns}
   \begin{alertblock}{Migración PlatEMO/MATLAB $\to$ C++}
-    \footnotesize Equivalencia \textbf{funcional por construcción} (misma definición matemática/orden lexicográfico), \emph{no} numérica: los RNG difieren entre MATLAB y C++. Limitación reconocida explícitamente.
+    \footnotesize Equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo de cada algoritmo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
   \end{alertblock}
   \begin{block}{Validación}
     \footnotesize \textbf{33 pruebas unitarias} (Catch2/CTest): neurona (3), red (7), simulador (9), codificación (9), decodificación (5).
@@ -540,45 +614,89 @@
     \begin{column}{0.5\textwidth}
       \small
       \begin{itemize}
-        \item \textbf{18/18} comparaciones por pares: $U=0$, $p\approx3\times10^{-11}$.
-        \item De \textbf{900} comparaciones posibles (30$\times$30), \textit{snn-simulator} fue menor en las 900 --- separación total.
-        \item Construcción de red en \textbf{microsegundos}: 3--4 órdenes de magnitud bajo NEST y ANNarchy.
+        \item Orden estable: \textit{snn-simulator} $<$ ANNarchy $<$ NEST en las 6 configuraciones.
+        \item Mediana \textbf{1.7--3.6$\times$} menor que ANNarchy y \textbf{23--55$\times$} menor que NEST.
+        \item \textbf{18/18} comparaciones: $U=0$, $p\approx3\times10^{-11}$ (separación total).
+        \item Construcción en \textbf{microsegundos}; sin compilación Cython (ANNarchy: $\approx$9.7\,s).
       \end{itemize}
-      \begin{alertblock}{Honestidad}
-        \footnotesize Desventaja: $\approx$9\,MB de memoria adicional frente a ANNarchy --- irrelevante frente a la ventaja temporal.
+      \begin{alertblock}{Limitaciones medidas}
+        \footnotesize $\approx$9\,MB más de memoria que ANNarchy (constante). En NEST el tiempo crece entre iteraciones ($\rho\geq0.998$): no cambia el orden. \respaldo{bk-independencia}{Diagnóstico}
       \end{alertblock}
     \end{column}
     \begin{column}{0.5\textwidth}
       \centering
       \includegraphics[width=\linewidth]{plot_eval_s_median_iqr.png}\\
-      \footnotesize Figura 6.1 --- tiempo de evaluación por configuración
+      \footnotesize Tiempo de evaluación por configuración \respaldo{bk-framework}{Tablas}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Hiperparámetros: qué domina}
+\begin{frame}{Resultados de la búsqueda de hiperparámetros}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabular}{ccclcccl}
+    \toprule
+    \textbf{DS} & \textbf{Caract.} & \textbf{maxFE} & \textbf{Algoritmo} & \textbf{HV medio} & \textbf{\textit{Trial}} & \textbf{Codificador} & \textbf{Más importante (fANOVA)} \\
+    \midrule
+    \multirow{2}{*}{1} & \multirow{2}{*}{14} & \multirow{2}{*}{9\,900}  & MOEA-CKF  & 0.8707 & 50 & Poisson & \texttt{wScale} (94.7\%) \\
+                       &                     &                          & S-NSGA-II & 0.8742 & 17 & TTFS    & \texttt{wScale} (53.7\%) \\ \midrule
+    \multirow{2}{*}{2} & \multirow{2}{*}{18} & \multirow{2}{*}{11\,500} & MOEA-CKF  & 0.9297 & 31 & TTFS    & \texttt{wScale} (95.9\%) \\
+                       &                     &                          & S-NSGA-II & 0.9291 & 44 & Poisson & \texttt{wScale} (96.2\%) \\ \midrule
+    \multirow{2}{*}{3} & \multirow{2}{*}{24} & \multirow{2}{*}{13\,900} & MOEA-CKF  & 0.7501 & 40 & TTFS    & \texttt{wScale} (82.4\%) \\
+                       &                     &                          & S-NSGA-II & 0.7550 & 24 & Poisson & \texttt{wScale} (89.8\%) \\ \midrule
+    \multirow{2}{*}{4} & \multirow{2}{*}{60} & \multirow{2}{*}{28\,300} & MOEA-CKF  & 0.8008 & 59 & TTFS    & \cellcolor{semyellow!30}\texttt{architecture} (52.7\%) \\
+                       &                     &                          & S-NSGA-II & 0.8268 & 11 & TTFS    & \texttt{wScale} (35.9\%) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{4pt}
   \begin{columns}[T]
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.6\textwidth}
       \small
       \begin{itemize}
-        \item Ocho estudios independientes (algoritmo $\times$ dataset).
-        \item \textbf{\texttt{wScale}} concentra la mayor parte de la varianza explicada del HV en \textbf{6 de 8} estudios.
-        \item Ejemplo \texttt{ds2}: 95.9\% (MOEA-CKF), 96.2\% (S-NSGA-II).
-        \item Excepción: \texttt{ds4} (60 características) --- \texttt{architecture} domina en MOEA-CKF (52.7\%); reparto \texttt{wScale}/\texttt{sGap} en S-NSGA-II.
+        \item \texttt{wScale} domina en \textbf{7 de 8} estudios (amplifica pesos en $[0,1]$ para producir disparos).
+        \item El codificador ganador solo coincide en \texttt{ds4} (TTFS).
       \end{itemize}
     \end{column}
-    \begin{column}{0.58\textwidth}
-      \centering
-      \includegraphics[width=0.49\linewidth]{importancia_MOEACKF_ds2.png}%
-      \includegraphics[width=0.49\linewidth]{importancia_SNSGAII_ds2.png}\\[2pt]
-      \footnotesize \texttt{ds2}: caso representativo (izq.\ MOEA-CKF, der.\ S-NSGA-II; resto en \textit{backup})
+    \begin{column}{0.4\textwidth}
+      \begin{alertblock}{Cautela}
+        \scriptsize Mejor de 60 \emph{trials}, 1 semilla: estimación optimista. El orden de la búsqueda \textbf{no predice} el experimento final.
+      \end{alertblock}
     \end{column}
   \end{columns}
+  \vspace{2pt}
+  \respaldo{bk-hiper}{Hiperparámetros completos}
+  \respaldo{bk-optuna}{Convergencia Optuna}
+  \respaldo{bk-fanova}{fANOVA}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Hipervolumen: MOEA-CKF vs.\ S-NSGA-II}
+\begin{frame}{Resultado central: MOEA-CKF vs.\ S-NSGA-II en SNN}
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Indicador} & \textbf{ds1} (14) & \textbf{ds2} (18) & \textbf{ds3} (24) & \textbf{ds4} (60) \\
+    \midrule
+    \rowcolor{usachred!8}\textbf{Mayor HV}            & \CKF  & \CKF  & \ns     & \NSGA \\
+    Menor error (mejor red)              & \CKF  & \CKF  & \ns     & \NSGA$^\dagger$ \\
+    Menor complejidad (mejor red)        & \ns   & \NSGA & \NSGA   & \ns \\
+    Frente más grande                    & \ns   & \CKF  & \CKF    & \NSGA$^\dagger$ \\
+    Convergencia más rápida (95\% HV)    & \CKF  & \NSGA & \ns     & \ns \\
+    Menor tiempo de cómputo              & \NSGA & \CKF  & \CKF    & \NSGA \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{-2pt}
+  \footnotesize $N=31$ corridas pareadas, Wilcoxon + Holm-Bonferroni. Entre paréntesis: n.º de características. \ns: sin diferencia significativa. $\dagger$: significativo solo antes de la corrección.
+  \begin{alertblock}{Lectura}
+    \small \textbf{No hay un ganador universal.} MOEA-CKF gana en HV en los datasets de menor dimensión; S-NSGA-II en el de mayor dimensión (Sonar) y produce las redes más dispersas.
+  \end{alertblock}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Hipervolumen: el indicador principal}
   \begin{table}
   \centering\scriptsize
   \begin{tabular}{cllccc}
@@ -594,93 +712,132 @@
   \end{table}
   \small
   \begin{itemize}
-    \item Rendimiento \textbf{estadísticamente equivalente} en agregado.
-    \item \textbf{MOEA-CKF} mejor en \texttt{ds1}--\texttt{ds2}; \textbf{sin diferencia} en \texttt{ds3}; \textbf{S-NSGA-II} mejor en \texttt{ds4} (mayor dimensionalidad, 60 características).
+    \item \textbf{MOEA-CKF} significativamente mejor en \texttt{ds1} y \texttt{ds2}; \textbf{S-NSGA-II} en \texttt{ds4}; \textbf{sin diferencia} en \texttt{ds3}.
+    \item Magnitud: moderada en \texttt{ds1} y \texttt{ds4}; pequeña en \texttt{ds2} (diferencia de medianas $0.0021$).
+    \item Consistencia: S-NSGA-II es \textbf{menos variable} en \texttt{ds2}--\texttt{ds4}, pero en \texttt{ds1} su DE es $\approx27\times$ la de MOEA-CKF.
   \end{itemize}
+  \footnotesize Mediana [IQR]. \respaldo{bk-convergencia}{Curvas de convergencia}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Frentes de Pareto y bandas de complejidad}
+\begin{frame}{Frentes de Pareto combinados}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.62\textwidth}
       \centering
-      \includegraphics[height=3.5cm]{ds2_complexity_bands.png}\\
-      \scriptsize \texttt{ds2}: S-NSGA-II encuentra redes mucho más esparsas (\Atwelve=0.919) con error casi igual.
+      \includegraphics[height=2.75cm]{ds1_combined_front.png}\hspace{4pt}
+      \includegraphics[height=2.75cm]{ds2_combined_front.png}\\[1pt]
+      \includegraphics[height=2.75cm]{ds3_combined_front.png}\hspace{4pt}
+      \includegraphics[height=2.75cm]{ds4_combined_front.png}\\
+      \scriptsize Unión no dominada de las 31 corridas (ds1, ds2 / ds3, ds4).
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering
-      \includegraphics[height=3.5cm]{ds4_combined_front.png}\\
-      \scriptsize \texttt{ds4}: 84.6\% del frente de MOEA-CKF dominado --- el resultado más asimétrico.
+    \begin{column}{0.38\textwidth}
+      \small
+      \textbf{Mejor red de cada corrida:}
+      \begin{itemize}\footnotesize
+        \item \texttt{ds2}, \texttt{ds3}: S-NSGA-II con redes mucho más dispersas (complejidad 0.0024 y 0.0028 vs.\ 0.0202 y 0.0120).
+        \item \texttt{ds1}, \texttt{ds2}: MOEA-CKF con menor error.
+      \end{itemize}
+      \textbf{Cobertura (C-metric):}
+      \begin{itemize}\footnotesize
+        \item \texttt{ds4}: 84.6\% del frente de MOEA-CKF cubierto por S-NSGA-II (vs.\ 21.4\%).
+        \item HV y C-metric \textbf{solo coinciden claramente en \texttt{ds4}}.
+      \end{itemize}
+      \respaldo{bk-mejorred}{Tabla mejor red}\\
+      \respaldo{bk-bandas}{Bandas de complejidad}
     \end{column}
   \end{columns}
-  \begin{alertblock}{Dos métricas, dos mensajes}
-    \scriptsize El HV agregado y la dominancia punto a punto (C-metric) miden aspectos \emph{distintos} del frente: solo coinciden claramente en \texttt{ds4}.
-  \end{alertblock}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Tiempo de cómputo}
-  \begin{table}
-  \centering\scriptsize
-  \begin{tabular}{ccccc}
-    \toprule
-    \textbf{Dataset} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{$p$ (Wilcoxon)} & \Atwelve \\
-    \midrule
-    1 & $275.4\,[259.7,284.3]$ s & \cellcolor{semgreen!25}$159.5\,[155.3,165.3]$ s & $9.31\times10^{-10}$* & 1.000 \\
-    2 & \cellcolor{semgreen!25}$188.1\,[174.4,213.1]$ s & $223.4\,[204.0,243.8]$ s & $4.53\times10^{-4}$* & 0.226 \\
-    3 & \cellcolor{semgreen!25}$627.8\,[578.8,664.6]$ s & $1026.0\,[995.4,1063.0]$ s & $9.31\times10^{-10}$* & 0.000 \\
-    4 & $477.4\,[427.4,640.3]$ s & \cellcolor{semgreen!25}$167.4\,[166.5,170.9]$ s & $9.31\times10^{-10}$* & 1.000 \\
-    \bottomrule
-  \end{tabular}
-  \end{table}
-  \small
-  \begin{itemize}
-    \item El algoritmo \textbf{más rápido cambia según el codificador} que cada uno eligió en su propia búsqueda (Poisson vs.\ TTFS).
-    \item \textbf{Excepción: \texttt{ds4}}, ambos usan TTFS y aun así S-NSGA-II gana con \Atwelve$=1.000$ $\Rightarrow$ aísla un \textbf{costo algorítmico propio} de MOEA-CKF.
-  \end{itemize}
+\begin{frame}{Tiempo de cómputo y remuestreo}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering\scriptsize
+      \textbf{Tiempo por corrida (conjunto de referencia)}\\[2pt]
+      \begin{tabular}{ccccc}
+        \toprule
+        \textbf{DS} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{Cod.\ (CKF/NSGA)} & \Atwelve \\
+        \midrule
+        1 & 275.4 s & \cellcolor{semgreen!25}159.5 s & Poisson / TTFS & 1.000 \\
+        2 & \cellcolor{semgreen!25}188.1 s & 223.4 s & TTFS / Poisson & 0.226 \\
+        3 & \cellcolor{semgreen!25}627.8 s & 1026.0 s & TTFS / Poisson & 0.000 \\
+        4 & 477.4 s & \cellcolor{semgreen!25}167.4 s & TTFS / TTFS & 1.000 \\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      \footnotesize
+      \begin{itemize}
+        \item Las 4 diferencias son significativas; el más rápido \textbf{coincide con el codificador} elegido.
+        \item \texttt{ds4} (mismo codificador): \textbf{apunta} a un costo algorítmico propio de MOEA-CKF. Otros hiperparámetros no se aíslan.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \small\textbf{Remuestreo vs.\ evaluación completa (HV)}
+      \begin{itemize}\footnotesize
+        \item \texttt{ds2}: mejora en \textbf{ambos} algoritmos.
+        \item \texttt{ds1}: solo MOEA-CKF. \texttt{ds3}: solo S-NSGA-II.
+        \item \texttt{ds4}: sin mejora significativa.
+        \item Costo: $\times4.4$--$5.0$ en tiempo (7/8 combinaciones).
+      \end{itemize}
+      \begin{alertblock}{Cautela}
+        \scriptsize El HV con remuestreo usa errores estimados en subconjuntos, sin reevaluar en el conjunto completo: posible sesgo optimista.
+      \end{alertblock}
+      \respaldo{bk-remuestreo}{Tabla remuestreo}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{SNN vs.\ ANN}
-  \small
-  \begin{itemize}
-    \item \textbf{El resultado más uniforme}: la ANN (PlatEMO/MATLAB) gana en HV y error en las \textbf{8/8} combinaciones evaluadas.
-    \item \textbf{23 de 24} comparaciones (HV, error, complejidad) resultaron significativas tras corrección.
-    \item Pero la \textbf{SNN es más esparsa}, marcadamente bajo S-NSGA-II (redes ANN casi densas en \texttt{ds2}/\texttt{ds3}, $\Atwelve=0.000$).
-  \end{itemize}
-  \vspace{-3pt}
-  \begin{table}
+\begin{frame}{SNN (C++) vs.\ ANN (PlatEMO/MATLAB)}
   \centering\scriptsize
-  \renewcommand{\arraystretch}{0.85}
-  \begin{tabular}{lccc}
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabular}{cl|cc|cc|cc}
     \toprule
-    \textbf{ds2, S-NSGA-II} & \textbf{SNN} & \textbf{ANN} & \Atwelve \\
+    & & \multicolumn{2}{c|}{\textbf{HV}} & \multicolumn{2}{c|}{\textbf{Error}} & \multicolumn{2}{c}{\textbf{Complejidad}} \\
+    \textbf{DS} & \textbf{Algoritmo} & SNN & ANN & SNN & ANN & SNN & ANN \\
     \midrule
-    HV & $0.9278$ & $0.9477$ & 0.000 \\
-    Complejidad & $0.0024$ & $0.9114$ & 0.000 \\
-    Error & $0.0787$ & $0.0347$ & 1.000 \\
+    \multirow{2}{*}{1} & MOEA-CKF  & 0.8705 & \cellcolor{semgreen!25}0.8891* & 0.1413 & \cellcolor{semgreen!25}0.1196* & \cellcolor{semgreen!25}0.0118* & 0.0203 \\
+                       & S-NSGA-II & 0.8459 & \cellcolor{semgreen!25}0.8972* & 0.1685 & \cellcolor{semgreen!25}0.1105* & \cellcolor{semgreen!25}0.0118* & 0.0265 \\ \midrule
+    \multirow{2}{*}{2} & MOEA-CKF  & 0.9298 & \cellcolor{semgreen!25}0.9767* & 0.0764 & \cellcolor{semgreen!25}0.0232* & \cellcolor{semgreen!25}0.0202* & 0.0487 \\
+                       & S-NSGA-II & 0.9278 & \cellcolor{semgreen!25}0.9477* & 0.0787 & \cellcolor{semgreen!25}0.0347* & \cellcolor{semgreen!25}0.0024* & 0.9114 \\ \midrule
+    \multirow{2}{*}{3} & MOEA-CKF  & 0.7563 & \cellcolor{semgreen!25}0.8098* & 0.2675 & \cellcolor{semgreen!25}0.2075* & \cellcolor{semgreen!25}0.0120* & 0.0413 \\
+                       & S-NSGA-II & 0.7520 & \cellcolor{semgreen!25}0.8119* & 0.2725 & \cellcolor{semgreen!25}0.2025* & \cellcolor{semgreen!25}0.0028* & 0.8751 \\ \midrule
+    \multirow{2}{*}{4} & MOEA-CKF  & 0.8043 & \cellcolor{semgreen!25}0.8740* & 0.2096 & \cellcolor{semgreen!25}0.1377* & 0.0492 & \cellcolor{semgreen!25}0.0097* \\
+                       & S-NSGA-II & 0.8229 & \cellcolor{semgreen!25}0.9143* & 0.1916 & \cellcolor{semgreen!25}0.0898* & 0.0393 & 0.1503 \\
     \bottomrule
-  \end{tabular}
-  \end{table}
-  \vspace{-3pt}
-  \begin{alertblock}{Salvedad metodológica}
-    \scriptsize La ANN \textbf{no} recibió ajuste bayesiano de hiperparámetros. No se oculta: es una limitación identificada, no un error.
-  \end{alertblock}
+  \end{tabular}\\[2pt]
+  \tiny Medianas, $N=31$ por grupo, Mann-Whitney U + Holm-Bonferroni. * significativo.
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{ANN gana en HV y error en 8/8} combinaciones.
+        \item \textbf{SNN más dispersa en 6/8}; excepciones en \texttt{ds4}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{alertblock}{Salvedad}
+        \tiny La ANN no tuvo ajuste bayesiano; la comparación incluye diferencias de implementación.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \respaldo{bk-ann1}{Tablas completas}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Conectividad de las redes (I): el concepto}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
-      \small \textbf{Estados de una neurona oculta:}
+      \small Se analiza la \textbf{solución de mejor exactitud} de cada una de las 248 corridas (la que se desplegaría).\\[4pt]
+      \textbf{Estados de una neurona oculta:}
       \begin{itemize}
         \item \textcolor{semgreen!70!black}{\textbf{Viva}}: entrada y salida activas (camino completo).
         \item \textcolor{semred}{\textbf{Muerta}}: sin ninguna conexión activa.
         \item \textcolor{orange!90!black}{\textbf{Sumidero}}: entrada activa, sin salida.
         \item \textcolor{yellow!70!orange}{\textbf{Fuente}}: salida activa, sin entrada.
       \end{itemize}
-      \begin{alertblock}{Conexión inútil}
-        \footnotesize Sinapsis activa que no puede formar parte de ningún camino completo entrada$\to$salida (llega a un sumidero o sale de una fuente).
+      \begin{alertblock}{Dos indicadores}
+        \footnotesize \textbf{Clase desconectada}: su neurona de salida no recibe conexiones $\Rightarrow$ nunca se predice.\\
+        \textbf{Conexión inútil}: sinapsis activa que llega a un sumidero o sale de una fuente.
       \end{alertblock}
     \end{column}
     \begin{column}{0.45\textwidth}
@@ -727,31 +884,47 @@
     \bottomrule
   \end{tabular}
   \end{table}
-  \vspace{-2pt}
-  \small
+  \vspace{-4pt}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
-      \footnotesize\textbf{Salidas desconectadas $\to$ desbalance de clases}: \texttt{ds2} clase minoritaria 8.5\%.
-      \centering\includegraphics[height=3.1cm]{conectividad_ds2_snsgaii.png}
+      \footnotesize\textbf{Salidas desconectadas}: concentradas en los datasets \textbf{desbalanceados} (S-NSGA-II: 100\% en \texttt{ds2}, 83.9\% en \texttt{ds3}).\par\vspace{2pt}
+      \centering\includegraphics[height=2.5cm]{conectividad_ds2_snsgaii.png}\\
+      \tiny \texttt{ds2}, S-NSGA-II: una neurona viva y una clase desconectada.
     \end{column}
     \begin{column}{0.5\textwidth}
-      \footnotesize\textbf{Conexiones inútiles $\to$ asimetría estructural}: $n_F{+}1$ entradas vs.\ 2 salidas; 22.0\% (\texttt{ds1}) $\to$ 60.5\% (\texttt{ds4}).
-      \centering\includegraphics[height=3.1cm]{conectividad_ds1_moeackf.png}
+      \footnotesize\textbf{Conexiones inútiles}: más en MOEA-CKF en \textbf{los 4 datasets}; máximo en \texttt{ds4} para ambos ($n_F{+}1$ entradas vs.\ 2 salidas).\par\vspace{2pt}
+      \centering\includegraphics[height=2.5cm]{conectividad_ds1_moeackf.png}\\
+      \tiny \texttt{ds1}, MOEA-CKF: conexiones inútiles sin clase desconectada.
     \end{column}
   \end{columns}
+  \vspace{2pt}
+  \centering\footnotesize Ningún operador tiene noción de topología. \respaldo{bk-conect-tabla}{Por combinación} \respaldo{bk-conect-ej}{Ejemplos}
 \end{frame}
 
 % =====================================================================
 \section{Cierre}
 % =====================================================================
+\begin{frame}{Mensajes principales}
+  \small
+  \begin{enumerate}
+    \setlength{\itemsep}{5pt}
+    \item \textbf{Plataforma funcional}: SMOEAs migrados a C++ + simulador propio, \textbf{1.7--55$\times$} más rápido que ANNarchy/NEST.
+    \item \textbf{No hay un SMOEA dominante}: \CKF\ gana en HV en \texttt{ds1}--\texttt{ds2}, \NSGA\ en \texttt{ds4}, empate en \texttt{ds3}. S-NSGA-II produce redes más dispersas y más consistentes.
+    \item \textbf{ANN supera a SNN} en HV y error en 8/8 combinaciones; la SNN es más dispersa en 6/8.
+    \item \textbf{Redes estructuralmente incoherentes}: 21--52\% de las mejores redes con una clase desconectada y 20--53\% de sinapsis inútiles, según el algoritmo.
+    \item \textbf{Conclusiones robustas a la prueba estadística}: 54/56 decisiones iguales con pruebas paramétricas.
+  \end{enumerate}
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}{Cumplimiento de objetivos}
   \scriptsize
   \begin{tabular}{cp{10.3cm}}
-    \semaforo{1} & \textbf{O1 (cumplido)}: 2 algoritmos seleccionados (MOEA-CKF, S-NSGA-II), aplicados a las 4 tareas. \\
-    \semaforo{2} & \textbf{O2 (parcial)}: \textit{snn-simulator} validado estadísticamente vs.\ ANNarchy/NEST; Brian2 solo evaluado cualitativamente. \\
-    \semaforo{2} & \textbf{O3 (parcial)}: migración e integración exitosas (33 tests), pero conectividad revela redes estructuralmente incoherentes. \\
-    \semaforo{2} & \textbf{O4 (parcial)}: validado en 4 datasets, 31 corridas pareadas; convergencia significativa en solo 1 de 4. \\
-    \semaforo{1} & \textbf{O5 (cumplido)}: comparación SNN vs.\ ANN en 8 combinaciones; salvedad de ajuste de hiperparámetros. \\
+    \semaforo{1} & \textbf{O1 (cumplido)}: 2 algoritmos seleccionados mediante regla jerárquica (MOEA-CKF, S-NSGA-II), aplicados a las 4 tareas. \\[2pt]
+    \semaforo{2} & \textbf{O2 (parcial)}: \textit{snn-simulator} validado estadísticamente vs.\ ANNarchy/NEST; Brian2 solo evaluado cualitativamente. \\[2pt]
+    \semaforo{2} & \textbf{O3 (parcial)}: migración e integración exitosas (33 tests), pero la conectividad revela redes estructuralmente incoherentes. \\[2pt]
+    \semaforo{2} & \textbf{O4 (parcial)}: 4 datasets, 31 corridas pareadas. Convergencia distinta solo en \texttt{ds1} y \texttt{ds2} (no predice la calidad final); \textbf{generalización no verificada} con conjunto de prueba. \\[2pt]
+    \semaforo{1} & \textbf{O5 (cumplido)}: SNN vs.\ ANN en 8 combinaciones; salvedad de ajuste de hiperparámetros e implementación. \\
   \end{tabular}
   \vspace{4pt}
   \begin{alertblock}{Objetivo general}
@@ -765,12 +938,12 @@
   \begin{block}{Prioritarias}
     \begin{itemize}
       \item \textbf{Operadores conscientes de topología}: inicialización/poda que garanticen un camino activo por clase y eliminen sinapsis de neuronas sumidero/fuente.
-      \item \textbf{Verificar sobreajuste en el remuestreo}: medir en un conjunto de test independiente si la mejora de HV es generalización real.
+      \item \textbf{Generalización y remuestreo}: reevaluar los frentes finales en el conjunto completo y en un conjunto de test independiente.
       \item \textbf{Comparación SNN-ANN bajo ajuste equivalente}: repetir la búsqueda bayesiana también para la ANN.
     \end{itemize}
   \end{block}
   \footnotesize
-  También: comparación empírica completa de frameworks (incluir Brian2), verificación directa de la capacidad de generalización (exactitud de test), y tratamiento del desbalance de clases en \texttt{ds2}/\texttt{ds3}.
+  También: búsqueda de MOEA-CKF restringida a sus hiperparámetros efectivos; comparación empírica completa de frameworks (incluir Brian2); tratamiento del desbalance de clases en \texttt{ds2}/\texttt{ds3}.
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -781,58 +954,369 @@
     {\usebeamercolor[fg]{title}\Huge\bfseries ¡Gracias!}\\[10pt]
     \large Preguntas y comentarios\\[24pt]
     \small Nicolás Aguilera González\\
-    \footnotesize Proyecto Fondecyt Regular 1251455 NeuroMetaEvo
+    \footnotesize Proyecto Fondecyt Regular 1251455 NeuroMetaEvo\\[10pt]
+    \hyperlink{bk-indice}{\beamergotobutton{Diapositivas de respaldo}}
   \end{center}
 \end{frame}
 
 % =====================================================================
-% BACKUP
+% RESPALDO (material de anexos para preguntas)
 % =====================================================================
+\appendix
 {
 \setbeamercolor{frametitle}{fg=white,bg=usachgray}
-\begin{frame}[plain]
-  \centering
-  \Large\bfseries\color{usachgray} Diapositivas de respaldo
+\setbeamertemplate{footline}{
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.55cm,dp=0.2cm,leftskip=0.4cm,rightskip=0.4cm]{footline}
+    \scriptsize \hyperlink{bk-indice}{\beamerreturnbutton{Índice de respaldo}} \hfill R\insertframenumber
+  \end{beamercolorbox}
+}
+
+\begin{frame}[label=bk-indice]{Respaldo --- Índice}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \textbf{Preguntas y metodología}\\[3pt]
+      \hyperlink{bk-preguntas1}{\beamergotobutton{Preguntas anticipadas (I)}}\\[2pt]
+      \hyperlink{bk-preguntas2}{\beamergotobutton{Preguntas anticipadas (II)}}\\[2pt]
+      \hyperlink{bk-preseleccion}{\beamergotobutton{Preselección de SMOEAs}}\\[2pt]
+      \hyperlink{bk-supuestos}{\beamergotobutton{Verificación de supuestos}}\\[2pt]
+      \hyperlink{bk-limitaciones}{\beamergotobutton{Limitaciones metodológicas}}\\[2pt]
+      \hyperlink{bk-fidelidad}{\beamergotobutton{Fidelidad de la migración}}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \textbf{Simulador e hiperparámetros}\\[3pt]
+      \hyperlink{bk-framework}{\beamergotobutton{Benchmark de frameworks}}\\[2pt]
+      \hyperlink{bk-independencia}{\beamergotobutton{Independencia (NEST)}}\\[2pt]
+      \hyperlink{bk-hiper}{\beamergotobutton{Hiperparámetros ganadores}}\\[2pt]
+      \hyperlink{bk-optuna}{\beamergotobutton{Convergencia de Optuna}}\\[2pt]
+      \hyperlink{bk-fanova}{\beamergotobutton{fANOVA (8 estudios)}}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \textbf{Resultados detallados}\\[3pt]
+      \hyperlink{bk-mejorred}{\beamergotobutton{Indicadores mejor red}}\\[2pt]
+      \hyperlink{bk-bandas}{\beamergotobutton{Bandas de complejidad}}\\[2pt]
+      \hyperlink{bk-convergencia}{\beamergotobutton{Convergencia SMOEA}}\\[2pt]
+      \hyperlink{bk-ann1}{\beamergotobutton{SNN vs.\ ANN (ds1--ds2)}}\\[2pt]
+      \hyperlink{bk-ann2}{\beamergotobutton{SNN vs.\ ANN (ds3--ds4)}}\\[2pt]
+      \hyperlink{bk-remuestreo}{\beamergotobutton{Remuestreo}}\\[2pt]
+      \hyperlink{bk-conect-tabla}{\beamergotobutton{Conectividad por combinación}}\\[2pt]
+      \hyperlink{bk-conect-ej}{\beamergotobutton{Conectividad: ejemplos}}\\[2pt]
+      \hyperlink{bk-conect-ds4}{\beamergotobutton{Conectividad: ds4}}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Backup --- Preguntas anticipadas}
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-preguntas1]{Respaldo --- Preguntas anticipadas (I)}
   \small
   \textbf{P1. Si las SNN son más eficientes, ¿por qué ganó la ANN?}\\
-  \footnotesize La eficiencia prometida por las SNN es \emph{energética en hardware neuromórfico}, no exactitud de clasificación en CPU/GPU convencional. Además, la ANN de referencia no fue ajustada con búsqueda bayesiana de hiperparámetros.
-  \vspace{6pt}
+  \footnotesize La eficiencia prometida por las SNN es \emph{energética en hardware neuromórfico}, no exactitud de clasificación en CPU convencional. Además, la ANN de referencia no fue ajustada con búsqueda bayesiana y la comparación involucra implementaciones distintas: la conclusión se limita a estas implementaciones.
+  \vspace{5pt}
 
   \small\textbf{P2. ¿Por qué no se reportó exactitud en test?}\\
-  \footnotesize El estándar de la literatura de referencia (S-NSGA-II, MOEA-CKF) es reportar HV, no exactitud de test independiente. Queda identificado como trabajo futuro.
-  \vspace{6pt}
+  \footnotesize El estándar de la literatura de referencia (S-NSGA-II, MOEA-CKF) es reportar HV sobre entrenamiento. Por eso O4 queda \emph{parcial}: la generalización no se verificó directamente (trabajo futuro).
+  \vspace{5pt}
 
   \small\textbf{P3. ¿Por qué no se trató el desbalance de clases?}\\
-  \footnotesize Por fidelidad metodológica: los estudios originales de ambos algoritmos usan los mismos datasets sin tratamiento de desbalance ni discutirlo como factor de diseño.
+  \footnotesize Por fidelidad metodológica: los estudios originales usan los mismos datasets y la misma $f_2$ (exactitud simple) sin balanceo. Se caracterizó como condición del dataset; balancear queda como trabajo futuro.
+  \vspace{5pt}
+
+  \small\textbf{P4. ¿Por qué estos dos algoritmos y no SparseEA2?}\\
+  \footnotesize SparseEA2 cumplió C1--C3, pero quedó fuera por el criterio de desempate (2021 frente a 2024). \hyperlink{sel-algoritmos}{\beamergotobutton{Matriz}}
 \end{frame}
 
-\begin{frame}{Backup --- fANOVA: los ocho estudios}
-  \centering
-  \begin{tabular}{ccc}
-    \includegraphics[width=0.3\linewidth]{importancia_MOEACKF_ds1.png} &
-    \includegraphics[width=0.3\linewidth]{importancia_MOEACKF_ds3.png} &
-    \includegraphics[width=0.3\linewidth]{importancia_MOEACKF_ds4.png} \\
-    \includegraphics[width=0.3\linewidth]{importancia_SNSGAII_ds1.png} &
-    \includegraphics[width=0.3\linewidth]{importancia_SNSGAII_ds3.png} &
-    \includegraphics[width=0.3\linewidth]{importancia_SNSGAII_ds4.png}
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-preguntas2]{Respaldo --- Preguntas anticipadas (II)}
+  \small
+  \textbf{P5. ¿La búsqueda de hiperparámetros favoreció a un algoritmo?}\\
+  \footnotesize Ambos usaron el mismo espacio externo y el mismo presupuesto (60 \emph{trials}). \texttt{sLower}, \texttt{sGap}, \texttt{disSM}, \texttt{proSM} no intervienen en MOEA-CKF: no invalida la comparación final, pero hace su búsqueda menos eficiente (trabajo futuro: espacio específico por algoritmo).
+  \vspace{5pt}
+
+  \small\textbf{P6. ¿Por qué la búsqueda y el experimento final no coinciden?}\\
+  \footnotesize La búsqueda toma el máximo de 60 \emph{trials} con una semilla y un presupuesto menor (9\,900--28\,300 FE, promedio de 20/40/80 neuronas). El experimento final usa 31 semillas, 40 neuronas y 20\,000--40\,000 FE. Solo \texttt{ds2} y \texttt{ds4} coinciden en dirección.
+  \vspace{5pt}
+
+  \small\textbf{P7. ¿Por qué S-NSGA-II deja más clases desconectadas y MOEA-CKF más conexiones inútiles?}\\
+  \footnotesize Hipótesis no contrastada: la inicialización VSSPS de S-NSGA-II activa franjas contiguas, favoreciendo neuronas totalmente vivas o muertas; MOEA-CKF inicializa y muta máscaras posición por posición, dejando neuronas a medio conectar.
+  \vspace{5pt}
+
+  \small\textbf{P8. ¿Por qué no pruebas $t$?}\\
+  \footnotesize Supuestos no garantizables (21/24 comparaciones independientes rechazan normalidad). Aun así, se repitió todo con $t$: 54/56 decisiones iguales. \hyperlink{bk-supuestos}{\beamergotobutton{Detalle}}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-preseleccion]{Respaldo --- Preselección de SMOEAs por familia}
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{p{5.2cm}lp{4.6cm}}
+    \toprule
+    \textbf{Familia principal} & \textbf{Subcategoría} & \textbf{Algoritmos} \\
+    \midrule
+    \textit{New variation operators based} & \textit{Variable flipping} & MOEA-ESD, LRMOEA \\
+                                           & \textit{Novel operator} & \textbf{S-NSGA-II}, SCEA \\
+    \textit{Dimensionality reduction based} & \textit{Bi-level interaction} & \textbf{MOEA-CKF} \\
+    \textit{Decision variable grouping based} & \textit{Uniform grouping} & SparseEA2 \\
+    \bottomrule
+  \end{tabular}\\[6pt]
+  \footnotesize Adaptado de la taxonomía de Shao et al.\ (2025). Uno o dos SMOEA por familia; luego se aplicó la regla jerárquica C1--C3 + desempate. Entorno de referencia: PlatEMO (MATLAB).
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-supuestos]{Respaldo --- Verificación de supuestos y sensibilidad}
+  \centering\scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccc}
+    \toprule
+    \textbf{Experimento} & \textbf{Prueba (alternativa)} & \textbf{Comp.} & \textbf{Rechazo normal.} & \textbf{Var.\ distintas} & \textbf{Misma decisión} \\
+    \midrule
+    SNN vs.\ SNN (HV, mejor red, conv.) & Wilcoxon ($t$ pareada) & 20 & 12/20 & --- & 20/20 \\
+    SNN vs.\ SNN (tiempo) & Wilcoxon ($t$ pareada) & 4 & 3/4 & --- & 4/4 \\
+    Remuestreo vs.\ referencia (HV) & Wilcoxon ($t$ pareada) & 8 & 2/8 & --- & 8/8 \\
+    SNN vs.\ ANN (HV, compl., exactitud) & Mann-Whitney (Welch) & 24 & 21/24 & 17/24 & 22/24 \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{2pt}
+  \begin{itemize}\footnotesize
+    \item Shapiro-Wilk (sobre diferencias pareadas o cada grupo) y Levene/Brown-Forsythe.
+    \item Las 32 comparaciones pareadas coinciden. Las \textbf{2 discrepancias} son de complejidad SNN vs.\ ANN (colas pesadas):
+    \begin{itemize}\scriptsize
+      \item \texttt{ds3}, MOEA-CKF: Mann-Whitney sig.\ ($p=1.8\times10^{-6}$), Welch no ($p=0.50$): pocas corridas SNN densas (hasta 0.28) elevan la media.
+      \item \texttt{ds4}, S-NSGA-II: Welch sig.\ ($p=2.6\times10^{-5}$), Mann-Whitney no ($p=0.064$): ANN con mediana 0.15 y media 0.46.
+    \end{itemize}
+    \item En ambos casos la media resume mal la distribución $\Rightarrow$ respalda rangos y medianas.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-limitaciones]{Respaldo --- Limitaciones metodológicas reconocidas}
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{4pt}
+    \item \textbf{Error de entrenamiento}: no hay conjunto de prueba independiente.
+    \item \textbf{Mejor red}: el análisis de frentes y conectividad usa la solución de menor error de cada corrida.
+    \item \textbf{C-metric}: frentes combinados de solo 3--14 puntos tras deduplicar $\Rightarrow$ magnitud aproximada, sin prueba de hipótesis.
+    \item \textbf{Eje de FE en convergencia}: interpolado desde \texttt{generation}; MOEA-CKF consume más FE por generación.
+    \item \textbf{Búsqueda de hiperparámetros}: una semilla por \emph{trial}; el máximo de 60 es una estimación optimista.
+    \item \textbf{Tiempo}: el efecto del codificador no se aísla de otros hiperparámetros (\texttt{wScale}, banda de dispersión, parámetros Poisson).
+    \item \textbf{Migración}: equivalencia funcional, no numérica (RNG distintos).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-fidelidad]{Respaldo --- Fidelidad de la migración}
+  \centering\scriptsize
+  \begin{tabular}{p{3.6cm}p{1.6cm}p{6.2cm}}
+    \toprule
+    \textbf{Componente} & \textbf{Fidelidad} & \textbf{Notas} \\
+    \midrule
+    \texttt{vssps} (init.\ \textit{stripe}) & Alta & Lógica de franjas traducida fielmente. \\
+    \texttt{ssbx} (sparse SBX) & Alta & Manejo correcto de posiciones cero/no-cero e intercambios en \textit{mismatches}. \\
+    \texttt{spm} (sparse PM) & Alta & Mutación de valores y de dispersión correctamente implementada. \\
+    \texttt{sm2target} & Alta & Comportamiento fiel al original. \\
+    \texttt{Environmental Selection NSGA2} & Alta & Fiel al original; corrige error de conversión \textit{inf}$\to$\textit{int}. \\
+    \bottomrule
   \end{tabular}
-  \footnotesize ds2 se mostró en el bloque principal como caso representativo.
+  \par\vspace{6pt}
+  \footnotesize Sin equivalente directo en C++/Eigen: \texttt{kmeans}, \texttt{unique(...,'rows')}, \texttt{sortrows}, \texttt{pdist2}, \texttt{randi}/\texttt{randperm}/\texttt{unifrnd} --- reimplementados con equivalencia algorítmica o exacta (detalle en el Anexo de la tesis).
 \end{frame}
 
-\begin{frame}{Backup --- Curvas de convergencia (4 datasets)}
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-framework]{Respaldo --- Benchmark de frameworks}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \centering\tiny
+      \renewcommand{\arraystretch}{0.95}
+      \begin{tabular}{l|rrr|rrr}
+        \toprule
+        & \multicolumn{3}{c|}{\textbf{Eval.\ mediana (ms)}} & \multicolumn{3}{c}{\textbf{Memoria pico (MB)}} \\
+        \textbf{Config} & snn-sim & ANNarchy & NEST & snn-sim & ANNarchy & NEST \\
+        \midrule
+        ds1\_h10 & \textbf{44.09} & 157.95 & 2418.16 & 13.35 & 4.63 & 96.72 \\
+        ds1\_h20 & \textbf{59.92} & 160.05 & 2547.92 & 13.35 & 4.57 & 97.11 \\
+        ds4\_h10 & \textbf{39.05} & 77.52  & 1019.55 & 13.35 & 4.71 & 28.56 \\
+        ds4\_h20 & \textbf{45.11} & 77.52  & 1046.18 & 13.35 & 4.69 & 29.01 \\
+        ds3\_h10 & \textbf{90.09} & 255.19 & 3922.09 & 13.35 & 4.59 & 137.68 \\
+        ds3\_h20 & \textbf{114.39} & 257.13 & 4100.74 & 13.35 & 4.59 & 138.08 \\
+        \bottomrule
+      \end{tabular}\\[4pt]
+      \footnotesize
+      \begin{itemize}
+        \item Construcción: snn-simulator 0.04--0.18\,ms; NEST 3--6\,ms; ANNarchy $\approx$770\,ms + 9.6--9.8\,s de compilación Cython.
+        \item Mann-Whitney: 18/18 con $U=0$; snn-simulator menor en las 900 combinaciones de cada par.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{plot_build_s_by_config.png}\\
+      \scriptsize Tiempo de construcción por configuración.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-independencia]{Respaldo --- Independencia entre iteraciones (NEST)}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \centering\scriptsize
+      \textbf{Crecimiento de NEST en una corrida}\\[2pt]
+      \begin{tabular}{lrrrr}
+        \toprule
+        Config & It.\ 0 (ms) & It.\ 29 (ms) & Factor & $\rho$ \\
+        \midrule
+        ds1\_h10 &  752.6 & 4106.7 & 5.46 & 0.9996 \\
+        ds1\_h20 &  859.9 & 4210.5 & 4.90 & 0.9991 \\
+        ds4\_h10 &  502.9 & 1547.3 & 3.08 & 0.9987 \\
+        ds4\_h20 &  540.9 & 1511.5 & 2.79 & 0.9991 \\
+        ds3\_h10 & 1345.5 & 6620.7 & 4.92 & 1.000 \\
+        ds3\_h20 & 1485.2 & 6523.8 & 4.39 & 1.000 \\
+        \bottomrule
+      \end{tabular}\\[4pt]
+      \textbf{Memoria pico de NEST al duplicar $K$}\\[2pt]
+      \begin{tabular}{lrrr}
+        \toprule
+        Config & $K=15$ & $K=30$ & Factor \\
+        \midrule
+        ds3\_h10 & 66.55 MB & 137.68 MB & 2.07 \\
+        ds3\_h20 & 66.94 MB & 138.08 MB & 2.06 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Spearman (iteración vs.\ tiempo): NEST con tendencia creciente casi perfecta en las 6 configuraciones.
+        \item snn-simulator (\texttt{ds1}) y ANNarchy (\texttt{ds3\_h10}): tendencias \textbf{negativas} y moderadas ($|\rho|\leq0.52$).
+        \item Memoria de NEST $\propto K$ $\Rightarrow$ acumula estado entre evaluaciones; snn-simulator constante (13.35\,MB).
+        \item Incluso en su \textbf{primera} iteración, NEST es 12--17$\times$ más lento que snn-simulator.
+      \end{itemize}
+      \begin{alertblock}{Implicancia}
+        \scriptsize Los tiempos de NEST son, si acaso, una subestimación; la conclusión no cambia.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-hiper]{Respaldo --- Hiperparámetros de la mejor configuración}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    Parámetro & ds1-CKF & ds1-NSGA & ds2-CKF & ds2-NSGA & ds3-CKF & ds3-NSGA & ds4-CKF & ds4-NSGA \\
+    \midrule
+    disC   & 28.01 & 16.61 & 9.90  & 5.03  & 99.85 & 9.84  & 74.56 & 6.01  \\
+    disM   & 28.35 & 9.55  & 8.04  & 50.62 & 21.35 & 8.14  & 5.66  & 56.64 \\
+    proM   & 1.79  & 2.99  & 2.07  & 2.90  & 0.74  & 2.44  & 0.58  & 1.66  \\
+    \rowcolor{lightbg} disSM  & n.a.  & 35.44 & n.a.  & 61.71 & n.a.  & 63.25 & n.a.  & 82.44 \\
+    \rowcolor{lightbg} proSM  & n.a.  & 1.69  & n.a.  & 1.49  & n.a.  & 0.99  & n.a.  & 2.67  \\
+    \rowcolor{lightbg} sLower & n.a.  & 0.66  & n.a.  & 0.85  & n.a.  & 0.69  & n.a.  & 0.63  \\
+    \rowcolor{lightbg} sGap   & n.a.  & 0.23  & n.a.  & 0.30  & n.a.  & 0.27  & n.a.  & 0.05  \\
+    wScale & 34.75 & 13.63 & 8.99  & 44.41 & 36.96 & 16.42 & 27.12 & 40.27 \\
+    Codificador & Poisson & TTFS & TTFS & Poisson & TTFS & Poisson & TTFS & TTFS \\
+    max\_rate (Hz) & 148.45 & --- & --- & 56.65 & --- & 73.59 & --- & --- \\
+    refractory (ms) & 1 & --- & --- & 3 & --- & 1 & --- & --- \\
+    \bottomrule
+  \end{tabular}\\[6pt]
+  \footnotesize n.a.: el parámetro no interviene en MOEA-CKF. Fijos: $dt=1$\,ms, ventana de codificación 75\,ms, duración de evaluación 150\,ms. Decodificador: \textit{Rate argmax} con 2 neuronas de salida.
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-optuna]{Respaldo --- Convergencia de la búsqueda (Optuna)}
+  \centering
+  \begin{tabular}{@{}cccc@{}}
+    \scriptsize ds1 & \scriptsize ds2 & \scriptsize ds3 & \scriptsize ds4 \\
+    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds1.png} &
+    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds2.png} &
+    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds3.png} &
+    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds4.png} \\
+    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds1.png} &
+    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds2.png} &
+    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds3.png} &
+    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds4.png}
+  \end{tabular}\\[4pt]
+  \footnotesize Fila superior: MOEA-CKF; inferior: S-NSGA-II. Mejor \emph{trial}: ds1 50/17, ds2 31/44, ds3 40/24, ds4 59/11 (CKF/NSGA). En ds4, MOEA-CKF mejora en el último \emph{trial}: su búsqueda podría no haber convergido.
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-fanova]{Respaldo --- Importancia de hiperparámetros (fANOVA)}
+  \centering
+  \begin{tabular}{@{}cccc@{}}
+    \scriptsize ds1 & \scriptsize ds2 & \scriptsize ds3 & \scriptsize ds4 \\
+    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds1.png} &
+    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds2.png} &
+    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds3.png} &
+    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds4.png} \\
+    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds1.png} &
+    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds2.png} &
+    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds3.png} &
+    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds4.png}
+  \end{tabular}\\[4pt]
+  \footnotesize Fila superior: MOEA-CKF; inferior: S-NSGA-II. En MOEA-CKF, la importancia aparente de \texttt{proSM} (11.4\% en ds3) refleja variabilidad entre \emph{trials}: el parámetro no interviene.
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-mejorred]{Respaldo --- Indicadores de la mejor red por corrida}
+  \centering\tiny
+  \renewcommand{\arraystretch}{0.9}
+  \begin{tabular}{cl|ll|cc}
+    \toprule
+    \textbf{DS} & \textbf{Indicador} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{$p$ (Wilcoxon)} & \Atwelve \\
+    \midrule
+    \multirow{3}{*}{1} & Complejidad & $0.0118\ [0.0088,\,0.0132]$ & $0.0118\ [0.0074,\,0.0154]$ & $0.5962$ & 0.581 \\
+                       & Error & \cellcolor{semgreen!25}$0.1413\ [0.1395,\,0.1413]$ & $0.1685\ [0.1395,\,0.2310]$ & $3.10\times10^{-4}$* & 0.290 \\
+                       & Frente & $6\ [5,\,7]$ & $5\ [4,\,7]$ & $0.4246$ & 0.645 \\ \midrule
+    \multirow{3}{*}{2} & Complejidad & $0.0202\ [0.0107,\,0.0339]$ & \cellcolor{semgreen!25}$0.0024\ [0.0024,\,0.0048]$ & $2.86\times10^{-6}$* & 0.919 \\
+                       & Error & \cellcolor{semgreen!25}$0.0764\ [0.0741,\,0.0787]$ & $0.0787\ [0.0787,\,0.0787]$ & $0.0136$* & 0.306 \\
+                       & Frente & \cellcolor{semgreen!25}$5\ [5,\,6]$ & $3\ [2.5,\,4]$ & $4.40\times10^{-6}$* & 0.903 \\ \midrule
+    \multirow{3}{*}{3} & Complejidad & $0.0120\ [0.0074,\,0.0255]$ & \cellcolor{semgreen!25}$0.0028\ [0.0019,\,0.0037]$ & $3.86\times10^{-6}$* & 0.952 \\
+                       & Error & $0.2675\ [0.2581,\,0.2762]$ & $0.2725\ [0.2675,\,0.2750]$ & $0.1037$ & 0.355 \\
+                       & Frente & \cellcolor{semgreen!25}$8\ [5.5,\,10]$ & $3\ [3,\,4]$ & $5.26\times10^{-6}$* & 0.935 \\ \midrule
+    \multirow{3}{*}{4} & Complejidad & $0.0492\ [0.0167,\,0.0879]$ & $0.0393\ [0.0333,\,0.0617]$ & $0.2167$ & 0.548 \\
+                       & Error & $0.2096\ [0.1856,\,0.2216]$ & \cellcolor{semyellow!30}$0.1916\ [0.1707,\,0.2156]$ & $0.0216^\dagger$ & 0.677 \\
+                       & Frente & $10\ [7,\,11.5]$ & \cellcolor{semyellow!30}$11\ [9.5,\,14]$ & $0.0282^\dagger$ & 0.371 \\
+    \bottomrule
+  \end{tabular}\\[4pt]
+  \footnotesize Mediana [IQR]. \Atwelve\ alto = MOEA-CKF con mayor valor (no necesariamente "gana"). $\dagger$: en ds4 dejan de ser significativas tras Holm ($p_{\text{holm}}=0.086$).
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-bandas]{Respaldo --- Error por bandas de complejidad}
   \centering
   \begin{tabular}{cc}
-    \includegraphics[height=3.1cm]{ds1_convergence.png} &
-    \includegraphics[height=3.1cm]{ds2_convergence.png} \\
-    \includegraphics[height=3.1cm]{ds3_convergence.png} &
-    \includegraphics[height=3.1cm]{ds4_convergence.png}
+    \includegraphics[height=2.7cm]{ds1_complexity_bands.png} &
+    \includegraphics[height=2.7cm]{ds2_complexity_bands.png} \\
+    \scriptsize ds1: MOEA-CKF menor error en casi todas las bandas & \scriptsize ds2: S-NSGA-II casi sin puntos sobre 0.0143 \\
+    \includegraphics[height=2.7cm]{ds3_complexity_bands.png} &
+    \includegraphics[height=2.7cm]{ds4_complexity_bands.png} \\
+    \scriptsize ds3 & \scriptsize ds4: S-NSGA-II menor error sobre $\approx0.0044$
   \end{tabular}
 \end{frame}
 
-\begin{frame}{Backup --- SNN vs.\ ANN, tablas completas (ds1--ds2)}
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-convergencia]{Respaldo --- Convergencia de los SMOEA}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[height=2.9cm]{ds1_convergence.png}\hspace{4pt}
+      \includegraphics[height=2.9cm]{ds2_convergence.png}\\[1pt]
+      \includegraphics[height=2.9cm]{ds3_convergence.png}\hspace{4pt}
+      \includegraphics[height=2.9cm]{ds4_convergence.png}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \footnotesize \textbf{FE hasta el 95\% del HV final:}
+      \begin{itemize}\scriptsize
+        \item \texttt{ds1}: MOEA-CKF más rápido (mediana $\approx$1\,212 vs.\ 5\,226 FE) \emph{y} con techo más alto. Significativo.
+        \item \texttt{ds2}: S-NSGA-II más consistente (mediana 0 FE en ambos); significativo pero mínimo, opuesto al HV.
+        \item \texttt{ds3}: S-NSGA-II supera desde $\approx$1\,000 FE hasta $\approx$24\,000; n.s.
+        \item \texttt{ds4}: S-NSGA-II supera desde $\approx$7\,000 FE; n.s.\ (14\,212 vs.\ 12\,632).
+      \end{itemize}
+      \scriptsize Converger rápido no implica un techo bajo: no es una propiedad general.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-ann1]{Respaldo --- SNN vs.\ ANN, tablas completas (ds1--ds2)}
   \centering\tiny
   \begin{tabular}{lcccc}
     \toprule
@@ -865,10 +1349,11 @@
     HV & 0.9278 & 0.9477 & $1.39\times10^{-11}$* & 0.000 \\
     Complejidad & 0.0024 & 0.9114 & $5.12\times10^{-12}$* & 0.000 \\
     Error & 0.0787 & 0.0347 & $3.04\times10^{-12}$* & 1.000 \\ \bottomrule
-  \end{tabular}
+  \end{tabular}\\[6pt]
+  \footnotesize Medianas; $p$ de Mann-Whitney U; \Atwelve\ = $P(\text{SNN} > \text{ANN})$. \hyperlink{bk-ann2}{\beamergotobutton{ds3--ds4}}
 \end{frame}
 
-\begin{frame}{Backup --- SNN vs.\ ANN, tablas completas (ds3--ds4)}
+\begin{frame}[label=bk-ann2]{Respaldo --- SNN vs.\ ANN, tablas completas (ds3--ds4)}
   \centering\tiny
   \begin{tabular}{lcccc}
     \toprule
@@ -901,24 +1386,94 @@
     HV & 0.8229 & 0.9143 & $1.70\times10^{-11}$* & 0.002 \\
     Complejidad & 0.0393 & 0.1503 & $0.0635$ (n.s.) & 0.363 \\
     Error & 0.1916 & 0.0898 & $1.30\times10^{-11}$* & 1.000 \\ \bottomrule
-  \end{tabular}
+  \end{tabular}\\[6pt]
+  \footnotesize Complejidad sensible a la prueba: \texttt{ds3} MOEA-CKF y \texttt{ds4} S-NSGA-II (ver \hyperlink{bk-supuestos}{\beamergotobutton{Supuestos}}).
 \end{frame}
 
-\begin{frame}{Backup --- Tabla A.2: fidelidad de la migración}
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-remuestreo]{Respaldo --- Remuestreo vs.\ evaluación completa}
   \centering\scriptsize
-  \begin{tabular}{p{3.6cm}p{1.6cm}p{6.2cm}}
+  \begin{tabular}{llllllc}
     \toprule
-    \textbf{Componente} & \textbf{Fidelidad} & \textbf{Notas} \\
+    \textbf{DS} & \textbf{Algoritmo} & \textbf{Normal} & \textbf{Remuestreo} & $p$ \textbf{Wilcoxon} & $p$ \textbf{corr.} & \Atwelve \\
     \midrule
-    \texttt{vssps} (init.\ \textit{stripe}) & Alta & Lógica de franjas traducida fielmente. \\
-    \texttt{ssbx} (sparse SBX) & Alta & Manejo correcto de posiciones cero/no-cero e intercambios en \textit{mismatches}. \\
-    \texttt{spm} (sparse PM) & Alta & Mutación de valores y de esparsidad correctamente implementada. \\
-    \texttt{sm2target} & Alta & Comportamiento fiel al original. \\
-    \texttt{Environmental Selection NSGA2} & Alta & Fiel al original; corrige error de conversión \textit{inf}$\to$\textit{int}. \\
+    \multirow{2}{*}{1} & MOEA-CKF  & $0.8705\ (0.0017)$ & \cellcolor{semgreen!25}$0.8854\ (0.0023)$ & $9.31\times10^{-10}$* & $1.86\times10^{-9}$* & 0.000 \\
+                       & S-NSGA-II & $0.8459\ (0.0817)$ & $0.8652\ (0.1254)$ & $0.4442$  & $0.4442$ & 0.516 \\ \midrule
+    \multirow{2}{*}{2} & MOEA-CKF  & $0.9298\ (0.0042)$ & \cellcolor{semgreen!25}$0.9401\ (0.0012)$ & $2.79\times10^{-9}$*  & $2.79\times10^{-9}$*  & 0.032 \\
+                       & S-NSGA-II & $0.9278\ (0.0001)$ & \cellcolor{semgreen!25}$0.9403\ (0.0017)$ & $9.31\times10^{-10}$* & $1.86\times10^{-9}$* & 0.000 \\ \midrule
+    \multirow{2}{*}{3} & MOEA-CKF  & $0.7563\ (0.0150)$ & $0.7540\ (0.0022)$ & $0.3570$   & $0.3570$   & 0.516 \\
+                       & S-NSGA-II & $0.7520\ (0.0068)$ & \cellcolor{semgreen!25}$0.7565\ (0.0031)$ & $0.00159$* & $0.00318$* & 0.323 \\ \midrule
+    \multirow{2}{*}{4} & MOEA-CKF  & $0.8043\ (0.0347)$ & $0.8049\ (0.0257)$ & $0.7352$ & $1.000$ & 0.484 \\
+                       & S-NSGA-II & $0.8229\ (0.0398)$ & $0.8246\ (0.0320)$ & $1.000$  & $1.000$ & 0.581 \\
     \bottomrule
-  \end{tabular}
-  \vspace{4pt}
-  \footnotesize Sin equivalente directo en C++/Eigen: \texttt{kmeans}, \texttt{unique(...,'rows')}, \texttt{sortrows}, \texttt{pdist2}, \texttt{randi}/\texttt{randperm}/\texttt{unifrnd} --- reimplementados con equivalencia algorítmica o exacta (detalle en Tabla A.3 de la tesis).
+  \end{tabular}\\[6pt]
+  \footnotesize Mediana (IQR). Remuestreo: error promedio sobre 50 subconjuntos del 30\% del entrenamiento. Costo $\times4.4$--$5.0$ ($\times2.8$ en MOEA-CKF/ds4). Posible artefacto de medición o sobreajuste a los subconjuntos.
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-conect-tabla]{Respaldo --- Conectividad por combinación}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \centering\scriptsize
+      \begin{tabular}{clccc}
+        \toprule
+        \textbf{DS} & \textbf{Algoritmo} & \textbf{Exact.\ (\%)} & \textbf{\% sal.\ desc.} & \textbf{\% inútiles} \\
+        \midrule
+        1 & MOEA-CKF  & 85.9 & 0.0   & 33.9 \\
+        1 & S-NSGA-II & 82.2 & 22.6  & 10.1 \\
+        2 & MOEA-CKF  & 92.4 & 64.5  & 63.3 \\
+        2 & S-NSGA-II & 92.1 & 100.0 & 2.0  \\
+        3 & MOEA-CKF  & 73.3 & 16.1  & 49.0 \\
+        3 & S-NSGA-II & 72.9 & 83.9  & 12.2 \\
+        4 & MOEA-CKF  & 79.1 & 3.2   & 63.9 \\
+        4 & S-NSGA-II & 80.9 & 0.0   & 57.0 \\
+        \midrule
+        Total & MOEA-CKF  & 82.7 & 21.0 & 52.5 \\
+        Total & S-NSGA-II & 82.0 & 51.6 & 20.3 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Desconexión ligada al \textbf{desbalance}: en \texttt{ds2}, predecir siempre la clase mayoritaria ya da 91.5\% de exactitud.
+        \item El 22.6\% de S-NSGA-II en \texttt{ds1} (balanceado) \textbf{no} se explica por desbalance.
+        \item \texttt{ds2}/S-NSGA-II: solo 2.0\% de conexiones inútiles por dispersión extrema (casi no hay sinapsis), no por mejor estructura.
+        \item Quitar una conexión inútil reduce $f_1$ sin cambiar $f_2$, pero ningún operador busca ese cambio puntual.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-conect-ej]{Respaldo --- Conectividad: ejemplos (ds1--ds3)}
+  \centering
+  \begin{tabular}{@{}ccc@{}}
+    \includegraphics[height=2.45cm]{conectividad_ds1_moeackf.png} &
+    \includegraphics[height=2.45cm]{conectividad_ds2_moeackf.png} &
+    \includegraphics[height=2.45cm]{conectividad_ds3_moeackf.png} \\
+    \scriptsize ds1, MOEA-CKF & \scriptsize ds2, MOEA-CKF & \scriptsize ds3, MOEA-CKF \\
+    \includegraphics[height=2.45cm]{conectividad_ds1_snsgaii.png} &
+    \includegraphics[height=2.45cm]{conectividad_ds2_snsgaii.png} &
+    \includegraphics[height=2.45cm]{conectividad_ds3_snsgaii.png} \\
+    \scriptsize ds1, S-NSGA-II & \scriptsize ds2, S-NSGA-II & \scriptsize ds3, S-NSGA-II
+  \end{tabular}\\[2pt]
+  \tiny Verde: viva; roja: muerta; naranjo: sumidero; amarillo: fuente; estrellas: neuronas de salida. \hyperlink{bk-conect-ds4}{\beamergotobutton{ds4}}
+\end{frame}
+
+\begin{frame}[label=bk-conect-ds4]{Respaldo --- Conectividad: ds4 (Sonar, 60 características)}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{conectividad_ds4_moeackf.png}\\
+      \scriptsize MOEA-CKF (corrida 14): 100\% de conexiones inútiles en esta corrida (63.9\% en promedio) y clase desconectada.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{conectividad_ds4_snsgaii.png}\\
+      \scriptsize S-NSGA-II (corrida 2): 60.1\% de conexiones inútiles (57.0\% en promedio), sin clases desconectadas.
+    \end{column}
+  \end{columns}
 \end{frame}
 
 }

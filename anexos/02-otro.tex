@@ -10,7 +10,7 @@ $pv \leftarrow \text{AnálisisPrevio}(D,T)$ \tcp*{Algoritmo 2}
 $P \leftarrow \text{Inicialización}(N, pv)$\;
 $\rho \leftarrow 0.5$ \tcp*{probabilidad de que un individuo entre a $P_1$}
 \While{no se agoten las evaluaciones de función}{
-    $[GSI, LSI, pv, Group, \eta] \leftarrow \text{AnálisisDeEsparsidad}(P, pv)$ \tcp*{Algoritmo 3}
+    $[GSI, LSI, pv, Group, \eta] \leftarrow \text{AnálisisDeDispersión}(P, pv)$ \tcp*{Algoritmo 3}
     \tcp{Dividir la población}
     $P_1 \leftarrow \emptyset$, $P_2 \leftarrow \emptyset$\;
     \ForEach{$p \in P$}{
@@ -50,9 +50,9 @@ $pv \leftarrow$ vector de ceros $1\times D$\;
 \end{algorithm}
  
 \begin{algorithm}[H]
-\caption{AnálisisDeEsparsidad$(P, pv)$}
+\caption{AnálisisDeDispersión$(P, pv)$}
 \KwIn{$P$ (población actual), $pv$ (vector de conocimiento previo)}
-\KwOut{$GSI$ (información de esparsidad global), $LSI$ (información de esparsidad local), $Group$ (agrupamiento por clustering), $pv$ (vector de conocimiento previo actualizado), $\eta$ (proporción de soluciones no dominadas en la población actual)}
+\KwOut{$GSI$ (información de dispersión global), $LSI$ (información de dispersión local), $Group$ (agrupamiento por clustering), $pv$ (vector de conocimiento previo actualizado), $\eta$ (proporción de soluciones no dominadas en la población actual)}
 $AllOne \leftarrow$ conjunto de variables que valen uno en el vector binario $\mathbf{xb}$ de todas las soluciones de $P$\;
 $AllZero \leftarrow$ conjunto de variables que valen cero en $\mathbf{xb}$ de todas las soluciones de $P$\;
 $GSI \leftarrow [AllOne, AllZero]$\;
@@ -78,7 +78,7 @@ $Group \leftarrow \{NSV, SV\}$\;
  
 \begin{algorithm}[H]
 \caption{Reproducción1$(P, Group, GSI, LSI, \eta)$}
-\KwIn{$P$ (subpoblación), $Group$ (grupos de variables), $GSI$ (información de esparsidad global), $LSI$ (información de esparsidad local), $\eta$ (proporción de soluciones no dominadas en la población original)}
+\KwIn{$P$ (subpoblación), $Group$ (grupos de variables), $GSI$ (información de dispersión global), $LSI$ (información de dispersión local), $\eta$ (proporción de soluciones no dominadas en la población original)}
 \KwOut{$O$ (descendencia)}
 $PR \leftarrow$ matriz $|P|\times D$ con los vectores reales de todas las soluciones de $P$\;
 $[u_1, u_2, \dots, u_D] \leftarrow$ usar PCA sobre $PR$ para calcular sus autovectores según sus autovalores en orden descendente\;
@@ -141,7 +141,7 @@ $O \leftarrow \emptyset$\;
 
 \begin{algorithm}[H]
 \caption{SSPS$(N, D, P_i, \mathbf{s})$}
-\KwIn{$N$ (tamaño de población), $D$ (número de variables de decisión), $P_i$ (población muestreada por defecto), $\mathbf{s}$ (vector de esparsidad objetivo de la población)}
+\KwIn{$N$ (tamaño de población), $D$ (número de variables de decisión), $P_i$ (población muestreada por defecto), $\mathbf{s}$ (vector de dispersión objetivo de la población)}
 \KwOut{$P_s$ (población inicial)}
 \tcp{--- DETERMINAR LOS CICLOS ---}
 $\mathbf{w} \leftarrow$ determinar el ancho de las franjas para cada individuo multiplicando cada $s\in\mathbf{s}$ por $D$\;
@@ -159,7 +159,7 @@ $cycleStart \leftarrow 1$ \tcp*{individuo actual}
 }
 \tcp{--- DIBUJAR LAS FRANJAS ---}
 $currentIndiv \leftarrow 1$ \tcp*{contador de individuos}
-$M_s \leftarrow$ inicializar una máscara de esparsidad vacía\;
+$M_s \leftarrow$ inicializar una máscara de dispersión vacía\;
 \ForEach{$currentCycle \in \mathbf{c}$}{
     $stripeGap \leftarrow$ determinar si existe un vacío en $currentCycle$ (ver Fig.~3)\;
     \eIf{es el último ciclo}{
@@ -207,8 +207,8 @@ $P_m \leftarrow P$\;
 \tcp{--- MUTAR LOS VALORES DISTINTOS DE CERO CON PM ---}
 $Mask_n \leftarrow$ posiciones de $P$ distintas de cero\;
 $P_m[Mask_n] \leftarrow \text{PM}(P[Mask_n], p_m, \eta_m)$\;
-\tcp{--- MUTAR LA ESPARSIDAD ---}
-$\mathbf{s} \leftarrow$ calcular la esparsidad de cada individuo en $P$\;
+\tcp{--- MUTAR LA DISPERSIÓN ---}
+$\mathbf{s} \leftarrow$ calcular la dispersión de cada individuo en $P$\;
 $\mathbf{s}_m \leftarrow \text{PM}(\mathbf{s}, p_m, \eta_m)$\;
 \ForEach{$i$-ésimo miembro de $P_m$}{
     \If{$s_{m_i} < s_i$}{

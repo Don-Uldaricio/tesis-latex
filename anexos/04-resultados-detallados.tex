@@ -188,7 +188,7 @@ La memoria de NEST creció de forma aproximadamente proporcional a $K$, mientras
 
 \subsection{\textit{Dataset} 1: Statlog Australian}
 
-Ambos algoritmos alcanzan un HV medio muy similar en sus mejores configuraciones: 0.8707 para MOEA-CKF y 0.8742 para S-NSGA-II. La diferencia principal es el codificador, Poisson en MOEA-CKF y TTFS en S-NSGA-II. Estas configuraciones se detallan en la Tabla~\ref{tab:hiper_mejor_config}, donde se observa además que los índices de distribución de cruce y mutación adoptan valores distintos entre algoritmos. Los parámetros de esparsidad (\texttt{disSM}, \texttt{proSM}, \texttt{sLower} y \texttt{sGap}) solo tienen efecto en S-NSGA-II; en MOEA-CKF no intervienen en la corrida, por lo que sus valores en la tabla no son informativos (Subsección~\ref{subsec:configuracion_evaluacion_presupuesto}).
+Ambos algoritmos alcanzan un HV medio muy similar en sus mejores configuraciones: 0.8707 para MOEA-CKF y 0.8742 para S-NSGA-II. La diferencia principal es el codificador, Poisson en MOEA-CKF y TTFS en S-NSGA-II. Estas configuraciones se detallan en la Tabla~\ref{tab:hiper_mejor_config}, donde se observa además que los índices de distribución de cruce y mutación adoptan valores distintos entre algoritmos. Los parámetros de dispersión (\texttt{disSM}, \texttt{proSM}, \texttt{sLower} y \texttt{sGap}) solo tienen efecto en S-NSGA-II; en MOEA-CKF no intervienen en la corrida, por lo que sus valores en la tabla no son informativos (Subsección~\ref{subsec:configuracion_evaluacion_presupuesto}).
 
 \begin{table}[htbp]
     \centering
@@ -321,7 +321,7 @@ El análisis fANOVA en \texttt{ds2} muestra que, al igual que en \texttt{ds1}, e
 
 \subsection{\textit{Dataset} 3: Statlog German}
 
-En este dataset ambos algoritmos alcanzan un HV medio muy cercano, con S-NSGA-II por sobre MOEA-CKF (0.7550 frente a 0.7501). La Tabla~\ref{tab:hiper_mejor_config} muestra que ambas configuraciones difieren en varios hiperparámetros continuos, incluyendo \texttt{wScale} (36.96 en MOEA-CKF frente a 16.42 en S-NSGA-II). Los límites de esparsidad solo son relevantes para S-NSGA-II, que selecciona una banda inicial de esparsidad entre 0.69 y 0.96 (\texttt{sLower}$\approx$0.69); en MOEA-CKF esos hiperparámetros no tienen efecto.
+En este dataset ambos algoritmos alcanzan un HV medio muy cercano, con S-NSGA-II por sobre MOEA-CKF (0.7550 frente a 0.7501). La Tabla~\ref{tab:hiper_mejor_config} muestra que ambas configuraciones difieren en varios hiperparámetros continuos, incluyendo \texttt{wScale} (36.96 en MOEA-CKF frente a 16.42 en S-NSGA-II). Los límites de dispersión solo son relevantes para S-NSGA-II, que selecciona una banda inicial de dispersión entre 0.69 y 0.96 (\texttt{sLower}$\approx$0.69); en MOEA-CKF esos hiperparámetros no tienen efecto.
 
 Las Figuras~\ref{fig:ds3_convergencia_ckf} y~\ref{fig:ds3_convergencia_nsga} ilustran las trayectorias de convergencia del HV medio por \emph{trial} en \texttt{ds3} para ambos algoritmos. Ambos estudios estabilizan su mejor valor acumulado antes del final de los 60 \emph{trials} (en el número 40 para MOEA-CKF y en el 24 para S-NSGA-II), pero MOEA-CKF muestra menos dispersión entre los \emph{trials} cercanos al final de la búsqueda: en los últimos 15 \emph{trials}, el rango intercuartílico del HV es de 0.0029 en MOEA-CKF frente a 0.0081 en S-NSGA-II, que además presenta valores aislados de hasta 0.64.
 
@@ -643,7 +643,7 @@ De los tres indicadores, complejidad no resulta significativa; error y tamaño d
 
 El 84.6\% de las soluciones del frente combinado de MOEA-CKF (13 puntos) están cubiertas (dominadas o igualadas) por alguna solución del frente de S-NSGA-II (14 puntos). Al revés, solo el 21.4\% de las soluciones de S-NSGA-II están cubiertas por alguna solución de MOEA-CKF. Es el resultado más asimétrico de los cuatro datasets y va en el mismo sentido que el observado en \texttt{ds3}, donde también es el frente de MOEA-CKF el más cubierto por el de S-NSGA-II, aunque con una asimetría mucho menor (Figura~\ref{fig:combined-front-ds4}).
 
-S-NSGA-II presenta un error menor que MOEA-CKF en la mayor parte del rango de complejidad (Figura \ref{fig:complexity-bands-ds4}), con MOEA-CKF por delante únicamente en las tres bandas de menor complejidad (hasta $\approx0.0044$); a partir de ahí S-NSGA-II obtiene un error menor o igual de forma sostenida hasta la banda de mayor complejidad, donde alcanza el menor error ($0.162$ frente a $0.228$), aunque con una muestra mucho menor de puntos (9 frente a 59 de MOEA-CKF). La ventaja de S-NSGA-II en este dataset es amplia y se concentra en la región de complejidad media a alta, mientras que MOEA-CKF solo es preferible en el extremo más esparso y es quien concentra la mayor parte de los puntos en la banda de mayor complejidad.
+S-NSGA-II presenta un error menor que MOEA-CKF en la mayor parte del rango de complejidad (Figura \ref{fig:complexity-bands-ds4}), con MOEA-CKF por delante únicamente en las tres bandas de menor complejidad (hasta $\approx0.0044$); a partir de ahí S-NSGA-II obtiene un error menor o igual de forma sostenida hasta la banda de mayor complejidad, donde alcanza el menor error ($0.162$ frente a $0.228$), aunque con una muestra mucho menor de puntos (9 frente a 59 de MOEA-CKF). La ventaja de S-NSGA-II en este dataset es amplia y se concentra en la región de complejidad media a alta, mientras que MOEA-CKF solo es preferible en el extremo más disperso y es quien concentra la mayor parte de los puntos en la banda de mayor complejidad.
 
 \subsection{Convergencia}\label{sec:convergencia}
 
@@ -726,7 +726,7 @@ La diferencia de velocidad de convergencia al 95\% no resulta significativa en e
 
 \subsection{Tiempo de cómputo}\label{sec:tiempo-referencia}
 
-Cada algoritmo usa aquí los hiperparámetros que encontró en su propia búsqueda bayesiana, incluyendo el codificador (Poisson o TTFS) y el nivel de esparsidad, por lo que el tiempo medido refleja el costo real incurrido en el experimento principal.
+Cada algoritmo usa aquí los hiperparámetros que encontró en su propia búsqueda bayesiana, incluyendo el codificador (Poisson o TTFS) y el nivel de dispersión, por lo que el tiempo medido refleja el costo real incurrido en el experimento principal.
 
 \begin{table}[htbp]
 \centering
@@ -860,7 +860,7 @@ Error &  $0.0787\ [0.0787,\,0.0787]$ &  \cellcolor{gray!20}$0.0347\ [0.0301,\,0.
 
 \paragraph{\textit{Dataset} 3: Statlog German}
 \label{sec:ds3-plataforma}
-Todas las comparaciones son significativas tras corrección (Tablas~\ref{tab:platform-MOEA-CKF-ds3} y \ref{tab:platform-S-NSGA-II-ds3}): las redes ANN de MOEA-CKF son más densas que las SNN, mientras que las redes ANN de S-NSGA-II vuelven a ser casi totalmente densas frente a redes SNN mucho más esparsas.
+Todas las comparaciones son significativas tras corrección (Tablas~\ref{tab:platform-MOEA-CKF-ds3} y \ref{tab:platform-S-NSGA-II-ds3}): las redes ANN de MOEA-CKF son más densas que las SNN, mientras que las redes ANN de S-NSGA-II vuelven a ser casi totalmente densas frente a redes SNN mucho más dispersas.
 
 \begin{table}[htbp]
 \centering
