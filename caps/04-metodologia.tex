@@ -15,10 +15,10 @@ Para la primera etapa se consideró la preselección de uno o dos SMOEAs de cada
     \label{tab:preseleccion_algoritmos}
     \begin{tabular}{p{5.5cm}lp{5cm}}\hline
          \textbf{Familia principal}&  \textbf{Subcategoría}& \textbf{Algoritmos}\\\hline
-         \textit{New variation operators based}&  \textit{Variable flipping}& MOEA-ESD \cite{Ren2023MultipleSD_MOEA_ESD}, LRMOEA \cite{10612838_LRMOEA}\\
-         &  \textit{Novel operator}& S-NSGA-II \cite{10066873_S-NSGA-II}, SCEA \cite{ZHANG2024108194_SCEA}\\
-         \textit{Dimensionality reduction based}&  \textit{Bi-level interaction}& MOEA-CKF \cite{10664523_MOEA-CKF}\\
-         \textit{Decision variable grouping based}&  \textit{Uniform grouping}& SparseEA2 \cite{SparseEA2}\\ \hline
+         Basados en nuevos operadores de variación&  Inversión de variables& MOEA-ESD \cite{Ren2023MultipleSD_MOEA_ESD}, LRMOEA \cite{10612838_LRMOEA}\\
+         &  Operador novedoso& S-NSGA-II \cite{10066873_S-NSGA-II}, SCEA \cite{ZHANG2024108194_SCEA}\\
+         Basados en reducción de dimensionalidad&  Interacción binivel& MOEA-CKF \cite{10664523_MOEA-CKF}\\
+         Basados en agrupamiento de variables de decisión&  Agrupamiento uniforme& SparseEA2 \cite{SparseEA2}\\ \hline
     \end{tabular}
 \end{table}
 
@@ -115,7 +115,7 @@ El protocolo de estímulo utilizó una duración de codificación de \(50\,\math
 
 \paragraph{Configuraciones evaluadas}
 
-Se definieron seis configuraciones, formadas por tres conjuntos de datos reales del proyecto y dos tamaños de capa oculta con tal de evaluar configuraciones parecidas al entrenamiento final de las SNN. En la Tabla \ref{tab:framework-configuraciones-met} se pueden observar las configuraciones utilizadas para este fin. Los \textit{datasets} usados son los especificados en la Tabla \ref{tab:datasets_resumen}.
+Se definieron seis configuraciones, formadas por tres conjuntos de datos reales del proyecto y dos tamaños de capa oculta con tal de evaluar configuraciones parecidas al entrenamiento final de las SNN. En la Tabla \ref{tab:framework-configuraciones-met} se puede observar las configuraciones utilizadas para este fin. Los \textit{datasets} usados son los especificados en la Tabla \ref{tab:datasets_resumen}.
 
 \begin{table}[htbp]
 \centering
@@ -412,14 +412,14 @@ Es el indicador principal de calidad de los frentes el cual se computó normaliz
 Dado que HV resume el frente de Pareto en un escalar, pero no describe de qué está hecha la diferencia entre algoritmos, se complementó el análisis con dos técnicas basadas en los resultados obtenidos de los frentes de Pareto para cada corrida:
 
 \begin{enumerate}
-    \item \textbf{Solución de mejor exactitud por corrida.} En cada frente se seleccionó la solución con mejor exactitud, generando una muestra pareada por error de entrenamiento, complejidad y tamaño del frente.
+    \item \textbf{Solución de mayor exactitud por corrida.} En cada frente se seleccionó la solución con mayor exactitud, generando una muestra pareada por error de entrenamiento, complejidad y tamaño del frente.
     \item \textbf{Frente combinado y C-metric.} Se construyó un \textit{frente combinado} por algoritmo uniendo las soluciones de las 31 corridas, eliminando duplicados y filtrando a soluciones no dominadas. Sobre estos frentes combinados se calculó la métrica de cobertura \(C(A,B)\) de Zitzler y Thiele \cite{Zitzler2007HV_revisited}, que mide la fracción de puntos del frente \(B\) dominados o igualados por al menos un punto de \(A\).
     \item \textbf{Bandas de complejidad.} Se construyeron deciles de complejidad sobre el \textit{pool} de puntos de ambos algoritmos, y se comparó el error mediano por banda y algoritmo. Esto permitió distinguir si uno de los algoritmos domina en la zona de baja complejidad (redes dispersas) y el otro en la zona de alta precisión (redes densas), en vez de asumir que el HV resume de forma concisa la distribución de las redes.
 \end{enumerate}
 
 \paragraph{Convergencia}
 
-Dado que ambos algoritmos consumen FE en distintas cantidades por generación, por lo que se aproximó el número de evaluaciones asumiendo consumo aproximadamente constante de FE por generación dentro de cada corrida. Con esta aproximación se construyeron curvas de convergencia de HV mediano con bandas P10-P90 versus \texttt{fe\_approx}, indicadores de velocidad de convergencia a partir del \texttt{fe\_approx} necesario para alcanzar por primera vez el \(95\%\) del HV final de cada corrida.
+Los registros de convergencia almacenan el HV de la población en cada generación, pero no las FE acumuladas, y el número de generación no es comparable entre algoritmos. Ambos algoritmos consumen \(N\) FE por generación, pero difieren en el costo de inicialización: S-NSGA-II evalúa solo su población inicial (\(N\) FE), mientras que MOEA-CKF realiza antes un análisis de importancia de variables que evalúa cada variable de decisión por separado en cinco repeticiones, con un costo total de \(5D+N\) FE. Esto equivale a entre 3\,500 y 12\,700 FE según el \textit{dataset}, es decir, entre el 14 y el 32\,\% del presupuesto. Por ello, las FE acumuladas al término de la generación \(g\) se reconstruyeron desde el final de cada corrida como \(\text{FE}(g)=\text{maxFE}-(g_{\text{final}}-g)\,N\), lo que asigna a la generación 0 el costo de inicialización de cada algoritmo. Con estas FE se construyeron curvas de convergencia de HV mediano con bandas P10-P90 y un indicador de velocidad de convergencia: las FE necesarias para alcanzar por primera vez el \(95\%\) del HV final de cada corrida. Como el costo de inicialización forma parte de este indicador, cuando la población inicial ya alcanza ese umbral el indicador refleja ese costo y no la velocidad de búsqueda.
 
 \paragraph{Tiempo de cómputo}
 

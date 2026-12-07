@@ -688,41 +688,40 @@ S-NSGA-II presenta un error menor que MOEA-CKF en la mayor parte del rango de co
 
 \paragraph{\textit{Dataset} 1: Statlog Australian}\label{sec:ds1-convergencia}
 
-Según la Figura~\ref{fig:convergence-ds1}, MOEA-CKF converge más rápido al comienzo: sube abruptamente y se estabiliza cerca de $\text{FE}\approx3000$-$5000$ en $\text{HV}\approx0.87$. S-NSGA-II, en cambio, arranca más bajo y asciende de forma escalonada, sin llegar a superar el \textit{plateau} de MOEA-CKF y terminando establemente por debajo, en $\text{HV}\approx0.845$.
+Según la Figura~\ref{fig:convergence-ds1}, S-NSGA-II comienza a mejorar desde las primeras evaluaciones y asciende de forma escalonada hasta estabilizarse en $\text{HV}\approx0.845$. MOEA-CKF, en cambio, recién dispone de su población inicial tras $\approx3\,500$ FE de inicialización. Desde ahí sube abruptamente, supera a S-NSGA-II cerca de $\text{FE}\approx4\,500$ y se estabiliza en $\text{HV}\approx0.87$ hacia $\text{FE}\approx6\,000$.
 
-En las 31 corridas, MOEA-CKF alcanza el 95\% de su propio HV final antes que S-NSGA-II, siendo la diferencia significativa tras corrección. MOEA-CKF en este dataset es más rápido para llegar a su techo como y el que alcanza el techo más alto (Sección~\ref{sec:ds1-hv}).
+Contando el costo de inicialización, S-NSGA-II alcanza el 95\% de su propio HV final antes que MOEA-CKF (medianas de 1\,800 y 4\,500 FE; $p_{\text{Holm}}<10^{-5}$, $\hat{A}_{12}=0.97$). MOEA-CKF tarda más en llegar a su techo, pero ese techo es el más alto (Sección~\ref{sec:ds1-hv}).
 
 % \begin{table}[htbp]
 % \centering
 % \small
-% \caption{FE aproximado hasta alcanzar el 95\% del HV final de cada corrida, dataset 1.}
+% \caption{FE hasta alcanzar el 95\% del HV final de cada corrida, dataset 1.}
 % \label{tab:convergence-speed-ds1}
 % \begin{tabular}{@{}lc}
 % \toprule
 % \textbf{Grupo} & \textbf{Mediana [IQR]} \\
 % \midrule
-% MOEA-CKF & $1212.1\ [969.7,\,1515.2]$ \\
-% S-NSGA-II & $5226.1\ [5025.1,\,6733.7]$ \\
+% MOEA-CKF & $4500\ [4200,\,4650]$ \\
+% S-NSGA-II & $1800\ [1450,\,2650]$ \\
 % \bottomrule
 % \end{tabular}
 % \end{table}
 
 \paragraph{Dataset 2: Climate}\label{sec:ds2-convergencia}
 
-En las 31 corridas de \textbf{ambos} algoritmos, la población inicial (generación 0) ya alcanza el 90\% del HV final en la mediana, sin diferencia significativa entre algoritmos en ese umbral. Al 95\% sí aparece una diferencia pequeña pero significativa tras corrección: S-NSGA-II llega más consistentemente ya en $\text{FE}\approx0$. 
-% (mediana y IQR completos en 0), mientras que el IQR superior de MOEA-CKF llega hasta FE$\approx127$, es decir, unas pocas corridas de MOEA-CKF tardan algo más en estabilizarse. Esto es consistente con que Climate sea, para ambos algoritmos, un problema comparativamente \textit{saturado}: el margen de mejora sobre la población inicial es pequeño, de modo que la velocidad de convergencia aquí mide más bien qué tan rápido se estabiliza la búsqueda que una carrera real de optimización.
+En ambos algoritmos, la población inicial (generación 0) ya alcanza el 95\% del HV final en la mayoría de las corridas (22 de 31 en MOEA-CKF y 25 de 31 en S-NSGA-II). Por eso el indicador de velocidad refleja sobre todo el costo de inicialización: S-NSGA-II llega al 95\% con una mediana de 100 FE y MOEA-CKF con 4\,300 FE, que es justamente su costo de inicialización ($p_{\text{Holm}}<10^{-5}$, $\hat{A}_{12}=1.0$). En la Figura~\ref{fig:convergence-ds2}, S-NSGA-II se estabiliza en $\text{HV}\approx0.926$ antes de $\text{FE}\approx2\,000$. MOEA-CKF parte en $\text{HV}\approx0.897$, lo alcanza cerca de $\text{FE}\approx7\,500$ y termina levemente por encima. Esto es consistente con que Climate sea un problema comparativamente \textit{saturado}: el margen de mejora sobre la población inicial es pequeño.
 
 \paragraph{Dataset 3: Statlog German}\label{sec:ds3-convergencia}
 
-La curva (Figura~\ref{fig:convergence-ds3}) muestra a S-NSGA-II arrancando más bajo ($\sim0.709$) y ascendiendo con pendiente más pronunciada al inicio, superando a MOEA-CKF cerca de $\text{FE}\approx1000$ y manteniéndose por encima de él hasta aproximadamente $\text{FE}\approx24000$. A partir de ahí MOEA-CKF lo alcanza y termina con una mediana de HV algo mayor al final del presupuesto, con una banda de incertidumbre que se ensancha hacia el final y se solapa ampliamente con la de S-NSGA-II.
+La curva (Figura~\ref{fig:convergence-ds3}) muestra a S-NSGA-II ascendiendo con pendiente pronunciada desde el inicio y estabilizándose en $\text{HV}\approx0.75$ antes de $\text{FE}\approx10\,000$. MOEA-CKF parte tras $\approx5\,500$ FE de inicialización, más abajo ($\text{HV}\approx0.727$), y avanza de forma gradual: alcanza a S-NSGA-II cerca de $\text{FE}\approx26\,000$ y termina con una mediana de HV algo mayor. Su banda de incertidumbre se ensancha hacia el final y se solapa ampliamente con la de S-NSGA-II.
 
-A diferencia de \texttt{ds1} y \texttt{ds2}, la diferencia de velocidad de convergencia al 95\% no es significativa aquí, aunque la mediana de MOEA-CKF sigue siendo menor que la de S-NSGA-II. Al umbral del 90\% ambos algoritmos alcanzan ese nivel ya en la generación 0 en las 31 corridas, por lo que no hay evidencia de diferencia en ese umbral más laxo.
+S-NSGA-II alcanza el 95\% de su HV final antes que MOEA-CKF (medianas de 300 y 5\,500 FE; $p_{\text{Holm}}<10^{-5}$, $\hat{A}_{12}=1.0$). Como en \texttt{ds2}, la población inicial de MOEA-CKF ya alcanza ese umbral en 20 de las 31 corridas, por lo que la diferencia se debe principalmente a su costo de inicialización.
 
 \paragraph{Dataset 4: Sonar}\label{sec:ds4-convergencia}
 
-Según la Figura~\ref{fig:convergence-ds4}, S-NSGA-II asciende de forma más pronunciada desde el inicio y supera a MOEA-CKF a partir de $\text{FE}\approx7000$, manteniéndose por encima durante el resto del presupuesto, mientras que MOEA-CKF parte más alto en las primeras evaluaciones pero avanza con mayor lentitud y termina por debajo, sin llegar a aplanarse del todo cerca de $\text{FE}=40000$.
+Según la Figura~\ref{fig:convergence-ds4}, S-NSGA-II asciende de forma pronunciada desde el inicio y se mantiene por encima de MOEA-CKF durante todo el presupuesto. MOEA-CKF consume $\approx12\,700$ FE (el 32\% del presupuesto) en su inicialización, porque este \textit{dataset} tiene el mayor número de pesos. Parte en $\text{HV}\approx0.68$, por debajo del nivel que S-NSGA-II ya tiene a esa altura, y avanza con mayor lentitud sin llegar a aplanarse del todo cerca de $\text{FE}=40\,000$.
 
-La diferencia de velocidad de convergencia al 95\% no resulta significativa en este dataset, pese a que S-NSGA-II obtiene el HV final más alto (Sección~\ref{sec:ds4-hv}): ambos algoritmos tardan una fracción comparable de su presupuesto en estabilizarse (medianas de $14212$ y $12632$ FE, respectivamente). Al umbral del 90\% aparece una diferencia, con MOEA-CKF llegando algo antes ($p=0.025$ sin corregir, por ser un chequeo de sensibilidad fuera de las familias de Holm-Bonferroni).
+S-NSGA-II alcanza el 95\% de su HV final antes que MOEA-CKF (medianas de 12\,700 y 22\,400 FE; $p_{\text{Holm}}<10^{-6}$, $\hat{A}_{12}=0.90$), además de obtener el HV final más alto (Sección~\ref{sec:ds4-hv}). Al umbral del 90\% la diferencia va en la misma dirección (6\,800 y 17\,200 FE).
 
 \subsection{Tiempo de cómputo}\label{sec:tiempo-referencia}
 
