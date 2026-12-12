@@ -1,5 +1,5 @@
 % Capítulo de ejemplo para colocar descripción del problema
-\chapter{Marco Teórico}
+\chapter{Marco Teórico}\label{cap:marco-teorico}
 
 \section{Computación neuromórfica}
 
@@ -16,6 +16,65 @@ Para materializar este paradigma en sistemas concretos, la computación neuromó
 Las redes neuronales de espigas (\textit{Spiking Neural Networks}, SNN) constituyen uno de los modelos computacionales centrales de la computación neuromórfica y suelen considerarse la tercera generación de redes neuronales artificiales (\textit{Artificial Neural Networks}, ANN) \cite{MAASS19971659ssnthirdgeneration}. En estas redes, la información se representa mediante trenes de espigas, es decir, secuencias temporales de eventos discretos de disparo emitidos por cada neurona. Formalmente, el tren de espigas de una neurona $i$ puede describirse como el conjunto ordenado de sus instantes de disparo $\{t_i^1, t_i^2, \dots, t_i^n\}$ \cite{Gerstner2002spikingneuronmodels}. Por lo tanto, el tiempo pasa a ser una variable explícita del procesamiento, a diferencia de las redes de segunda generación basadas principalmente en activaciones continuas \cite{Henkes2024snnnonlinearregression}. Una neurona integra las señales de entrada y, cuando su estado supera un umbral, emite una espiga, reinicia o actualiza su estado interno y continúa su evolución temporal \cite{Izhikevich2003}. Así, una SNN puede codificar información tanto en la cantidad de espigas como en sus instantes de ocurrencia, lo que resulta apropiado para procesar secuencias, series temporales y problemas donde la latencia de respuesta es relevante \cite{Zanatta2024snnrlrobotic, Voudaskas2025snninimaging, Ding2025neuroparadigms}.
 
 Un modelo formal típico de SNN se describe como un grafo dirigido $G = (V, E)$, donde cada nodo $i \in V$ representa una neurona y cada arista $(j,i) \in E$ representa una sinapsis desde la neurona presináptica $j$ hacia la neurona postsináptica $i$ \cite{Hwang2020snnmembranepotential, Yamazaki2022snnapplications}. Cada sinapsis está asociada a un peso sináptico $w_{ij}$ \cite{Sanaullah2023snnmathematicalmodels} que modula la contribución del potencial postsináptico excitatorio o inhibitorio (EPSP/IPSP) sobre la neurona postsináptica \cite{Hwang2020snnmembranepotential}.
+
+La Figura \ref{fig:topologia-snn} ilustra esta representación para una SNN \textit{feedforward} de tres capas. En la versión densa (Figura \ref{fig:topologia-snn-densa}), cada neurona de una capa se conecta con todas las neuronas de la capa siguiente. En la versión dispersa (Figura \ref{fig:topologia-snn-dispersa}), una fracción de las sinapsis tiene peso nulo y, por lo tanto, se elimina del grafo. Una neurona que pierde todas sus conexiones queda inactiva y deja de participar en el procesamiento. Obtener redes dispersas sin degradar el desempeño de clasificación es el problema central abordado en este trabajo.
+
+\begin{figure}[htbp]
+\centering
+\tikzset{
+    neuron/.style={circle, draw, minimum size=0.6cm},
+    inactive/.style={circle, draw, dashed, gray!60, minimum size=0.6cm},
+    conn/.style={-, gray, opacity=0.5},
+    active/.style={-, black, opacity=0.75, thick}
+}
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}[x=1.15cm, y=0.8cm]
+    \foreach \i/\y in {1/1.5, 2/0.5, 3/-0.5, 4/-1.5}
+        \node[neuron] (I\i) at (0,\y) {};
+    \foreach \j/\y in {1/2, 2/1, 3/0, 4/-1, 5/-2}
+        \node[neuron] (H\j) at (2,\y) {};
+    \node[neuron] (O1) at (4,0.6) {};
+    \node[neuron] (O2) at (4,-0.6) {};
+    \foreach \i in {1,...,4}
+        \foreach \j in {1,...,5}
+            \draw[conn] (I\i) -- (H\j);
+    \foreach \j in {1,...,5}{
+        \draw[conn] (H\j) -- (O1);
+        \draw[conn] (H\j) -- (O2);
+    }
+    \node at (0,-3) {Entrada};
+    \node at (2,-3) {Oculta};
+    \node at (4,-3) {Salida};
+\end{tikzpicture}
+\caption{Red densa.}
+\label{fig:topologia-snn-densa}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\begin{tikzpicture}[x=1.15cm, y=0.8cm]
+    \foreach \i/\y in {1/1.5, 2/0.5, 3/-0.5, 4/-1.5}
+        \node[neuron] (I\i) at (0,\y) {};
+    \foreach \j/\y in {1/2, 2/1, 3/0, 5/-2}
+        \node[neuron] (H\j) at (2,\y) {};
+    \node[inactive] (H4) at (2,-1) {};
+    \node[neuron] (O1) at (4,0.6) {};
+    \node[neuron] (O2) at (4,-0.6) {};
+    \foreach \i/\j in {1/1, 1/3, 2/2, 3/3, 3/5, 4/2, 4/5}
+        \draw[active] (I\i) -- (H\j);
+    \foreach \j/\o in {1/1, 2/2, 3/1, 3/2, 5/2}
+        \draw[active] (H\j) -- (O\o);
+    \node at (0,-3) {Entrada};
+    \node at (2,-3) {Oculta};
+    \node at (4,-3) {Salida};
+\end{tikzpicture}
+\caption{Red dispersa.}
+\label{fig:topologia-snn-dispersa}
+\end{subfigure}
+\caption{Topología esquemática de una SNN \textit{feedforward} de tres capas. (a) Versión densa, con todas las sinapsis activas. (b) Versión dispersa de la misma red, en la que solo se conserva un subconjunto de las sinapsis; la neurona punteada de la capa oculta queda inactiva al perder todas sus conexiones.}
+\label{fig:topologia-snn}
+\end{figure}
 
 La dinámica interna de cada neurona se modela mediante una o más variables de estado continuas en el tiempo, siendo la principal el potencial de membrana $v_i(t)$, que integra las corrientes sinápticas entrantes y tiende a relajarse hacia un potencial de reposo debido a una fuga \cite{Fontaine2014spiketresholdmembrane}. El procesamiento discreto de la información en una SNN se produce cuando el potencial de membrana \(v_i(t)\) alcanza un umbral de disparo \(v_{\text{th}}\). En ese instante, la neurona \(i\) emite una espiga y genera un evento de salida en el tiempo \(t\), el cual puede propagarse hacia las neuronas postsinápticas. Posteriormente, su estado se reinicia de acuerdo con las ecuaciones del modelo neuronal utilizado, permitiendo que la neurona continúe integrando nuevas entradas y pueda emitir futuras espigas \cite{Izhikevich2003}.
 

@@ -1,4 +1,4 @@
-\chapter{Metodología y diseño experimental}
+\chapter{Metodología y diseño experimental}\label{cap:metodologia}
 
 % \section{Diseño general de la investigación}
 
@@ -40,7 +40,7 @@ Adicionalmente, se privilegió el uso de algoritmos, cuyos estudios definieran d
 
 Como resultado de la aplicación de la regla de decisión, S-NSGA-II \cite{10066873_S-NSGA-II} y MOEA-CKF \cite{MOEA/CKF} fueron los únicos algoritmos de la preselección que superaron los tres criterios de eliminación. En particular, S-NSGA-II aparece asociado a entrenamiento de redes neuronales en problemas del mundo real (\textit{Real World NN training}) y SMOPs en PlatEMO 3.4, mientras que MOEA-CKF presenta la misma cobertura en PlatEMO 3.5. En contraste, los demás algoritmos de la preselección quedaron descartados en los criterios de eliminación: MOEA-ESD por no contar con código en PlatEMO (C1), y LRMOEA y SCEA por no reportar tareas de entrenamiento de redes neuronales (C2). CNEA \cite{Yue2025CNEA}, identificada en la revisión de literatura pero no incluida en la preselección, también fue descartada por no contar con código disponible (C1). SparseEA2, en cambio, superó los tres criterios de eliminación, al contar con código en PlatEMO, resolver \textit{Real World NN training} y presentar sus \textit{datasets}; sin embargo, al ser una publicación de 2021, quedó por debajo de S-NSGA-II y MOEA-CKF, ambos de 2024, al aplicarse el criterio de desempate por antigüedad. El resultado completo de la aplicación de los criterios se resume en la Tabla \ref{tab:algo_seleccion_final}.
 
-Además de los criterios de selección, el experimento estaba sujeto a una \textbf{restricción de viabilidad computacional/}: en el escenario más exigente, cada corrida realiza hasta 100\,000 evaluaciones de función (ver Subsección \ref{subsec:configuracion_evaluacion_presupuesto}). La selección de los algoritmos no se ponderó en función de su tiempo de ejecución, pues la comparación de desempeño se centra en la calidad del frente de Pareto y no en complejidad ni velocidad; no obstante, se verificó que ambos algoritmos seleccionados pudiesen completar el número de corridas requerido dentro del presupuesto de cómputo disponible. Esta verificación operó como condición previa de factibilidad experimental, y no como criterio de mérito.
+Cabe señalar que el diseño inicial de este trabajo contemplaba la implementación de un único algoritmo, en concordancia con el objetivo específico de seleccionar al menos uno (ver Sección \ref{sec:objetivos-especificos}). Sin embargo, dado que los tiempos de ejecución de los experimentos resultaron acotados, se decidió incorporar un segundo algoritmo, lo que permitió además contrastar dos estrategias distintas de optimización dispersa. Esta decisión no constituye un criterio de selección: los criterios C1--C3 y el desempate por antigüedad determinaron \textit{qué} algoritmos eran candidatos y en qué orden, mientras que los tiempos de ejecución solo influyeron en \textit{cuántos} de ellos se implementaron.
 
 \begin{table}[htbp]
     \centering
@@ -76,13 +76,13 @@ Ambos algoritmos reportan experimentos de entrenamiento de redes neuronales ejec
     \small
     \caption{Información de los \textit{datasets} utilizados para entrenamiento de SNN y optimización de hiperparámetros.}
     \label{tab:datasets_resumen}
-    \begin{tabular}{lp{5cm}cccc}
+    \begin{tabular}{l>{\raggedright\arraybackslash}p{3.4cm}ccccc}
     \hline 
-      N°&\textit{Dataset}&  Usado en&  Muestras&  Características&  Clases\\ \hline
-      1&Statlog Australian&  S-NSGA-II&  690&  14&  2\\
-      2&Climate&  S-NSGA-II&  540&  18&  2\\
-      3&Statlog German&  S-NSGA-II&  1000&  24&  2\\ 
-      4&Connectionist Bench Sonar& MOEA-CKF& 208& 60& 2\\ 
+      N°&\textit{Dataset}&  Usado en&  Muestras&  Entren. (80\,\%)&  Caract.&  Clases\\ \hline
+      1&Statlog Australian&  S-NSGA-II&  690&  552&  14&  2\\
+      2&Climate&  S-NSGA-II&  540&  432&  18&  2\\
+      3&Statlog German&  S-NSGA-II&  1000&  800&  24&  2\\ 
+      4&Connectionist Bench Sonar& MOEA-CKF& 208& 167& 60& 2\\ 
     \hline
 \end{tabular}
 \end{table}
@@ -90,6 +90,13 @@ Ambos algoritmos reportan experimentos de entrenamiento de redes neuronales ejec
 La selección de los \textit{datasets} respondió a criterios principalmente metodológicos y experimentales. En primer lugar, se priorizaron aquellos conjuntos de datos que ya habían sido considerados en los estudios de S-NSGA-II y MOEA-CKF, y, en segundo lugar, se escogieron \textit{datasets} que ya se encontraban disponibles y correctamente formateados dentro de la plataforma experimental utilizada. Esto permitió asegurar compatibilidad inmediata con la implementación del problema, evitar errores de adaptación manual y mantener la reproducibilidad del protocolo experimental.
 
 La selección tuvo como objetivo definir un conjunto acotado y reproducible para el análisis comparativo de la propuesta. En consecuencia, los \textit{datasets} fueron elegidos por su adecuación al problema de entrenamiento de SNN, por su consistencia con antecedentes experimentales reportados en la literatura y por su disponibilidad inmediata en el entorno de trabajo adoptado.
+
+\subsection{Partición de los datos y conjunto de entrenamiento}\label{subsec:particion-datos}
+El protocolo de partición de los datos se adoptó directamente del problema de entrenamiento de redes neuronales de PlatEMO (\textit{Sparse\_NN}), que es el utilizado en los estudios originales de S-NSGA-II y MOEA-CKF \cite{10066873_S-NSGA-II, MOEA/CKF}, con el fin de mantener la comparabilidad con dichos estudios y con la implementación de referencia en ANN. En este protocolo, cada \textit{dataset} se divide de forma determinista: el primer 80\,\% de las muestras, en el orden en que aparecen en el archivo y sin barajado previo, conforma el \textit{conjunto de entrenamiento}, mientras que el 20\,\% restante queda reservado. La partición es idéntica en todas las corridas y semillas, por lo que todas las ejecuciones trabajan exactamente sobre las mismas muestras. La cantidad de muestras de entrenamiento resultante para cada \textit{dataset} se indica en la Tabla \ref{tab:datasets_resumen}.
+
+En este trabajo no se utilizó un esquema de entrenamiento y prueba (\textit{train/test}), ni validación cruzada. Todo el proceso experimental se realizó exclusivamente sobre el conjunto de entrenamiento: el objetivo $f_2$ se calcula como el error de clasificación sobre este conjunto (Subsección \ref{subsec:formulacion_representacion}), y tanto el HV como los frentes de Pareto, la búsqueda de hiperparámetros y las comparaciones estadísticas se obtienen a partir de esos mismos valores. El 20\,\% reservado no interviene en la optimización ni en ninguna de las métricas reportadas. Esto replica el comportamiento de los algoritmos en su formulación original, donde el problema \textit{Sparse\_NN} de PlatEMO define el segundo objetivo como el error de entrenamiento (\textit{training error}) y no evalúa las soluciones sobre datos no vistos.
+
+Esta decisión es coherente con el propósito del estudio, que es comparar la capacidad de los algoritmos para resolver el problema de optimización multiobjetivo (es decir, aproximar el frente de Pareto entre complejidad estructural y error) y no medir la capacidad predictiva de las redes resultantes sobre datos nuevos. Como consecuencia, los errores reportados corresponden a errores de entrenamiento y no deben interpretarse como estimaciones del error de generalización. Esta limitación se retoma en las conclusiones del trabajo (Capítulo \ref{cap:conclusiones}).
 
 %---------------------
 
@@ -202,7 +209,7 @@ f_1(\mathbf{x}) =
 
 donde $\|x\|_0$ corresponde a la cantidad de pesos no nulos de la red, y $\|x\|$ corresponde a la cantidad total de pesos de la red. El valor de $f_1(x)$ (Ecuación~\ref{eq:structural_sparsity}) se encuentra acotado en el intervalo $[0,1]$. Un valor cercano a cero describe una solución altamente dispersa, mientras que un valor cercano a uno representa una red densa.
 
-El segundo objetivo, $f_2$, corresponde al error de clasificación obtenido sobre el conjunto de entrenamiento, y depende del proceso de simulación y decodificación de la respuesta de la SNN. Para cada muestra del conjunto de entrenamiento, el vector de entrada, previamente normalizado al intervalo $[0,1]$, se transforma en trenes de \textit{espigas} mediante el esquema de codificación seleccionado, ya sea \textit{Poisson} o \textit{TTFS}. La red se simula durante una ventana temporal de duración fija y la predicción final se obtiene a partir de la actividad de las neuronas de salida, mediante el decodificador \textit{Rate argmax}. Para problemas multiclase, la clase predicha se asigna a la neurona de salida que presenta mayor actividad durante la ventana de evaluación. El objetivo se define como el complemento de una métrica de desempeño, donde $\operatorname{Acc}(x)$ representa la exactitud en la tarea de clasificación:
+El segundo objetivo, $f_2$, corresponde al error de clasificación obtenido sobre el conjunto de entrenamiento (el 80\,\% de cada \textit{dataset}; ver Subsección \ref{subsec:particion-datos}), y depende del proceso de simulación y decodificación de la respuesta de la SNN. Para cada muestra del conjunto de entrenamiento, el vector de entrada, previamente normalizado al intervalo $[0,1]$, se transforma en trenes de espigas mediante el esquema de codificación seleccionado, ya sea \textit{Poisson} o \textit{TTFS}. La red se simula durante una ventana temporal de duración fija y la predicción final se obtiene a partir de la actividad de las neuronas de salida, mediante el decodificador \textit{Rate argmax}. Para problemas multiclase, la clase predicha se asigna a la neurona de salida que presenta mayor actividad durante la ventana de evaluación. El objetivo se define como el complemento de una métrica de desempeño, donde $\operatorname{Acc}(x)$ representa la exactitud en la tarea de clasificación:
 
 \begin{equation}
 f_2(x) =
@@ -233,50 +240,7 @@ D = (n_{\text{Features}} + 1)\cdot n_{\text{Hidden}}
 
 donde $n_{\text{Features}}$ corresponde al número de características de entrada del conjunto de datos, $n_{\text{Hidden}}$ al número de neuronas de la capa oculta y $n_{\text{Outputs}}$ al número de neuronas de la capa de salida. El término adicional incorpora una neurona de sesgo (\textit{bias}) conectada exclusivamente con la capa oculta.
 
-La Figura \ref{fig:topologia-sparse-snn} ilustra, de manera esquemática, la topología \textit{feedforward} totalmente conectada empleada por el problema \textit{Sparse} SNN: una capa de entrada (más la neurona de sesgo), una capa oculta y una capa de salida con dos neuronas, correspondientes a las dos clases del problema de clasificación binaria.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-    x=1.6cm, y=0.85cm,
-    neuron/.style={circle, draw, minimum size=0.7cm},
-    bias/.style={circle, draw, dashed, minimum size=0.7cm},
-    conn/.style={-, gray, opacity=0.5}
-]
-    % Capa de entrada
-    \foreach \i/\y in {1/2, 2/1, 3/0, 4/-1, 5/-2}
-        \node[neuron] (I\i) at (0,\y) {};
-    \node[bias] (B) at (0,-3) {$1$};
-
-    % Capa oculta
-    \foreach \i/\y in {1/2.5, 2/1.5, 3/0.5, 4/-0.5, 5/-1.5, 6/-2.5}
-        \node[neuron] (H\i) at (3,\y) {};
-
-    % Capa de salida
-    \node[neuron] (O1) at (6,0.75) {};
-    \node[neuron] (O2) at (6,-0.75) {};
-
-    % Conexiones entrada -> oculta (incluye bias)
-    \foreach \i in {1,...,5}
-        \foreach \j in {1,...,6}
-            \draw[conn] (I\i) -- (H\j);
-    \foreach \j in {1,...,6}
-        \draw[conn] (B) -- (H\j);
-
-    % Conexiones oculta -> salida
-    \foreach \j in {1,...,6}{
-        \draw[conn] (H\j) -- (O1);
-        \draw[conn] (H\j) -- (O2);
-    }
-
-    % Etiquetas de capas
-    \node[align=center] at (0,-4.3) {Entrada\\($n_{\text{Features}}$ + bias)};
-    \node[align=center] at (3,-4.3) {Capa oculta\\($n_{\text{Hidden}}$)};
-    \node[align=center] at (6,-4.3) {Salida\\(2 clases)};
-\end{tikzpicture}
-\caption{Topología esquemática de la red del problema \textit{Sparse} SNN: capa de entrada con neurona de sesgo, capa oculta y capa de salida de dos neuronas para clasificación binaria.}
-\label{fig:topologia-sparse-snn}
-\end{figure}
+La topología empleada por el problema \textit{Sparse} SNN corresponde a una red \textit{feedforward} totalmente conectada de tres capas, como la ilustrada en la Figura \ref{fig:topologia-snn-densa} (Sección \ref{sec:snn}): una capa de entrada con $n_{\text{Features}}$ neuronas más la neurona de sesgo, una capa oculta con $n_{\text{Hidden}}$ neuronas y una capa de salida con dos neuronas, correspondientes a las dos clases del problema de clasificación binaria. Esta red totalmente conectada define el espacio de búsqueda de dimensión $D$ (Ecuación~\ref{eq:decision_dimension}). Cada solución $x$ determina qué sinapsis permanecen activas, de modo que las soluciones con valores bajos de $f_1$ corresponden a redes dispersas como la de la Figura \ref{fig:topologia-snn-dispersa}.
 
 \section{Metodología de búsqueda de hiperparámetros}\label{sec:metodologia_busqueda_hiper}
 \subsection{Estrategia general, espacio de búsqueda e hiperparámetros}\label{subsec:estrategia_opti_externa}
