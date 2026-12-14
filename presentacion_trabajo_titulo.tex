@@ -32,7 +32,7 @@
 % ---------------------------------------------------------------------
 % Paleta de colores
 % ---------------------------------------------------------------------
-\definecolor{usachred}{RGB}{140,20,38}
+\definecolor{usachred}{HTML}{17A499} % color principal (antes RGB 140,20,38)
 \definecolor{usachdark}{RGB}{60,20,24}
 \definecolor{usachgray}{RGB}{90,90,90}
 \definecolor{semgreen}{RGB}{56,142,60}
@@ -107,6 +107,15 @@
 }
 \date{\today}
 
+% Celda del diagrama de genotipos: \celda{posición}{valor}{y}; valor 0 -> celda blanca
+\newcommand{\celda}[3]{%
+  \pgfmathsetmacro{\cc}{int(15+#2*55)}%
+  \ifdim #2 pt=0pt
+    \node[cell, fill=white] at (#1*0.62,#3) {0};
+  \else
+    \node[cell, fill=usachred!\cc] at (#1*0.62,#3) {#2};
+  \fi}
+
 \begin{document}
 
 % =====================================================================
@@ -166,9 +175,9 @@
     \begin{column}{0.48\textwidth}
       \begin{center}
       \begin{tikzpicture}[scale=1]
-        \def\hmax{4.2}
-        \draw[thick,-{Latex}] (0,0) -- (0,4.6);
-        \node[rotate=90,anchor=south] at (-0.55,2.3) {\small Consumo (W)};
+        \def\hmax{3.5}
+        \draw[thick,-{Latex}] (0,0) -- (0,3.9);
+        \node[rotate=90,anchor=south] at (-0.55,1.95) {\small Consumo (W)};
         \draw[fill=usachred!85] (0.4,0) rectangle (1.6,\hmax);
         \node at (1.0,\hmax+0.35) {\bfseries 250\,W};
         \node[align=center] at (1.0,-0.55) {\small ANN\\[-2pt]\small (1000 objetos)};
@@ -186,44 +195,35 @@
 % ---------------------------------------------------------------------
 \begin{frame}{El problema}
   \small
-  La función de disparo de las neuronas \textbf{no es diferenciable} $\Rightarrow$ no hay \textit{Backpropagation} directo. Alternativas existentes, cada una falla en algo distinto:
-  \vspace{-2pt}
-  {\footnotesize
-  \renewcommand{\arraystretch}{0.8}
-  \begin{table}
-  \centering
-  \begin{tabular}{p{2.6cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{4.5cm}}
-    \toprule
-    \textbf{Enfoque} & \textbf{Precisión} & \textbf{Eficiencia estructural} \\
-    \midrule
-    Surrogate gradient      & \semcell{1}{Muy alta}       & \semcell{3}{Baja (arq.\ fija densa)} \\
-    Neuroevolución          & \semcell{2}{Media/alta}     & \semcell{1}{Muy alta (optimiza topología)} \\
-    Mapeo ANN$\to$SNN       & \semcell{1}{Alta (heredada)}& \semcell{3}{Baja (hereda densidad)} \\
-    Reservoir computing     & \semcell{3}{Baja/media}     & \semcell{3}{Nula (aleatorio)} \\
-    STDP                    & \semcell{3}{Baja (compleja)}& \semcell{2}{Media (difícil de controlar)} \\
-    \bottomrule
-  \end{tabular}
-  \end{table}
-  \textit{Tabla 1.1 reducida (5 enfoques; columna de costo de entrenamiento omitida: no se evalúa experimentalmente en este trabajo).}
-  }
+  La función de disparo de las neuronas \textbf{no es diferenciable} $\Rightarrow$ no hay \textit{Backpropagation} directo. Se revisaron cinco enfoques alternativos y se observa un patrón general:
+  \vspace{4pt}
+  \begin{itemize}
+    \setlength{\itemsep}{4pt}
+    \item \textbf{Mayor exactitud} (gradientes sustitutos, mapeo ANN$\to$SNN): operan sobre arquitecturas \alert{fijas y densas}.
+    \item \textbf{Menor costo de entrenamiento} (computación de reservorio, STDP): desempeño \alert{inferior} en clasificación compleja.
+    \item \textbf{Neuroevolución}: el único que \textbf{optimiza explícitamente la topología}, a cambio de un mayor costo de entrenamiento.
+  \end{itemize}
+  \vspace{2pt}
+  {\footnotesize\textit{Revisión cualitativa: el desempeño depende de la tarea, la arquitectura y la configuración, por lo que no hay valores absolutos comparables entre enfoques.}\par}
+  \vspace{4pt}
   \begin{alertblock}{Pregunta de investigación}
-  \scriptsize ¿Cómo entrenar SNN sin depender de gradientes, aprovechando la naturaleza discreta de los spikes, modificando simultáneamente estructura y pesos, para minimizar conexiones activas y error de clasificación, equilibrando ambos objetivos?
+  \scriptsize ¿Cómo entrenar SNN sin depender de gradientes, aprovechando la naturaleza discreta de las espigas, modificando simultáneamente estructura y pesos, para minimizar conexiones activas y error de clasificación, equilibrando ambos objetivos?
   \end{alertblock}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Propuesta y objetivos}
   \begin{block}{Propuesta}
-    \small \textbf{Neuroevolución} mediante optimización dispersa multiobjetivo a gran escala (SMOEA): el \emph{único} enfoque de la tabla anterior que optimiza la topología \textbf{explícitamente} durante el entrenamiento, sin depender de gradientes.
+    \footnotesize \textbf{Neuroevolución} mediante optimización dispersa multiobjetivo a gran escala (SMOEA): el \emph{único} de los enfoques revisados que optimiza la topología \textbf{explícitamente} durante el entrenamiento, sin depender de gradientes.
   \end{block}
   \begin{exampleblock}{Objetivo general}
-    \small Evaluar un algoritmo evolutivo de optimización dispersa multiobjetivo a gran escala para SNN, optimizando simultáneamente precisión de clasificación y eficiencia estructural (dispersión).
+    \footnotesize \textbf{Optimizar} SNN en tareas de clasificación, maximizando simultáneamente la precisión y la eficiencia estructural (dispersión), mediante la implementación y evaluación de algoritmos evolutivos de optimización dispersa multiobjetivo a gran escala.
   \end{exampleblock}
   \small
   \begin{enumerate}
     \item Seleccionar $\geq$1 SMOEA disperso, multiobjetivo y a gran escala para SNN.
     \item Seleccionar un framework de simulación SNN (Izhikevich) eficiente en C++.
-    \item Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos.
+    \item Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos (precisión y dispersión).
     \item Evaluar el desempeño en $\geq$3 datasets (generalización, convergencia).
     \item Comparar SNN vs.\ ANN equivalente mediante Hipervolumen (HV).
   \end{enumerate}
@@ -242,18 +242,16 @@
         \frac{dv}{dt} &= 0.04v^2+5v+140-u+I\\[2pt]
         \frac{du}{dt} &= a(bv-u)
       \end{align*}
-      \textbf{Reinicio} si $v \geq 30\,\text{mV}$:
-      \[
-        v \leftarrow c \qquad u \leftarrow u+d
-      \]
+      \textbf{Reinicio} si $v \geq 30\,\text{mV}$: \quad $v \leftarrow c, \;\; u \leftarrow u+d$
       \begin{itemize}
+        \setlength{\itemsep}{1pt}
         \item $v$: potencial de membrana; $u$: variable de recuperación; $I$: corriente sináptica.
         \item $(a,b,c,d)$ parametrizan distintos fenotipos de disparo.
       \end{itemize}
     \end{column}
     \begin{column}{0.45\textwidth}
       \centering
-      \includegraphics[height=4.3cm]{patrones_disparo_izhikevich.png}
+      \includegraphics[height=3.5cm]{patrones_disparo_izhikevich.png}
     \end{column}
   \end{columns}
   \vspace{-2pt}
@@ -267,26 +265,26 @@
   \begin{center}
   \begin{tikzpicture}[scale=0.82, every node/.style={transform shape}, font=\small]
     \node[draw,rounded corners,fill=usachred!10,minimum height=1cm] (val) at (0,0) {$x_i \in [0,1]$};
-    \node[draw,rounded corners,fill=lightbg,minimum height=1cm,align=center] (poi) at (3.3,1.3) {Poisson\\[-1pt]\scriptsize (rate coding)};
-    \draw[-{Latex}] (val) -- (poi);
-    \draw[thick] (2.1,0.55) -- (4.5,0.55);
-    \foreach \x in {2.35,2.55,2.95,3.15,3.55,3.85,4.1,4.3} \draw[semgreen,line width=1pt] (\x,0.4) -- (\x,0.7);
-    \node[draw,rounded corners,fill=lightbg,minimum height=1cm,align=center] (ttfs) at (3.3,-1.3) {TTFS\\[-1pt]\scriptsize (latencia)};
-    \draw[-{Latex}] (val) -- (ttfs);
-    \draw[thick] (2.1,-1.95) -- (4.5,-1.95);
-    \draw[usachred,line width=1.4pt] (2.6,-2.1) -- (2.6,-1.8);
-    \node[below,font=\scriptsize] at (2.6,-2.15) {1$^{\text{er}}$ spike};
-    \node[draw,rounded corners,fill=usachred!10,minimum height=2.3cm,minimum width=1.6cm,align=center] (red) at (6.2,0) {Red\\SNN\\(Izhikevich)};
-    \draw[-{Latex}] (4.5,0.55) .. controls (5.3,0.55) .. (red.north west);
-    \draw[-{Latex}] (4.5,-1.95) .. controls (5.3,-1.95) .. (red.south west);
-    \node[align=center] (cnt) at (9,0.9) {\scriptsize conteo espigas};
-    \draw[-{Latex}] (red) -- (7.9,0);
-    \draw[fill=semgreen!70] (7.9,-0.9) rectangle (8.3,1.1);
-    \draw[fill=usachred!60] (8.5,-0.9) rectangle (8.9,-0.1);
-    \node[below,font=\scriptsize] at (8.1,-0.9) {c0};
-    \node[below,font=\scriptsize] at (8.7,-0.9) {c1};
-    \node[draw,rounded corners,fill=usachred,text=white,align=center] (arg) at (11,0) {\scriptsize\textbf{Rate}\\[-2pt]\scriptsize\textbf{argmax}};
-    \draw[-{Latex}] (8.9,0) -- (arg);
+    \node[draw,rounded corners,fill=lightbg,minimum height=1cm,minimum width=2.2cm,align=center] (poi) at (2.9,1.1) {Poisson\\[-1pt]\scriptsize (rate coding)};
+    \node[draw,rounded corners,fill=lightbg,minimum height=1cm,minimum width=2.2cm,align=center] (ttfs) at (2.9,-1.1) {TTFS\\[-1pt]\scriptsize (latencia)};
+    \draw[-{Latex}] (val.east) -- (poi.west);
+    \draw[-{Latex}] (val.east) -- (ttfs.west);
+    \node[draw,rounded corners,fill=usachred!10,minimum height=3cm,minimum width=1.8cm,align=center] (red) at (7.4,0) {Red\\SNN\\(Izhikevich)};
+    % Trenes de espigas: eje temporal desde cada codificador hasta la red
+    \draw[thick,-{Latex}] (poi.east) -- (red.west |- poi.east);
+    \foreach \x in {4.3,4.5,4.9,5.1,5.5,5.8} \draw[semgreen,line width=1pt] (\x,0.95) -- (\x,1.25);
+    \draw[thick,-{Latex}] (ttfs.east) -- (red.west |- ttfs.east);
+    \draw[usachred,line width=1.4pt] (4.6,-1.25) -- (4.6,-0.95);
+    \node[below,font=\scriptsize] at (4.6,-1.25) {1.\textsuperscript{a} espiga};
+    % Decodificación
+    \draw[-{Latex}] (red.east) -- (9.1,0);
+    \draw[fill=semgreen!70] (9.1,-0.9) rectangle (9.5,1.1);
+    \draw[fill=usachred!60] (9.7,-0.9) rectangle (10.1,-0.1);
+    \node[below,font=\scriptsize] at (9.3,-0.9) {c0};
+    \node[below,font=\scriptsize] at (9.9,-0.9) {c1};
+    \node[above,font=\scriptsize] at (9.6,1.1) {conteo espigas};
+    \node[draw,rounded corners,fill=usachred,text=white,align=center] (arg) at (11.9,0) {\scriptsize\textbf{Rate}\\[-2pt]\scriptsize\textbf{argmax}};
+    \draw[-{Latex}] (10.1,0) -- (arg);
     \draw[-{Latex}] (arg) -- ++(1.6,0) node[right,align=left,font=\scriptsize] {clase\\predicha};
   \end{tikzpicture}
   \end{center}
@@ -354,32 +352,48 @@
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.62, every node/.style={transform shape},
-          x=1.5cm, y=0.8cm,
-          neuron/.style={circle, draw, minimum size=0.65cm},
-          bias/.style={circle, draw, dashed, minimum size=0.65cm},
-          conn/.style={-, gray, opacity=0.5}]
-        \foreach \i/\y in {1/2, 2/1, 3/0, 4/-1, 5/-2}
+      \tikzset{
+          neuron/.style={circle, draw, minimum size=0.5cm},
+          inactive/.style={circle, draw, dashed, gray!60, minimum size=0.5cm},
+          conn/.style={-, gray, opacity=0.5},
+          active/.style={-, black, opacity=0.75, thick}}
+      \begin{tikzpicture}[scale=0.62, every node/.style={transform shape}, x=1.1cm, y=0.75cm]
+        \foreach \i/\y in {1/1.5, 2/0.5, 3/-0.5, 4/-1.5}
             \node[neuron] (I\i) at (0,\y) {};
-        \node[bias] (B) at (0,-3) {$1$};
-        \foreach \i/\y in {1/2.5, 2/1.5, 3/0.5, 4/-0.5, 5/-1.5, 6/-2.5}
-            \node[neuron] (H\i) at (3,\y) {};
-        \node[neuron] (O1) at (6,0.75) {};
-        \node[neuron] (O2) at (6,-0.75) {};
-        \foreach \i in {1,...,5}
-            \foreach \j in {1,...,6}
+        \foreach \j/\y in {1/2, 2/1, 3/0, 4/-1, 5/-2}
+            \node[neuron] (H\j) at (2,\y) {};
+        \node[neuron] (O1) at (4,0.6) {};
+        \node[neuron] (O2) at (4,-0.6) {};
+        \foreach \i in {1,...,4}
+            \foreach \j in {1,...,5}
                 \draw[conn] (I\i) -- (H\j);
-        \foreach \j in {1,...,6}
-            \draw[conn] (B) -- (H\j);
-        \foreach \j in {1,...,6}{
+        \foreach \j in {1,...,5}{
             \draw[conn] (H\j) -- (O1);
             \draw[conn] (H\j) -- (O2);
         }
-        \node[align=center] at (0,-4.1) {\small Entrada\\($n_F$+bias)};
-        \node[align=center] at (3,-4.1) {\small Oculta ($n_H$)};
-        \node[align=center] at (6,-4.1) {\small Salida (2 clases)};
-      \end{tikzpicture}
-      \small\textit{Topología \textit{feedforward} del problema Sparse SNN}
+        \node at (0,-2.9) {\small Entrada};
+        \node at (2,-2.9) {\small Oculta};
+        \node at (4,-2.9) {\small Salida};
+        \node[font=\normalsize\bfseries] at (2,2.9) {Densa};
+      \end{tikzpicture}\hspace{4pt}%
+      \begin{tikzpicture}[scale=0.62, every node/.style={transform shape}, x=1.1cm, y=0.75cm]
+        \foreach \i/\y in {1/1.5, 2/0.5, 3/-0.5, 4/-1.5}
+            \node[neuron] (I\i) at (0,\y) {};
+        \foreach \j/\y in {1/2, 2/1, 3/0, 5/-2}
+            \node[neuron] (H\j) at (2,\y) {};
+        \node[inactive] (H4) at (2,-1) {};
+        \node[neuron] (O1) at (4,0.6) {};
+        \node[neuron] (O2) at (4,-0.6) {};
+        \foreach \i/\j in {1/1, 1/3, 2/2, 3/3, 3/5, 4/2, 4/5}
+            \draw[active] (I\i) -- (H\j);
+        \foreach \j/\o in {1/1, 2/2, 3/1, 3/2, 5/2}
+            \draw[active] (H\j) -- (O\o);
+        \node at (0,-2.9) {\small Entrada};
+        \node at (2,-2.9) {\small Oculta};
+        \node at (4,-2.9) {\small Salida};
+        \node[font=\normalsize\bfseries] at (2,2.9) {Dispersa};
+      \end{tikzpicture}\\[2pt]
+      \footnotesize\textit{La red densa define el espacio de búsqueda de dimensión $D$; una solución con $f_1$ baja es una red dispersa. La neurona punteada queda inactiva al perder todas sus conexiones.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -400,7 +414,7 @@
         \item \textbf{Desempate}: publicación más reciente.
       \end{enumerate}
       \vspace{2pt}
-      \footnotesize Condición previa (no de mérito): viabilidad de hasta 100\,000 evaluaciones por corrida.
+      \footnotesize Diseño inicial: \textbf{un} algoritmo (O1: $\geq$1). Como los tiempos de ejecución resultaron acotados, se incorporó un segundo. No es un criterio: C1--C3 y el desempate deciden \emph{qué} candidatos; el tiempo solo decidió \emph{cuántos}.
     \end{column}
     \begin{column}{0.58\textwidth}
       \centering\footnotesize
@@ -438,47 +452,29 @@
     \end{column}
     \begin{column}{0.54\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.72, every node/.style={transform shape}, font=\scriptsize]
-        \node[anchor=west] at (-1.1,2.1) {\textbf{S-NSGA-II}};
-        \foreach \i/\v in {0/0.6,1/0,2/0.9,3/0,4/0,5/0.3,6/0.7,7/0} {
-          \pgfmathsetmacro{\c}{100-\v*100}
-          \ifdim \v pt=0pt
-            \draw[fill=white] (\i*0.62,1.5) rectangle ++(0.55,0.55);
-            \node at (\i*0.62+0.28,1.78) {0};
-          \else
-            \draw[fill=usachred!\c!usachred] (\i*0.62,1.5) rectangle ++(0.55,0.55);
-          \fi
-        }
-        \node[anchor=west,font=\tiny] at (-1.1,1.25) {$x$: vector real único};
-
-        \node[anchor=west] at (-1.1,0.1) {\textbf{MOEA-CKF}};
+      \begin{tikzpicture}[scale=0.9, every node/.style={transform shape}, font=\scriptsize,
+          cell/.style={draw, minimum width=0.55cm, minimum height=0.45cm, inner sep=0pt, font=\tiny},
+          lbl/.style={anchor=east, font=\scriptsize}]
+        % --- S-NSGA-II ---
+        \node[anchor=west, font=\small] at (-1.9,2.75) {\NSGA\ \normalfont\tiny(un vector real)};
+        \foreach \i/\v in {0/0.6,1/0,2/0.9,3/0,4/0,5/0.3,6/0.7,7/0} { \celda{\i}{\v}{2.1} }
+        \node[lbl] at (-0.45,2.1) {$x$};
+        % --- MOEA-CKF ---
+        \node[anchor=west, font=\small] at (-1.9,1.05) {\CKF\ \normalfont\tiny(máscara y valores, elemento a elemento)};
         \foreach \i/\m in {0/1,1/0,2/1,3/0,4/0,5/1,6/1,7/0} {
           \ifnum\m=1
-            \draw[fill=black!75] (\i*0.62,-0.5) rectangle ++(0.55,0.4);
-            \node[white] at (\i*0.62+0.28,-0.3) {1};
+            \node[cell, fill=black!75, text=white] at (\i*0.62,0.4) {1};
           \else
-            \draw[fill=white] (\i*0.62,-0.5) rectangle ++(0.55,0.4);
-            \node at (\i*0.62+0.28,-0.3) {0};
-          \fi
-        }
-        \node[anchor=west,font=\tiny] at (-1.1,-0.3) {$m$};
-        \node at (2.2,-0.9) {$\times$};
-        \foreach \i/\v in {0/0.7,1/0.4,2/0.9,3/0.2,4/0.5,5/0.3,6/0.8,7/0.1} {
-          \pgfmathsetmacro{\c}{100-\v*100}
-          \draw[fill=usachred!\c!usachred] (\i*0.62,-1.5) rectangle ++(0.55,0.4);
-        }
-        \node[anchor=west,font=\tiny] at (-1.1,-1.3) {$d$};
-        \node at (2.2,-1.9) {$=$};
-        \foreach \i/\v/\m in {0/0.7/1,1/0.4/0,2/0.9/1,3/0.2/0,4/0.5/0,5/0.3/1,6/0.8/1,7/0.1/0} {
-          \ifnum\m=1
-            \pgfmathsetmacro{\c}{100-\v*100}
-            \draw[fill=usachred!\c!usachred] (\i*0.62,-2.5) rectangle ++(0.55,0.4);
-          \else
-            \draw[fill=white] (\i*0.62,-2.5) rectangle ++(0.55,0.4);
-            \node[font=\tiny] at (\i*0.62+0.28,-2.3) {0};
-          \fi
-        }
-        \node[anchor=west,font=\tiny] at (-1.1,-2.3) {$x=m\cdot d$};
+            \node[cell, fill=white] at (\i*0.62,0.4) {0};
+          \fi }
+        \node[lbl] at (-0.45,0.4) {$m$ (máscara)};
+        \node[font=\normalsize] at (2.17,-0.1) {$\odot$};
+        \foreach \i/\v in {0/0.7,1/0.4,2/0.9,3/0.2,4/0.5,5/0.3,6/0.8,7/0.1} { \celda{\i}{\v}{-0.6} }
+        \node[lbl] at (-0.45,-0.6) {$d$ (valores)};
+        \node[font=\normalsize] at (2.17,-1.1) {$=$};
+        \foreach \i/\v in {0/0.7,1/0,2/0.9,3/0,4/0,5/0.3,6/0.8,7/0} { \celda{\i}{\v}{-1.6} }
+        \node[lbl] at (-0.45,-1.6) {$x = m \odot d$};
+        \node[anchor=north, font=\tiny\normalfont, align=center, text=gray] at (2.17,-1.95) {$m_j=0 \Rightarrow x_j=0$, pero $d_j$ se conserva};
       \end{tikzpicture}
     \end{column}
   \end{columns}
@@ -489,18 +485,21 @@
 % ---------------------------------------------------------------------
 \begin{frame}{Datasets y diseño experimental}
   \begin{table}
-  \centering\footnotesize
-  \begin{tabular}{clccccc}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{clcccccc}
     \toprule
-    N\textdegree & Dataset & Usado en & Muestras & Características & Clases & Clase minoritaria \\
+    N\textdegree & Dataset & Usado en & Muestras & Entren.\ (80\%) & Caract. & Clases & Minoritaria \\
     \midrule
-    1 & Statlog Australian & S-NSGA-II & 690  & 14 & 2 & 44.5\% \\
-    2 & Climate            & S-NSGA-II & 540  & 18 & 2 & \textbf{8.5\%} \\
-    3 & Statlog German     & S-NSGA-II & 1000 & 24 & 2 & \textbf{30.0\%} \\
-    4 & Connectionist Bench Sonar & MOEA-CKF & 208 & 60 & 2 & 46.6\% \\
+    1 & Statlog Australian & S-NSGA-II & 690  & 552 & 14 & 2 & 44.5\% \\
+    2 & Climate            & S-NSGA-II & 540  & 432 & 18 & 2 & \textbf{8.5\%} \\
+    3 & Statlog German     & S-NSGA-II & 1000 & 800 & 24 & 2 & \textbf{30.0\%} \\
+    4 & Connectionist Bench Sonar & MOEA-CKF & 208 & 167 & 60 & 2 & 46.6\% \\
     \bottomrule
   \end{tabular}
   \end{table}
+  \vspace{-4pt}
+  {\centering\scriptsize\textbf{Partición:} protocolo determinista de PlatEMO (\textit{Sparse\_NN}): primer 80\,\% sin barajar = entrenamiento, idéntico en todas las corridas. $f_2$, HV y todas las comparaciones usan solo ese conjunto; el 20\,\% reservado no interviene. Sin \textit{train/test} ni validación cruzada $\Rightarrow$ los errores reportados son \alert{de entrenamiento}.\par}
   \vspace{2pt}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
@@ -531,7 +530,7 @@
       \begin{itemize}
         \item \textbf{Optuna + TPE}: 60 \emph{trials} por combinación algoritmo--dataset (8 estudios).
         \item Cada \emph{trial} ejecuta el SMOEA completo con 20, 40 y 80 neuronas ocultas; objetivo externo: \textbf{HV medio}.
-        \item Espacio mixto: continuos (\texttt{disC}, \texttt{disM}, \texttt{wScale}, \texttt{max\_rate}\ldots), discretos (\texttt{refractory\_period}) y categórico (\texttt{architecture} = codificador Poisson/TTFS).
+        \item Espacio mixto: continuos (\texttt{disC}, \texttt{disM}, \texttt{wScale}\ldots), discretos (\texttt{refractory\_period}) y categórico (\texttt{architecture} = codificador Poisson/TTFS).
       \end{itemize}
       \begin{alertblock}{Precisión importante}
         \footnotesize \texttt{sLower}, \texttt{sGap} (VSSPS) y \texttt{disSM}, \texttt{proSM} \textbf{solo intervienen en S-NSGA-II}. En MOEA-CKF se muestrearon, pero no alteran la corrida.
@@ -539,15 +538,22 @@
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.85, every node/.style={transform shape}, font=\small]
-        \node[draw,rounded corners,minimum width=6.6cm,minimum height=3.6cm,fill=usachred!8] (outer) at (0,0) {};
-        \node[anchor=north,font=\bfseries\small] at (outer.north) [yshift=-4pt] {Optuna / TPE (bucle externo)};
-        \node[draw,rounded corners,minimum width=4.8cm,minimum height=2.3cm,fill=usachred!18] (mid) at (0,-0.4) {};
-        \node[anchor=north,font=\bfseries\small] at (mid.north) [yshift=-4pt] {SMOEA (S-NSGA-II / MOEA-CKF)};
-        \node[draw,rounded corners,minimum width=2.8cm,minimum height=1cm,fill=usachred!45,text=white] (inner) at (0,-0.9) {\small Simulador SNN};
-        \draw[-{Latex},semgreen,thick] (inner.east) .. controls +(1.3,0.3) and +(0.2,-0.9) .. (mid.east) node[midway,right,font=\tiny,text=black] {$f_1,f_2$};
-        \draw[-{Latex},usachred,thick] (mid.east) .. controls +(1.9,0.6) and +(0.2,-1.1) .. (outer.east) node[midway,right,font=\tiny,text=black,xshift=2pt] {frente final};
-        \node[below=0.15cm of outer,font=\tiny] {objetivo externo: HV medio $\leftarrow$ frente final $\leftarrow$ $(f_1,f_2)$};
+      \begin{tikzpicture}[scale=0.72, every node/.style={transform shape}, font=\small,
+          box/.style={draw, rounded corners, align=center, minimum width=3.4cm, minimum height=0.95cm},
+          lab/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+        \node[box, fill=usachred!12] (opt) at (0,2.6) {\textbf{Optuna / TPE}\\[-1pt]\scriptsize propone $\theta$ (60 \emph{trials})};
+        \node[box, fill=usachred!25] (smoea) at (0,0.5) {\textbf{SMOEA}\\[-1pt]\scriptsize S-NSGA-II / MOEA-CKF};
+        \node[box, fill=usachred!55, text=white] (sim) at (0,-1.6) {\textbf{Simulador SNN}};
+        \node[box, minimum width=2.3cm, fill=lightbg] (hv) at (4.5,0.5) {\textbf{HV medio}\\[-1pt]\scriptsize 20/40/80 neuronas};
+        % Optuna -> SMOEA
+        \draw[-{Latex}, thick] (opt) -- node[lab, right] {hiperparámetros $\theta$} (smoea);
+        % Bucle interno SMOEA <-> simulador
+        \draw[-{Latex}, thick] ([xshift=-0.6cm]smoea.south) -- node[lab, left] {individuo $x$} ([xshift=-0.6cm]sim.north);
+        \draw[-{Latex}, thick, semgreen] ([xshift=0.6cm]sim.north) -- node[lab, right] {$f_1, f_2$} ([xshift=0.6cm]smoea.south);
+        \node[font=\tiny, text=gray, anchor=north] at (sim.south) {bucle interno: hasta \texttt{maxFE}};
+        % Bucle externo: frente -> HV -> Optuna
+        \draw[-{Latex}, thick] (smoea) -- node[font=\scriptsize, above] {frente final} (hv);
+        \draw[-{Latex}, thick, usachred] (hv.north) |- node[lab, pos=0.25, right] {objetivo} (opt.east);
       \end{tikzpicture}
     \end{column}
   \end{columns}
@@ -595,14 +601,14 @@
     \end{column}
     \begin{column}{0.45\textwidth}
       \centering
-      \includegraphics[width=0.95\linewidth]{modulos_sistema_snn.png}
+      \includegraphics[width=0.85\linewidth]{modulos_sistema_snn.png}
     \end{column}
   \end{columns}
   \begin{alertblock}{Migración PlatEMO/MATLAB $\to$ C++}
-    \footnotesize Equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo de cada algoritmo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
+    \scriptsize Equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo de cada algoritmo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
   \end{alertblock}
   \begin{block}{Validación}
-    \footnotesize \textbf{33 pruebas unitarias} (Catch2/CTest): neurona (3), red (7), simulador (9), codificación (9), decodificación (5).
+    \scriptsize \textbf{33 pruebas unitarias} (Catch2/CTest): neurona (3), red (7), simulador (9), codificación (9), decodificación (5).
   \end{block}
 \end{frame}
 
@@ -683,7 +689,7 @@
     Menor error (mejor red)              & \CKF  & \CKF  & \ns     & \NSGA$^\dagger$ \\
     Menor complejidad (mejor red)        & \ns   & \NSGA & \NSGA   & \ns \\
     Frente más grande                    & \ns   & \CKF  & \CKF    & \NSGA$^\dagger$ \\
-    Convergencia más rápida (95\% HV)    & \CKF  & \NSGA & \ns     & \ns \\
+    Convergencia más rápida (95\% HV)    & \NSGA & \NSGA & \NSGA   & \NSGA \\
     Menor tiempo de cómputo              & \NSGA & \CKF  & \CKF    & \NSGA \\
     \bottomrule
   \end{tabular}
@@ -754,7 +760,8 @@
     \begin{column}{0.56\textwidth}
       \centering\scriptsize
       \textbf{Tiempo por corrida (conjunto de referencia)}\\[2pt]
-      \begin{tabular}{ccccc}
+      \resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccc}
         \toprule
         \textbf{DS} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{Cod.\ (CKF/NSGA)} & \Atwelve \\
         \midrule
@@ -763,7 +770,7 @@
         3 & \cellcolor{semgreen!25}627.8 s & 1026.0 s & TTFS / Poisson & 0.000 \\
         4 & 477.4 s & \cellcolor{semgreen!25}167.4 s & TTFS / TTFS & 1.000 \\
         \bottomrule
-      \end{tabular}\\[3pt]
+      \end{tabular}}\\[3pt]
       \footnotesize
       \begin{itemize}
         \item Las 4 diferencias son significativas; el más rápido \textbf{coincide con el codificador} elegido.
@@ -842,7 +849,7 @@
     \end{column}
     \begin{column}{0.45\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.85, every node/.style={transform shape},
+      \begin{tikzpicture}[scale=0.78, every node/.style={transform shape},
           neuron/.style={circle,draw,minimum size=0.7cm}, font=\small]
         \node[neuron,fill=blue!15] (i1) at (0,1.2) {};
         \node[neuron,fill=blue!15] (i2) at (0,0) {};
@@ -923,7 +930,7 @@
     \semaforo{1} & \textbf{O1 (cumplido)}: 2 algoritmos seleccionados mediante regla jerárquica (MOEA-CKF, S-NSGA-II), aplicados a las 4 tareas. \\[2pt]
     \semaforo{2} & \textbf{O2 (parcial)}: \textit{snn-simulator} validado estadísticamente vs.\ ANNarchy/NEST; Brian2 solo evaluado cualitativamente. \\[2pt]
     \semaforo{2} & \textbf{O3 (parcial)}: migración e integración exitosas (33 tests), pero la conectividad revela redes estructuralmente incoherentes. \\[2pt]
-    \semaforo{2} & \textbf{O4 (parcial)}: 4 datasets, 31 corridas pareadas. Convergencia distinta solo en \texttt{ds1} y \texttt{ds2} (no predice la calidad final); \textbf{generalización no verificada} con conjunto de prueba. \\[2pt]
+    \semaforo{2} & \textbf{O4 (parcial)}: 4 datasets, 31 corridas pareadas. S-NSGA-II converge antes en los 4 (costo inicial de MOEA-CKF), pero no predice la calidad final; \textbf{generalización no verificada} con conjunto de prueba. \\[2pt]
     \semaforo{1} & \textbf{O5 (cumplido)}: SNN vs.\ ANN en 8 combinaciones; salvedad de ajuste de hiperparámetros e implementación. \\
   \end{tabular}
   \vspace{4pt}
@@ -978,6 +985,7 @@
       \textbf{Preguntas y metodología}\\[3pt]
       \hyperlink{bk-preguntas1}{\beamergotobutton{Preguntas anticipadas (I)}}\\[2pt]
       \hyperlink{bk-preguntas2}{\beamergotobutton{Preguntas anticipadas (II)}}\\[2pt]
+      \hyperlink{bk-preguntas3}{\beamergotobutton{Preguntas anticipadas (III)}}\\[2pt]
       \hyperlink{bk-preseleccion}{\beamergotobutton{Preselección de SMOEAs}}\\[2pt]
       \hyperlink{bk-supuestos}{\beamergotobutton{Verificación de supuestos}}\\[2pt]
       \hyperlink{bk-limitaciones}{\beamergotobutton{Limitaciones metodológicas}}\\[2pt]
@@ -1014,7 +1022,7 @@
   \vspace{5pt}
 
   \small\textbf{P2. ¿Por qué no se reportó exactitud en test?}\\
-  \footnotesize El estándar de la literatura de referencia (S-NSGA-II, MOEA-CKF) es reportar HV sobre entrenamiento. Por eso O4 queda \emph{parcial}: la generalización no se verificó directamente (trabajo futuro).
+  \footnotesize Se replicó el protocolo de PlatEMO (\textit{Sparse\_NN}) usado por S-NSGA-II y MOEA-CKF: partición fija 80/20 y $f_2$ = error de entrenamiento; el 20\,\% reservado no se usa. El objetivo era comparar la capacidad de \emph{optimización} (aproximar el frente), no la capacidad predictiva. Por eso O4 queda \emph{parcial}: la generalización no se verificó (trabajo futuro).
   \vspace{5pt}
 
   \small\textbf{P3. ¿Por qué no se trató el desbalance de clases?}\\
@@ -1045,10 +1053,33 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}[label=bk-preguntas3]{Respaldo --- Preguntas anticipadas (III)}
+  \small
+  \textbf{P9. ¿Cómo se calcula el \% de salida desconectada?}\\
+  \footnotesize
+  \begin{itemize}
+    \item En cada corrida se toma la \textbf{solución de menor error} del frente final y se reconstruye la matriz oculta$\to$salida $W_2$.
+    \item Una clase está desconectada si su neurona de salida tiene \textbf{grado de entrada 0} (ningún peso oculta$\to$salida $\neq 0$).
+    \item Es un indicador \textbf{binario por corrida} (¿hay al menos una clase desconectada?). El \% es la proporción de corridas que lo cumplen: $k/31$ por combinación y $k/124$ por algoritmo.
+  \end{itemize}
+  \vspace{3pt}
+
+  \small\textbf{P10. ¿Por qué S-NSGA-II llega al 100\% en \texttt{ds2}?}\\
+  \footnotesize
+  \begin{itemize}
+    \item \texttt{ds2} (Climate) está muy desbalanceado: la clase 0 es 37 de 432 muestras de entrenamiento (8.6\%). \textbf{Predecir siempre la clase mayoritaria ya da 91.4\%}.
+    \item $f_2$ es exactitud simple (no penaliza ignorar la minoría) y $f_1$ premia quitar conexiones.
+    \item Las mejores redes de S-NSGA-II quedan en ese clasificador trivial: \textbf{21 de 31 corridas con solo 2 sinapsis activas} (entrada$\to$oculta$\to$clase mayoritaria), un máximo de 8, y exactitud de 91.9--92.6\%.
+    \item Conectar la clase 0 exige un camino completo que además discrimine. La búsqueda no encontró ninguna red así con menor error.
+    \item MOEA-CKF también desconecta la clase 0 (64.5\%), así que es un efecto del dataset. Por qué S-NSGA-II llega al extremo es hipótesis (P7).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}[label=bk-preseleccion]{Respaldo --- Preselección de SMOEAs por familia}
   \centering\small
   \renewcommand{\arraystretch}{1.2}
-  \begin{tabular}{p{5.2cm}lp{4.6cm}}
+  \begin{tabular}{p{4.6cm}lp{3.6cm}}
     \toprule
     \textbf{Familia principal} & \textbf{Subcategoría} & \textbf{Algoritmos} \\
     \midrule
@@ -1092,10 +1123,10 @@
   \small
   \begin{itemize}
     \setlength{\itemsep}{4pt}
-    \item \textbf{Error de entrenamiento}: no hay conjunto de prueba independiente.
+    \item \textbf{Error de entrenamiento}: partición fija 80/20 de PlatEMO sin \textit{train/test} ni validación cruzada; el 20\,\% reservado no se evalúa $\Rightarrow$ no hay estimación de generalización.
     \item \textbf{Mejor red}: el análisis de frentes y conectividad usa la solución de menor error de cada corrida.
     \item \textbf{C-metric}: frentes combinados de solo 3--14 puntos tras deduplicar $\Rightarrow$ magnitud aproximada, sin prueba de hipótesis.
-    \item \textbf{Eje de FE en convergencia}: interpolado desde \texttt{generation}; MOEA-CKF consume más FE por generación.
+    \item \textbf{Eje de FE en convergencia}: reconstruido desde \texttt{generation} ($N$ FE por generación en ambos); incluye el costo inicial $5D+N$ de MOEA-CKF.
     \item \textbf{Búsqueda de hiperparámetros}: una semilla por \emph{trial}; el máximo de 60 es una estimación optimista.
     \item \textbf{Tiempo}: el efecto del codificador no se aísla de otros hiperparámetros (\texttt{wScale}, banda de dispersión, parámetros Poisson).
     \item \textbf{Migración}: equivalencia funcional, no numérica (RNG distintos).
@@ -1126,7 +1157,8 @@
     \begin{column}{0.6\textwidth}
       \centering\tiny
       \renewcommand{\arraystretch}{0.95}
-      \begin{tabular}{l|rrr|rrr}
+      \resizebox{\linewidth}{!}{%
+\begin{tabular}{l|rrr|rrr}
         \toprule
         & \multicolumn{3}{c|}{\textbf{Eval.\ mediana (ms)}} & \multicolumn{3}{c}{\textbf{Memoria pico (MB)}} \\
         \textbf{Config} & snn-sim & ANNarchy & NEST & snn-sim & ANNarchy & NEST \\
@@ -1138,7 +1170,7 @@
         ds3\_h10 & \textbf{90.09} & 255.19 & 3922.09 & 13.35 & 4.59 & 137.68 \\
         ds3\_h20 & \textbf{114.39} & 257.13 & 4100.74 & 13.35 & 4.59 & 138.08 \\
         \bottomrule
-      \end{tabular}\\[4pt]
+      \end{tabular}}\\[4pt]
       \footnotesize
       \begin{itemize}
         \item Construcción: snn-simulator 0.04--0.18\,ms; NEST 3--6\,ms; ANNarchy $\approx$770\,ms + 9.6--9.8\,s de compilación Cython.
@@ -1200,7 +1232,8 @@
 \begin{frame}[label=bk-hiper]{Respaldo --- Hiperparámetros de la mejor configuración}
   \centering\scriptsize
   \renewcommand{\arraystretch}{0.95}
-  \begin{tabular}{lcccccccc}
+  \resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
     \toprule
     Parámetro & ds1-CKF & ds1-NSGA & ds2-CKF & ds2-NSGA & ds3-CKF & ds3-NSGA & ds4-CKF & ds4-NSGA \\
     \midrule
@@ -1216,7 +1249,7 @@
     max\_rate (Hz) & 148.45 & --- & --- & 56.65 & --- & 73.59 & --- & --- \\
     refractory (ms) & 1 & --- & --- & 3 & --- & 1 & --- & --- \\
     \bottomrule
-  \end{tabular}\\[6pt]
+  \end{tabular}}\\[6pt]
   \footnotesize n.a.: el parámetro no interviene en MOEA-CKF. Fijos: $dt=1$\,ms, ventana de codificación 75\,ms, duración de evaluación 150\,ms. Decodificador: \textit{Rate argmax} con 2 neuronas de salida.
 \end{frame}
 
@@ -1225,14 +1258,14 @@
   \centering
   \begin{tabular}{@{}cccc@{}}
     \scriptsize ds1 & \scriptsize ds2 & \scriptsize ds3 & \scriptsize ds4 \\
-    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds1.png} &
-    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds2.png} &
-    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds3.png} &
-    \includegraphics[width=0.23\linewidth]{convergencia_MOEACKF_ds4.png} \\
-    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds1.png} &
-    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds2.png} &
-    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds3.png} &
-    \includegraphics[width=0.23\linewidth]{convergencia_SNSGAII_ds4.png}
+    \includegraphics[width=0.22\linewidth]{convergencia_MOEACKF_ds1.png} &
+    \includegraphics[width=0.22\linewidth]{convergencia_MOEACKF_ds2.png} &
+    \includegraphics[width=0.22\linewidth]{convergencia_MOEACKF_ds3.png} &
+    \includegraphics[width=0.22\linewidth]{convergencia_MOEACKF_ds4.png} \\
+    \includegraphics[width=0.22\linewidth]{convergencia_SNSGAII_ds1.png} &
+    \includegraphics[width=0.22\linewidth]{convergencia_SNSGAII_ds2.png} &
+    \includegraphics[width=0.22\linewidth]{convergencia_SNSGAII_ds3.png} &
+    \includegraphics[width=0.22\linewidth]{convergencia_SNSGAII_ds4.png}
   \end{tabular}\\[4pt]
   \footnotesize Fila superior: MOEA-CKF; inferior: S-NSGA-II. Mejor \emph{trial}: ds1 50/17, ds2 31/44, ds3 40/24, ds4 59/11 (CKF/NSGA). En ds4, MOEA-CKF mejora en el último \emph{trial}: su búsqueda podría no haber convergido.
 \end{frame}
@@ -1242,14 +1275,14 @@
   \centering
   \begin{tabular}{@{}cccc@{}}
     \scriptsize ds1 & \scriptsize ds2 & \scriptsize ds3 & \scriptsize ds4 \\
-    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds1.png} &
-    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds2.png} &
-    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds3.png} &
-    \includegraphics[width=0.23\linewidth]{importancia_MOEACKF_ds4.png} \\
-    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds1.png} &
-    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds2.png} &
-    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds3.png} &
-    \includegraphics[width=0.23\linewidth]{importancia_SNSGAII_ds4.png}
+    \includegraphics[width=0.22\linewidth]{importancia_MOEACKF_ds1.png} &
+    \includegraphics[width=0.22\linewidth]{importancia_MOEACKF_ds2.png} &
+    \includegraphics[width=0.22\linewidth]{importancia_MOEACKF_ds3.png} &
+    \includegraphics[width=0.22\linewidth]{importancia_MOEACKF_ds4.png} \\
+    \includegraphics[width=0.22\linewidth]{importancia_SNSGAII_ds1.png} &
+    \includegraphics[width=0.22\linewidth]{importancia_SNSGAII_ds2.png} &
+    \includegraphics[width=0.22\linewidth]{importancia_SNSGAII_ds3.png} &
+    \includegraphics[width=0.22\linewidth]{importancia_SNSGAII_ds4.png}
   \end{tabular}\\[4pt]
   \footnotesize Fila superior: MOEA-CKF; inferior: S-NSGA-II. En MOEA-CKF, la importancia aparente de \texttt{proSM} (11.4\% en ds3) refleja variabilidad entre \emph{trials}: el parámetro no interviene.
 \end{frame}
@@ -1303,14 +1336,14 @@
       \includegraphics[height=2.9cm]{ds4_convergence.png}
     \end{column}
     \begin{column}{0.38\textwidth}
-      \footnotesize \textbf{FE hasta el 95\% del HV final:}
+      \footnotesize \textbf{FE hasta el 95\% del HV final} (CKF vs.\ NSGA, todos significativos):
       \begin{itemize}\scriptsize
-        \item \texttt{ds1}: MOEA-CKF más rápido (mediana $\approx$1\,212 vs.\ 5\,226 FE) \emph{y} con techo más alto. Significativo.
-        \item \texttt{ds2}: S-NSGA-II más consistente (mediana 0 FE en ambos); significativo pero mínimo, opuesto al HV.
-        \item \texttt{ds3}: S-NSGA-II supera desde $\approx$1\,000 FE hasta $\approx$24\,000; n.s.
-        \item \texttt{ds4}: S-NSGA-II supera desde $\approx$7\,000 FE; n.s.\ (14\,212 vs.\ 12\,632).
+        \item \texttt{ds1}: 4\,500 vs.\ 1\,800. CKF tarda más, pero su techo es más alto.
+        \item \texttt{ds2}: 4\,300 vs.\ 100. La población inicial ya está al 95\%: mide el costo inicial.
+        \item \texttt{ds3}: 5\,500 vs.\ 300. Igual que \texttt{ds2}; CKF alcanza a NSGA en $\approx$26\,000 FE.
+        \item \texttt{ds4}: 22\,400 vs.\ 12\,700. NSGA más rápido \emph{y} con techo más alto.
       \end{itemize}
-      \scriptsize Converger rápido no implica un techo bajo: no es una propiedad general.
+      \scriptsize MOEA-CKF gasta $5D+N$ FE en su análisis previo (14--32\% del presupuesto) antes de la generación 1. Converger lento no implica un techo bajo.
     \end{column}
   \end{columns}
 \end{frame}
@@ -1415,7 +1448,8 @@
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
       \centering\scriptsize
-      \begin{tabular}{clccc}
+      \resizebox{\linewidth}{!}{%
+\begin{tabular}{clccc}
         \toprule
         \textbf{DS} & \textbf{Algoritmo} & \textbf{Exact.\ (\%)} & \textbf{\% sal.\ desc.} & \textbf{\% inútiles} \\
         \midrule
@@ -1431,7 +1465,7 @@
         Total & MOEA-CKF  & 82.7 & 21.0 & 52.5 \\
         Total & S-NSGA-II & 82.0 & 51.6 & 20.3 \\
         \bottomrule
-      \end{tabular}
+      \end{tabular}}
     \end{column}
     \begin{column}{0.45\textwidth}
       \footnotesize

@@ -17,7 +17,7 @@ La Figura~\ref{fig:eval-time-frameworks} muestra el tiempo de evaluación de la 
     \label{fig:eval-time-frameworks}
 \end{figure}
 
-En las seis configuraciones se mantuvo el orden \textit{snn-simulator} \(<\) \textit{ANNarchy} \(<\) \textit{NEST}. La mediana de \textit{snn-simulator} fue entre 1.7 y 3.6 veces menor que la de ANNarchy y entre 23 y 55 veces menor que la de NEST. Las 18 comparaciones por pares con Mann-Whitney U resultaron significativas ($U=0$, $p\approx3{.}0\times10^{-11}$), con separación total de las distribuciones. \textit{snn-simulator} construye además la red en microsegundos, entre tres y cuatro órdenes de magnitud más rápido que NEST y ANNarchy, y no requiere la compilación Cython de ANNarchy (9.6–9.8\,s por corrida). Su única desventaja medida es un consumo de memoria pico unos 9\,MB mayor que el de ANNarchy, que se mantiene constante, mientras que la memoria de NEST crece con el número de evaluaciones. En NEST se detectó además una tendencia creciente del tiempo de evaluación entre iteraciones ($\rho\geq0.998$), que no altera el orden observado. El detalle de estos resultados y del diagnóstico de independencia se encuentra en la Sección~\ref{sec:anexo-framework}.
+En las seis configuraciones se mantuvo el orden \textit{snn-simulator} \(<\) \textit{ANNarchy} \(<\) \textit{NEST}. La mediana de \textit{snn-simulator} fue entre 1.7 y 3.6 veces menor que la de ANNarchy y entre 23 y 55 veces menor que la de NEST. Las 18 comparaciones por pares con Mann-Whitney U resultaron significativas ($U=0$, $p\approx3{.}0\times10^{-11}$), con separación total de las distribuciones. \textit{snn-simulator} construye además la red en microsegundos, entre tres y cuatro órdenes de magnitud más rápido que ANNarchy y entre 30 y 80 veces más rápido que NEST, y no requiere la compilación Cython de ANNarchy (9.6–9.8\,s por corrida). Su única desventaja medida es un consumo de memoria pico unos 9\,MB mayor que el de ANNarchy, que se mantiene constante, mientras que la memoria de NEST crece con el número de evaluaciones. En NEST se detectó además una tendencia creciente del tiempo de evaluación entre iteraciones ($\rho\geq0.998$), que no altera el orden observado. El detalle de estos resultados y del diagnóstico de independencia se encuentra en la Sección~\ref{sec:anexo-framework}.
 
 Con base en estos resultados, se selecciona \textit{snn-simulator} como \textit{framework} de simulación SNN para el \textit{pipeline} de entrenamiento.
 
@@ -80,26 +80,25 @@ Menor tiempo de cómputo    & S-NSGA-II & MOEA-CKF  & MOEA-CKF & S-NSGA-II \\
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:hv-summary} presenta el indicador principal, el hipervolumen.
 
 \begin{table}[htbp]
-\centering
-\small
-\caption{Hipervolumen (HV) de MOEA-CKF y S-NSGA-II en los cuatro \textit{datasets}, $N=31$ corridas pareadas por semilla. Se destaca el algoritmo con mejor HV estadístico por \textit{dataset}.}
+    \centering
+    \small
+    \caption{Hipervolumen (HV) de MOEA-CKF y S-NSGA-II en los cuatro \textit{datasets}, $N=31$ corridas pareadas por semilla. Se destaca el algoritmo con mejor HV estadístico por \textit{dataset}.}
 \label{tab:hv-summary}
 \begin{tabular}{cllccc}
-\toprule
-\textbf{\textit{Dataset}} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{$p$ Wilcoxon} & \textbf{$p$ Corregido} & \Atwelve \\
-\midrule
-1 & \cellcolor{gray!20}$0.8705\ [0.8704,\,0.8721]$ & $0.8459\ [0.7895,\,0.8712]$ & $1.18\times10^{-4}$* & $4.74\times10^{-4}$* & 0.710 \\
-2 & \cellcolor{gray!20}$0.9298\ [0.9277,\,0.9319]$ & $0.9278\ [0.9277,\,0.9278]$ & $0.0289$*  & $0.0408$*  & 0.645 \\
-3 & $0.7563\ [0.7484,\,0.7634]$ & $0.7520\ [0.7498,\,0.7566]$ & $0.2023$   & $0.2075$   & 0.645 \\
-4 & $0.8043\ [0.7936,\,0.8283]$ & \cellcolor{gray!20}$0.8229\ [0.8020,\,0.8418]$ & $0.0051$*  & $0.0254$*  & 0.290 \\
-\bottomrule
+    \toprule
+    \textbf{\textit{Dataset}} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{$p$ Wilcoxon} & \textbf{$p$ Corregido} & \Atwelve \\
+    \midrule
+    1 & \cellcolor{gray!20}$0.8705\ [0.8704,\,0.8721]$ & $0.8459\ [0.7895,\,0.8712]$ & $1.18\times10^{-4}$* & $4.74\times10^{-4}$* & 0.710 \\
+    2 & \cellcolor{gray!20}$0.9298\ [0.9277,\,0.9319]$ & $0.9278\ [0.9277,\,0.9278]$ & $0.0289$*  & $0.0408$*  & 0.645 \\
+    3 & $0.7563\ [0.7484,\,0.7634]$ & $0.7520\ [0.7498,\,0.7566]$ & $0.2023$   & $0.2075$   & 0.645 \\
+    4 & $0.8043\ [0.7936,\,0.8283]$ & \cellcolor{gray!20}$0.8229\ [0.8020,\,0.8418]$ & $0.0051$*  & $0.0254$*  & 0.290 \\
+    \bottomrule
 \end{tabular}
 \end{table}
 
-MOEA-CKF obtiene un HV significativamente mayor en \texttt{ds1} y \texttt{ds2}, S-NSGA-II en \texttt{ds4}, y en \texttt{ds3} no hay diferencia significativa. Las diferencias son de magnitud moderada en \texttt{ds1} y \texttt{ds4} y pequeña en \texttt{ds2} (diferencia de medianas de 0.0021). En dispersión entre corridas, S-NSGA-II es más variable en \texttt{ds1} (DE de 0.0392 frente a 0.0015) y menos variable que MOEA-CKF en los tres \textit{datasets} restantes.
+La Tabla~\ref{tab:hv-summary} presenta el indicador principal, el hipervolumen. MOEA-CKF obtiene un HV significativamente mayor en \texttt{ds1} y \texttt{ds2}, S-NSGA-II en \texttt{ds4}, y en \texttt{ds3} no hay diferencia significativa. El tamaño de efecto es de moderado a grande en \texttt{ds1} y \texttt{ds4} ($\Atwelve=0.710$ y $0.290$) y mediano en \texttt{ds2} ($\Atwelve=0.645$), aunque en este último la diferencia absoluta es pequeña (diferencia de medianas de 0.0021). En dispersión entre corridas, S-NSGA-II es más variable en \texttt{ds1} (DE de 0.0392 frente a 0.0015) y menos variable que MOEA-CKF en los tres \textit{datasets} restantes.
 
 En las soluciones de menor error, la complejidad de S-NSGA-II es significativamente menor en \texttt{ds2} y \texttt{ds3}, con medianas de 0.0024 y 0.0028 frente a 0.0202 y 0.0120 de MOEA-CKF. En esos mismos \textit{datasets}, MOEA-CKF retiene frentes más grandes. En \texttt{ds1} y \texttt{ds2}, el error de MOEA-CKF es significativamente menor. La Figura~\ref{fig:frentes-combinados} muestra los frentes combinados (unión no dominada de las 31 corridas) de ambos algoritmos. El tiempo de cómputo favorece a S-NSGA-II en \texttt{ds1} y \texttt{ds4} y a MOEA-CKF en \texttt{ds2} y \texttt{ds3}, siempre de forma significativa.
 
@@ -179,7 +178,7 @@ Entrenar con remuestreo en lugar de la evaluación completa mejora el HV de form
 \section{Conectividad de las redes}
 \label{sec:conectividad}
 
-Este análisis se aplicó a la solución de \emph{mejor exactitud} (menor error de entrenamiento) de cada una de las 248 corridas, por ser la que se desplegaría en la práctica. Cada neurona oculta se clasificó según reciba o envíe al menos una sinapsis activa: \emph{viva} (ambas, participa de un camino entrada-salida), \emph{muerta} (ninguna), \emph{sumidero} (solo entrada) o \emph{fuente} (solo salida). Una clase de salida está \emph{desconectada} cuando su neurona de salida no recibe ninguna conexión activa, de modo que, con la decisión \textit{Rate argmax}, la red nunca puede predecir esa clase. Una \emph{conexión inútil} es una sinapsis activa que llega a una neurona sumidero o sale de una neurona fuente, y se reporta como porcentaje del total de sinapsis activas. La Figura~\ref{fig:conectividad-resumen} ilustra ambos fenómenos y la Tabla~\ref{tab:conectividad-combo} resume los indicadores.
+Este análisis se aplicó a la solución de \emph{mejor exactitud} (menor error de entrenamiento) de cada una de las 248 corridas, por ser la que se desplegaría en la práctica. Cada neurona oculta se clasificó según reciba o envíe al menos una sinapsis activa: \emph{viva} (ambas, participa de un camino entrada-salida), \emph{muerta} (ninguna), \emph{sumidero} (solo entrada) o \emph{fuente} (solo salida). Una clase de salida está \emph{desconectada} cuando su neurona de salida no recibe ninguna conexión activa, de modo que nunca emite espigas y, con la decisión \textit{Rate argmax}, la red solo puede predecir esa clase por el desempate aleatorio que ocurre cuando tampoco dispara la otra salida (Sección~\ref{sec:codificacion-y-deco}). Una \emph{conexión inútil} es una sinapsis activa que llega a una neurona sumidero o sale de una neurona fuente, y se reporta como porcentaje del total de sinapsis activas. La Figura~\ref{fig:conectividad-resumen} ilustra ambos fenómenos y la Tabla~\ref{tab:conectividad-combo} resume los indicadores.
 
 \begin{table}[htbp]
 \centering
@@ -206,7 +205,7 @@ Total & S-NSGA-II & 82.0 & 51.6 & 20.3 \\
 \end{tabular}
 \end{table}
 
-Con una exactitud media prácticamente equivalente (82.7\% y 82.0\%), los dos indicadores se comportan de forma opuesta según el algoritmo. S-NSGA-II tiene más redes con una clase de salida desconectada (51.6\% frente a 21.0\%), concentradas en \texttt{ds2} (100\%) y \texttt{ds3} (83.9\%). MOEA-CKF tiene una mayor proporción de conexiones inútiles (52.5\% frente a 20.3\%), y esa diferencia se repite en los cuatro \textit{datasets}. El porcentaje de conexiones inútiles es el más alto en \texttt{ds4} para ambos algoritmos. Los ejemplos de redes para cada combinación se encuentran en la Sección~\ref{sec:anexo-conectividad}.
+Con una exactitud media prácticamente equivalente (82.7\% y 82.0\%), los dos indicadores se comportan de forma opuesta según el algoritmo. S-NSGA-II tiene más redes con una clase de salida desconectada (51.6\% frente a 21.0\%), concentradas en \texttt{ds2} (100\%) y \texttt{ds3} (83.9\%). En \texttt{ds1}, \texttt{ds2} y \texttt{ds3}, la salida desconectada corresponde en todos los casos a la clase minoritaria del \textit{dataset}; en \texttt{ds4}, la única red afectada (una corrida de MOEA-CKF) tiene ambas salidas desconectadas. MOEA-CKF tiene una mayor proporción de conexiones inútiles (52.5\% frente a 20.3\%), y esa diferencia se repite en los cuatro \textit{datasets}. El porcentaje de conexiones inútiles es el más alto en \texttt{ds4} para ambos algoritmos. Los ejemplos de redes para cada combinación se encuentran en la Sección~\ref{sec:anexo-conectividad}.
 
 \begin{figure}[htbp]
 \centering

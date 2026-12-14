@@ -440,7 +440,7 @@ No se encuentra una diferencia significativa entre ambos algoritmos, lo que se m
 \paragraph{Dataset 4: Sonar}\label{sec:ds4}\label{sec:ds4-hv}
 Existe una diferencia significativa entre ambos algoritmos, que se mantiene tras corrección ($p_{\text{holm}}=0.0254$), menos marcada que la de \texttt{ds1}. S-NSGA-II superó a MOEA-CKF en 22 de las 31 corridas (71.0\%), lo que corresponde a un efecto a favor de S-NSGA-II.
 
-Este es el único dataset donde se invierte el patrón observado en los tres anteriores: S-NSGA-II supera a MOEA-CKF de forma significativa. Es, además, el dataset con mayor dispersión entre corridas para MOEA-CKF (DE$=0.0326$, con 60 características), mientras que S-NSGA-II presenta ahí una dispersión menor ($0.0256$) que en \texttt{ds1} ($0.0392$).
+Este es el único dataset donde S-NSGA-II supera a MOEA-CKF de forma significativa, a diferencia de \texttt{ds1} y \texttt{ds2}, donde gana MOEA-CKF, y de \texttt{ds3}, sin diferencia significativa. Es, además, el dataset con mayor dispersión entre corridas para MOEA-CKF (DE$=0.0326$, con 60 características), mientras que S-NSGA-II presenta ahí una dispersión menor ($0.0256$) que en \texttt{ds1} ($0.0392$).
 
 \subsection{Frentes de Pareto}
 \label{sec:fronts}
@@ -450,7 +450,7 @@ En la Tabla \ref{tab:fronts-all-datasets} se muestran los resultados de la soluc
 \begin{table}[htbp]
 \centering
 \small
-\caption{Indicadores de la solución de mejor exactitud por corrida para ambos algoritmos en los cuatro \textit{datasets} en base a la mediana [IQR]. El asterisco (*) indica diferencias estadísticamente significativas, marcando el algoritmo con mejor rendimiento estadístico.}
+\caption{Indicadores de la solución de mejor exactitud por corrida para ambos algoritmos en los cuatro \textit{datasets} en base a la mediana [IQR]. El asterisco (*) indica diferencias estadísticamente significativas tras la corrección de Holm-Bonferroni, marcando el algoritmo con mejor rendimiento estadístico; $\dagger$: significativo antes de la corrección pero no después.}
 \label{tab:fronts-all-datasets}
 
 \begin{tabular}{@{}cl|p{3.5cm}p{3.5cm}|cc@{}}
@@ -518,13 +518,13 @@ $0.2167$ & 0.548 \\
 
 & Error &
 $0.2096\ [0.1856,\,0.2216]$ &
-\cellcolor{gray!20}$0.1916\ [0.1707,\,0.2156]$ &
-$0.0216$* & 0.677 \\
+$0.1916\ [0.1707,\,0.2156]$ &
+$0.0216^\dagger$ & 0.677 \\
 
 & Frente &
 $10\ [7,\,11.5]$ &
-\cellcolor{gray!20}$11\ [9.5,\,14]$ &
-$0.0282$* & 0.371 \\
+$11\ [9.5,\,14]$ &
+$0.0282^\dagger$ & 0.371 \\
 
 \bottomrule
 \end{tabular}
@@ -948,7 +948,7 @@ Error &  $0.1916\ [0.1707,\,0.2156]$ &  \cellcolor{gray!20}$0.0898\ [0.0719,\,0.
 
 La Tabla~\ref{tab:bootstrap-all} muestra la comparación de HV por dataset y algoritmo, entre el entrenamiento de SNN de forma normal y el entrenamiento usando remuestreo.
 
-El remuestreo mejora el HV de forma significativa y con efecto grande para ambos algoritmos en \texttt{ds2}. El costo relativo de tiempo del remuestreo es de $\times4.4$ a $\times5.0$ en siete de las ocho combinaciones; la excepción es MOEA-CKF en \texttt{ds4}, con $\times2.8$. En \texttt{ds1}, en cambio, solo MOEA-CKF mejora significativamente ($\Atwelve=0.000$, el remuestreo gana las 31 corridas), mientras que en S-NSGA-II no hay efecto significativo ($p=0.44$). En \texttt{ds3} el patrón se invierte respecto de \texttt{ds1}: es S-NSGA-II quien mejora significativamente con el remuestreo, mientras que en MOEA-CKF no hay efecto significativo, con la dirección de $\Atwelve=0.516$ incluso sugiriendo que la evaluación normal iguala o supera al remuestreo más seguido que a la inversa. En \texttt{ds4} el remuestreo no produce una mejora significativa en ninguno de los dos algoritmos.
+El remuestreo mejora el HV de forma significativa y con efecto grande para ambos algoritmos en \texttt{ds2}. El costo relativo de tiempo del remuestreo es de $\times4.4$ a $\times5.0$ en siete de las ocho combinaciones; la excepción es MOEA-CKF en \texttt{ds4}, con $\times2.8$. En \texttt{ds1}, en cambio, solo MOEA-CKF mejora significativamente ($\Atwelve=0.000$, el remuestreo gana las 31 corridas), mientras que en S-NSGA-II no hay efecto significativo ($p=0.44$). En \texttt{ds3} el patrón se invierte respecto de \texttt{ds1}: es S-NSGA-II quien mejora significativamente con el remuestreo, mientras que en MOEA-CKF no hay efecto significativo y ambas condiciones son prácticamente equivalentes ($\Atwelve=0.516$). En \texttt{ds4} el remuestreo no produce una mejora significativa en ninguno de los dos algoritmos.
 
 \begin{table}[htbp]
 \centering
@@ -1004,7 +1004,7 @@ La Figura~\ref{fig:conectividad-ejemplo} muestra, para \texttt{ds1}, \texttt{ds2
 
 El panel de ds2-S-NSGA-II (Figura~\ref{fig:conectividad-ds2-nsga}, corrida 0) ilustra el caso más extremo de la Tabla~\ref{tab:conectividad-combo}: prácticamente toda la red está muerta salvo una única neurona oculta viva, y esa neurona alimenta exclusivamente la clase que sí queda conectada, dejando a la otra clase sin ninguna vía de activación posible.
 
-Los cinco paneles restantes de la Figura~\ref{fig:conectividad-ejemplo} ilustran fenómenos parecidos. El problema de conexiones inútiles sin desconexión de clases aparece en ds1-MOEA-CKF (Figura~\ref{fig:conectividad-ds1-ckf}). La desconexión de una clase de salida aparece tanto en redes relativamente densas con muchas conexiones inútiles (ds2-MOEA-CKF y ds3-MOEA-CKF, Figuras~\ref{fig:conectividad-ds2-ckf} y~\ref{fig:conectividad-ds3-ckf}) como en redes mínimas donde, pese a no tener ninguna conexión inútil, la única o las pocas neuronas activas alimentan exclusivamente a la otra clase (ds1-S-NSGA-II y ds3-S-NSGA-II, Figuras~\ref{fig:conectividad-ds1-nsga} y~\ref{fig:conectividad-ds3-nsga}). En \texttt{ds4} (Sonar, Sección~\ref{sec:anexo-conectividad-ds4}), el dataset de mayor dimensionalidad, ambas combinaciones activan en promedio muchas más sinapsis en términos absolutos (medianas de 124 en MOEA-CKF y 99 en S-NSGA-II, frente a medianas de hasta 17 en el resto de los \textit{datasets}). La corrida de MOEA-CKF mostrada (Figura~\ref{fig:anexo-conectividad-ds4-ckf}) es, sin embargo, un caso extremo y poco típico: su única sinapsis activa queda atrapada en una neurona sumidero, sin que ninguna de las dos clases quede alcanzada. En cambio, en S-NSGA-II (Figura~\ref{fig:anexo-conectividad-ds4-nsga}) ambas clases están conectadas pero una parte considerable de las sinapsis activas terminan en neuronas sumidero en lugar de propagarse hacia la salida.
+Los cinco paneles restantes de la Figura~\ref{fig:conectividad-ejemplo} ilustran fenómenos parecidos. El problema de conexiones inútiles sin desconexión de clases aparece en ds1-MOEA-CKF (Figura~\ref{fig:conectividad-ds1-ckf}). La desconexión de una clase de salida aparece tanto en redes relativamente densas con muchas conexiones inútiles (ds2-MOEA-CKF y ds3-MOEA-CKF, Figuras~\ref{fig:conectividad-ds2-ckf} y~\ref{fig:conectividad-ds3-ckf}) como en redes mínimas donde, pese a no tener ninguna conexión inútil, la única o las pocas neuronas activas alimentan exclusivamente a la otra clase (ds1-S-NSGA-II y ds3-S-NSGA-II, Figuras~\ref{fig:conectividad-ds1-nsga} y~\ref{fig:conectividad-ds3-nsga}). En \texttt{ds4} (Sonar, Sección~\ref{sec:anexo-conectividad-ds4}), el dataset de mayor dimensionalidad, ambas combinaciones activan en promedio muchas más sinapsis en términos absolutos (medianas de 124 en MOEA-CKF y 99 en S-NSGA-II, frente a medianas de hasta 17 en el resto de los \textit{datasets}). La corrida de MOEA-CKF mostrada (Figura~\ref{fig:anexo-conectividad-ds4-ckf}) es la excepción al criterio de selección anterior: corresponde a la única red de \texttt{ds4} con salidas desconectadas, un caso extremo y poco típico: su única sinapsis activa queda atrapada en una neurona sumidero, sin que ninguna de las dos clases quede alcanzada. En cambio, en S-NSGA-II (Figura~\ref{fig:anexo-conectividad-ds4-nsga}) ambas clases están conectadas pero una parte considerable de las sinapsis activas terminan en neuronas sumidero en lugar de propagarse hacia la salida.
 
 \begin{figure}[htbp]
 \centering
