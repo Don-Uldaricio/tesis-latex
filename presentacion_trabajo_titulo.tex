@@ -70,13 +70,18 @@
 \setbeamertemplate{itemize items}[circle]
 \setbeamertemplate{blocks}[rounded][shadow=false]
 
+\makeatletter
 \setbeamertemplate{frametitle}{
   \nointerlineskip
   \begin{beamercolorbox}[wd=\paperwidth,ht=1.15cm,dp=0.35cm,leftskip=0.4cm,rightskip=0.4cm]{frametitle}
+    \ifx\insertsectionhead\@empty\else
+      {\footnotesize\normalfont\color{white!80!usachred}\insertsectionhead}\\[-1pt]
+    \fi
     \usebeamerfont{frametitle}\insertframetitle
     \hfill{\small\normalfont\insertframesubtitle}
   \end{beamercolorbox}
 }
+\makeatother
 
 \setbeamertemplate{footline}{
   \begin{beamercolorbox}[wd=\paperwidth,ht=0.55cm,dp=0.2cm,leftskip=0.4cm,rightskip=0.4cm]{footline}
@@ -139,24 +144,17 @@
 
 % =====================================================================
 \begin{frame}{Estructura de la presentación}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \begin{enumerate}
-        \setlength{\itemsep}{6pt}
-        \item \textbf{Problema y objetivos} \hfill \textcolor{usachgray}{\small 3 min}
-        \item \textbf{Fundamentos mínimos} \hfill \textcolor{usachgray}{\small 3 min}
-        \item \textbf{Metodología} \hfill \textcolor{usachgray}{\small 4 min}
-        \item \textbf{Implementación} \hfill \textcolor{usachgray}{\small 1 min}
-        \item \alert{\textbf{Resultados}} \hfill \textcolor{usachgray}{\small 7 min}
-        \item \textbf{Cierre} \hfill \textcolor{usachgray}{\small 2 min}
-      \end{enumerate}
-    \end{column}
-    \begin{column}{0.45\textwidth}
-      \begin{block}{En una frase}
-        \small Entrenar SNN dispersas sin gradientes mediante neuroevolución multiobjetivo, comparando dos SMOEA (S-NSGA-II, MOEA-CKF) entre sí y contra su contraparte ANN.
-      \end{block}
-    \end{column}
-  \end{columns}
+  \vfill
+  \begin{enumerate}
+    \setlength{\itemsep}{8pt}
+    \item \textbf{Problema y objetivos}
+    \item \textbf{Fundamentos mínimos}
+    \item \textbf{Metodología}
+    \item \textbf{Implementación}
+    \item \alert{\textbf{Resultados}}
+    \item \textbf{Cierre}
+  \end{enumerate}
+  \vfill
 \end{frame}
 
 % =====================================================================
@@ -194,41 +192,77 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{El problema}
-  \small
-  La función de disparo de las neuronas \textbf{no es diferenciable} $\Rightarrow$ no hay \textit{Backpropagation} directo. Se revisaron cinco enfoques alternativos y se observa un patrón general:
-  \vspace{4pt}
-  \begin{itemize}
-    \setlength{\itemsep}{4pt}
-    \item \textbf{Mayor exactitud} (gradientes sustitutos, mapeo ANN$\to$SNN): operan sobre arquitecturas \alert{fijas y densas}.
-    \item \textbf{Menor costo de entrenamiento} (computación de reservorio, STDP): desempeño \alert{inferior} en clasificación compleja.
-    \item \textbf{Neuroevolución}: el único que \textbf{optimiza explícitamente la topología}, a cambio de un mayor costo de entrenamiento.
-  \end{itemize}
-  \vspace{2pt}
-  {\footnotesize\textit{Revisión cualitativa: el desempeño depende de la tarea, la arquitectura y la configuración, por lo que no hay valores absolutos comparables entre enfoques.}\par}
-  \vspace{4pt}
-  \begin{alertblock}{Pregunta de investigación}
-  \scriptsize ¿Cómo entrenar SNN sin depender de gradientes, aprovechando la naturaleza discreta de las espigas, modificando simultáneamente estructura y pesos, para minimizar conexiones activas y error de clasificación, equilibrando ambos objetivos?
-  \end{alertblock}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \small
+      La función de disparo de las neuronas \textbf{no es diferenciable} $\Rightarrow$ no hay \textit{Backpropagation} directo.
+
+      \vspace{8pt}
+      Se revisaron cinco enfoques alternativos y se observa un patrón general:
+      \vspace{2pt}
+      \begin{itemize}
+        \setlength{\itemsep}{6pt}
+        \item \textbf{Mayor exactitud} (gradientes sustitutos, mapeo ANN$\to$SNN): operan sobre arquitecturas \alert{fijas y densas}.
+        \item \textbf{Menor costo de entrenamiento} (computación de reservorio, STDP): desempeño \alert{inferior} en clasificación compleja.
+        \item \textbf{Neuroevolución}: el único que \textbf{optimiza explícitamente la topología}, a cambio de un mayor costo de entrenamiento.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm,scale=1.05]
+        % Panel ANN
+        \draw[usachgray!60] (0,0) rectangle (4.6,2.2);
+        \draw[very thick,ckfcol!60!black] plot[domain=0.25:4.35,samples=60,smooth]
+          (\x,{0.35+1.45/(1+exp(-3*(\x-2.5)))});
+        \pgfmathsetmacro{\bx}{1.4}
+        \pgfmathsetmacro{\by}{0.35+1.45/(1+exp(-3*(\bx-2.5)))+0.04}
+        \draw[thick,usachdark,fill=white] (\bx,\by+0.17) circle (0.15);
+        \draw[thick,-{Latex},usachdark] (2.25,1.35) -- (1.65,0.75);
+        \node[font=\footnotesize] at (2.3,-0.28) {ANN: función diferenciable};
+        % Panel SNN
+        \begin{scope}[yshift=-3.0cm]
+          \draw[usachgray!60] (0,0) rectangle (4.6,2.2);
+          \draw[very thick,nsgacol] (0.25,0.4) -- (2.5,0.4) -- (2.5,1.85) -- (4.35,1.85);
+          \draw[thick,usachdark,fill=white] (1.3,0.57) circle (0.15);
+          \draw[line width=2.5pt,semred!80] (2.2,0.85) -- (2.8,1.45) (2.2,1.45) -- (2.8,0.85);
+          \node[font=\footnotesize] at (2.3,-0.28) {SNN: función no diferenciable};
+        \end{scope}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Propuesta y objetivos}
-  \begin{block}{Propuesta}
-    \footnotesize \textbf{Neuroevolución} mediante optimización dispersa multiobjetivo a gran escala (SMOEA): el \emph{único} de los enfoques revisados que optimiza la topología \textbf{explícitamente} durante el entrenamiento, sin depender de gradientes.
-  \end{block}
+\begin{frame}{Pregunta de investigación}
+  \vfill
+  \begin{center}
+    \begin{minipage}{0.82\textwidth}
+      \centering\Large
+      ¿Cómo entrenar SNN sin depender de gradientes, aprovechando la naturaleza discreta de las espigas, modificando simultáneamente \alert{estructura y pesos}, para minimizar \alert{conexiones activas} y \alert{error de clasificación}, equilibrando ambos objetivos?
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Objetivos}
   \begin{exampleblock}{Objetivo general}
-    \footnotesize \textbf{Optimizar} SNN en tareas de clasificación, maximizando simultáneamente la precisión y la eficiencia estructural (dispersión), mediante la implementación y evaluación de algoritmos evolutivos de optimización dispersa multiobjetivo a gran escala.
+    \small \textbf{Optimizar} SNN en tareas de clasificación, maximizando simultáneamente la precisión y la eficiencia estructural (dispersión), mediante la implementación y evaluación de algoritmos evolutivos de optimización dispersa multiobjetivo a gran escala.
   \end{exampleblock}
+  \vspace{6pt}
+  \begin{exampleblock}{Objetivos específicos}
   \small
   \begin{enumerate}
+    \setlength{\itemsep}{3pt}
     \item Seleccionar $\geq$1 SMOEA disperso, multiobjetivo y a gran escala para SNN.
     \item Seleccionar un framework de simulación SNN (Izhikevich) eficiente en C++.
     \item Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos (precisión y dispersión).
     \item Evaluar el desempeño en $\geq$3 datasets (generalización, convergencia).
     \item Comparar SNN vs.\ ANN equivalente mediante Hipervolumen (HV).
   \end{enumerate}
-  \vspace{2pt}
-  \centering\footnotesize\textit{(Volveremos a esta lista en la conclusión.)}
+  \end{exampleblock}
+  % \vspace{4pt}
+  % \centering\footnotesize\textit{(Volveremos a esta lista en la conclusión.)}
 \end{frame}
 
 % =====================================================================
@@ -236,7 +270,7 @@
 % =====================================================================
 \begin{frame}{SNN y modelo neuronal de Izhikevich}
   \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.45\textwidth}
       \small
       \begin{align*}
         \frac{dv}{dt} &= 0.04v^2+5v+140-u+I\\[2pt]
@@ -249,9 +283,9 @@
         \item $(a,b,c,d)$ parametrizan distintos fenotipos de disparo.
       \end{itemize}
     \end{column}
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.53\textwidth}
       \centering
-      \includegraphics[height=3.5cm]{patrones_disparo_izhikevich.png}
+      \resizebox{\linewidth}{!}{\input{images/izhikevich_patrones.tex}}
     \end{column}
   \end{columns}
   \vspace{-2pt}
@@ -293,7 +327,7 @@
     \item \textbf{TTFS}: a lo sumo una espiga; la latencia codifica la intensidad (más alto $\Rightarrow$ más temprano).
     \item \textbf{Rate argmax} (fijo): cuenta espigas de salida en la ventana y elige la neurona con más conteo (empates $\rightarrow$ azar uniforme).
   \end{itemize}
-  \centering\footnotesize\textit{El codificador es el único elemento de arquitectura que se optimiza; reaparecerá en el tiempo de cómputo.}
+  % \centering\footnotesize\textit{El codificador es el único elemento de arquitectura que se optimiza; reaparecerá en el tiempo de cómputo.}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -306,12 +340,11 @@
         \item \textbf{Frente de Pareto}: soluciones no dominadas $\Rightarrow$ mejores compromisos posibles.
         \item \textbf{Hipervolumen (HV)}: volumen del espacio objetivo dominado respecto a un punto de referencia $r$.
       \end{itemize}
-      \[
-        HV(A,r)=\Lambda\!\Big(\bigcup_{a\in A}[f_1(a),r_1]\times[f_2(a),r_2]\Big)
-      \]
+      \vspace{4pt}
       \begin{alertblock}{¿Por qué importa?}
         \footnotesize Integra convergencia \emph{y} diversidad en un solo escalar, compatible con dominancia de Pareto. En este trabajo $r=(1,1)$, fijo para todo algoritmo/dataset.
       \end{alertblock}
+      \respaldo{bk-hv}{Cálculo del HV}
     \end{column}
     \begin{column}{0.5\textwidth}
       \centering
@@ -334,7 +367,7 @@
 % =====================================================================
 \section{Metodología}
 % =====================================================================
-\begin{frame}{Formulación del problema Sparse SNN}
+\begin{frame}{Formulación del problema de SNN Dispersa}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \small
@@ -409,7 +442,7 @@
         \begin{itemize}\footnotesize
           \item \textbf{C1}: código disponible (PlatEMO).
           \item \textbf{C2}: resuelve entrenamiento de redes neuronales en su estudio original.
-          \item \textbf{C3}: datasets y protocolo reportados.
+          \item \textbf{C3}: datasets y protocolo experimental reportados.
         \end{itemize}
         \item \textbf{Desempate}: publicación más reciente.
       \end{enumerate}
@@ -478,8 +511,47 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
-  \vspace{2pt}
-  \centering\footnotesize\textit{Esta diferencia ayuda a interpretar, más adelante, el patrón de conectividad de cada algoritmo.}
+  % \vspace{2pt}
+  % \centering\footnotesize\textit{Esta diferencia ayuda a interpretar, más adelante, el patrón de conectividad de cada algoritmo.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Selección del framework de simulación SNN}
+  % \begin{alertblock}{¿Por qué importa?}
+  %   \footnotesize El simulador está \textbf{dentro del ciclo evolutivo}: hasta \textbf{100\,000 evaluaciones} por corrida, así que su costo por evaluación se multiplica miles de veces.
+  % \end{alertblock}
+  \vspace{-2pt}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small\textbf{Candidatos}\\[3pt]
+      \footnotesize
+      \renewcommand{\arraystretch}{1.1}
+      \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X c}
+        \toprule
+        \textbf{Framework} & \textbf{Características} & \textbf{Benchmark} \\
+        \midrule
+        NEST & Núcleo C++ + Python; orientado a HPC & \semaforo{1} \\
+        ANNarchy & Genera y compila C++ desde Python & \semaforo{1} \\
+        Brian2 & Python + generación de código & \semaforo{3} \\
+        \textit{snn-simulator} & Propio en C++, mismo proceso que el MOEA & \semaforo{1} \\
+        \bottomrule
+      \end{tabularx}\\[2pt]
+      \scriptsize \semaforo{1} medido \quad \semaforo{3} descartado cualitativamente
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small\textbf{Protocolo del benchmark}\\[2pt]
+      \footnotesize
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item Misma red en los tres: $(n_F+1)\to n_H\to n_O$, Izhikevich \textit{regular spiking}.
+        \item 6 configuraciones: 3 datasets $\times$ $n_H\in\{10,20\}$; 30 repeticiones cada una.
+        \item Uso real: la red se construye \textbf{una vez} y solo cambian los pesos entre evaluaciones.
+        \item Métrica: tiempo por evaluación de \textit{fitness}; comparación con Mann-Whitney $U$.
+      \end{itemize}
+      \vspace{3pt}
+      \footnotesize\textbf{Criterio:} \alert{tiempo de evaluación significativamente menor} y sin costos extra de construcción o compilación.
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -555,6 +627,18 @@
         \draw[-{Latex}, thick] (smoea) -- node[font=\scriptsize, above] {frente final} (hv);
         \draw[-{Latex}, thick, usachred] (hv.north) |- node[lab, pos=0.25, right] {objetivo} (opt.east);
       \end{tikzpicture}
+
+      \vspace{14pt}
+      \footnotesize\textbf{Presupuesto por \emph{trial}} (igual para ambos SMOEA)\\[2pt]
+      \scriptsize
+      \begin{tabular}{lcccc}
+        \toprule
+        & \texttt{ds1} & \texttt{ds2} & \texttt{ds3} & \texttt{ds4} \\
+        \midrule
+        \texttt{maxFE} & 9\,900 & 11\,500 & 13\,900 & 28\,300 \\
+        \bottomrule
+      \end{tabular}\\[2pt]
+      {\normalfont\scriptsize Cubre el análisis previo de MOEA-CKF + $\approx$30 generaciones.\par}
     \end{column}
   \end{columns}
 \end{frame}
@@ -574,7 +658,8 @@
     \begin{column}{0.5\textwidth}
       \begin{block}{¿Por qué no paramétricas?}
         \footnotesize
-        HV con efecto techo, complejidad acotada en $[0,1]$ y cercana a 0, frentes como conteos, tiempos asimétricos. Decidir la prueba tras un test de normalidad altera las tasas de error (Rochon, 2012). Costo bajo: eficiencia $\approx0.955$ frente a $t$ bajo normalidad. Práctica recomendada en computación evolutiva (Demšar; Derrac; Arcuri).
+        HV con efecto techo, complejidad acotada en $[0,1]$ y cercana a 0, frentes como conteos, tiempos asimétricos. 
+        %   Decidir la prueba tras un test de normalidad altera las tasas de error (Rochon, 2012). Costo bajo: eficiencia $\approx0.955$ frente a $t$ bajo normalidad. Práctica recomendada en computación evolutiva (Demšar; Derrac; Arcuri).
       \end{block}
       \begin{exampleblock}{Verificación de sensibilidad}
         \footnotesize Repetido con $t$ pareada / Welch: \textbf{misma decisión en 54 de 56} comparaciones.
@@ -587,29 +672,68 @@
 % =====================================================================
 \section{Implementación}
 % =====================================================================
-\begin{frame}{Arquitectura y validación}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \small \textbf{Cinco módulos:}
-      \begin{enumerate}\small
-        \item Módulo evolutivo (Problema/Solución, operadores)
-        \item Simulador SNN (Izhikevich, codificación/decodificación)
-        \item Manejo de datasets
-        \item Métricas (objetivos, HV)
-        \item Configuración experimental (orquestación)
-      \end{enumerate}
-    \end{column}
-    \begin{column}{0.45\textwidth}
-      \centering
-      \includegraphics[width=0.85\linewidth]{modulos_sistema_snn.png}
-    \end{column}
-  \end{columns}
+\begin{frame}{Arquitectura del sistema}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[font=\scriptsize,
+      mod/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=0.8cm},
+      cont/.style={draw, rounded corners=4pt, dashed, inner xsep=6pt, inner ysep=7pt},
+      ctit/.style={anchor=south west, inner sep=1.5pt, font=\scriptsize},
+      lab/.style={font=\tiny, inner sep=1.5pt},
+      flow/.style={-{Latex[length=1.6mm]}, thick, usachgray}]
+    \pgfdeclarelayer{mid}\pgfsetlayers{background,mid,main}
+    % ---------- Módulo evolutivo (platemo-cpp)
+    \node[mod, text width=3.0cm, fill=nsgacol!15] (snsga) at (1.75,2.95)
+      {\textbf{S-NSGA-II}\\S-SBX $\cdot$ S-PM $\cdot$ VSSPS};
+    \node[mod, text width=3.7cm, fill=ckfcol!15] (ckf) at (5.5,2.95)
+      {\textbf{MOEA-CKF}\\\textit{Prior Analysis} $\cdot$ PCA $\cdot$ $k$-means};
+    \node[mod, text width=6.6cm, minimum height=0.55cm, fill=white] (core) at (3.55,1.85)
+      {\texttt{Problem}/\texttt{Solution} $\cdot$ NDSort $\cdot$ \textit{crowding} $\cdot$ torneo $\cdot$ \textbf{HV}};
+    \node[mod, text width=6.6cm, fill=usachred!15] (prob) at (3.55,0.75)
+      {\textbf{Problema \texttt{SparseSNN}}\\$f_1$ = complejidad (pesos activos) $\cdot$ $f_2$ = error};
+    \draw[flow] (snsga) -- (core.north -| snsga);
+    \draw[flow] (ckf) -- (core.north -| ckf);
+    \draw[flow, {Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (core) -- (prob);
+    \begin{pgfonlayer}{mid}
+      \node[cont, draw=usachred, fill=white, fit=(snsga)(ckf)(core)(prob)] (evo) {};
+    \end{pgfonlayer}
+    \node[ctit] at (evo.north west) {\textbf{\textcolor{usachred}{platemo-cpp}}~\textcolor{usachgray}{módulo evolutivo}};
+    % ---------- Simulador (snn-simulator)
+    \node[mod, text width=1.9cm, fill=semgreen!15] (enc) at (9.5,2.55)
+      {\textbf{Codificador}\\Poisson / TTFS};
+    \node[mod, text width=1.5cm, fill=semgreen!35] (net) at (11.75,2.55)
+      {\textbf{Red}\\Izhikevich};
+    \node[mod, text width=1.9cm, fill=semgreen!15] (dec) at (14.0,2.55)
+      {\textbf{Decodificador}\\\textit{rate} argmax};
+    \draw[flow] (enc) -- (net);
+    \draw[flow] (net) -- (dec);
+    \node[mod, text width=6.4cm, minimum height=0.55cm, fill=white] (pool) at (11.75,1.35)
+      {\textit{pool} OpenMP: red + simulador preconstruidos \textbf{por hilo}};
+    \begin{pgfonlayer}{mid}
+      \node[cont, draw=semgreen!70!black, fill=white, fit=(enc)(dec)(pool)(enc.north|-snsga.north)(pool.south|-prob.south)] (snn) {};
+    \end{pgfonlayer}
+    \node[ctit] at (snn.north west) {\textbf{\textcolor{semgreen!70!black}{snn-simulator}}~\textcolor{usachgray}{librería estática}};
+    % ---------- Binario
+    \begin{scope}[on background layer]
+      \node[draw=usachgray!50, rounded corners=6pt, fill=lightbg, fit=(evo)(snn), inner xsep=6pt, inner ysep=11pt, yshift=6pt] (bin) {};
+    \end{scope}
+    \node[lab, text=usachgray, anchor=north east] at (bin.south east) {un solo binario \texttt{platemo\_cpp} (C++17 $\cdot$ CMake $\cdot$ Eigen $\cdot$ OpenMP)};
+    % ---------- Entradas externas
+    \node[mod, text width=4.3cm, fill=semyellow!25] (orq) at (1.9,4.95)
+      {\textbf{Configuración experimental}\\Bash/Python $\cdot$ Optuna $\cdot$ 31 semillas};
+    \node[mod, text width=3.6cm, fill=semyellow!25] (data) at (6.6,4.95)
+      {\textbf{Datasets}\\CSV $\cdot$ min-max $[0,1]$ $\cdot$ 80/20};
+    \draw[flow] (orq.south) -- node[lab, right, pos=0.35] {parámetros CLI} (orq.south |- evo.north);
+    \draw[flow] (data.south) -- node[lab, right, pos=0.35] {muestras} (data.south |- evo.north);
+    % ---------- Interfaz evolutivo <-> simulador
+    \draw[flow] ([yshift=5pt]prob.east) -- node[lab, above] {pesos $x$} ([yshift=5pt]prob.east -| snn.west);
+    \draw[flow, semgreen!70!black] ([yshift=-5pt]prob.east -| snn.west) -- node[lab, below] {predicciones} ([yshift=-5pt]prob.east);
+  \end{tikzpicture}}
+
+  \vspace{4pt}
   \begin{alertblock}{Migración PlatEMO/MATLAB $\to$ C++}
-    \scriptsize Equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo de cada algoritmo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
+    \footnotesize\raggedright Equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
   \end{alertblock}
-  \begin{block}{Validación}
-    \scriptsize \textbf{33 pruebas unitarias} (Catch2/CTest): neurona (3), red (7), simulador (9), codificación (9), decodificación (5).
-  \end{block}
 \end{frame}
 
 % =====================================================================
@@ -878,10 +1002,11 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{Conectividad de las redes (II): resultados}
-  \vspace{-2pt}
-  \begin{table}
-  \centering\small
-  \renewcommand{\arraystretch}{0.85}
+  \vspace{4pt}
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{8pt}
   \begin{tabular}{lrrrr}
     \toprule
     \textbf{Algoritmo} & \textbf{Corridas} & \textbf{Exactitud} (\%) & \textbf{\% salida desc.} & \textbf{\% conex.\ inútiles} \\
@@ -890,22 +1015,22 @@
     S-NSGA-II & 124 & 82.0 & \cellcolor{semred!20}51.6 & \cellcolor{semgreen!25}20.3 \\
     \bottomrule
   \end{tabular}
-  \end{table}
-  \vspace{-4pt}
+  \end{center}
+  \vspace{6pt}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \footnotesize\textbf{Salidas desconectadas}: concentradas en los datasets \textbf{desbalanceados} (S-NSGA-II: 100\% en \texttt{ds2}, 83.9\% en \texttt{ds3}).\par\vspace{2pt}
-      \centering\includegraphics[height=2.5cm]{conectividad_ds2_snsgaii.png}\\
-      \tiny \texttt{ds2}, S-NSGA-II: una neurona viva y una clase desconectada.
+    \begin{column}{0.47\textwidth}
+      \small\raggedright\textbf{Salidas desconectadas}: concentradas en los datasets \textbf{desbalanceados} (S-NSGA-II: 100\% en \texttt{ds2}, 83.9\% en \texttt{ds3}).\par\vspace{6pt}
+      \centering\includegraphics[height=2.0cm]{conectividad_ds2_snsgaii.png}\\[1pt]
+      \scriptsize \texttt{ds2}, S-NSGA-II: una neurona viva y una clase desconectada.
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \footnotesize\textbf{Conexiones inútiles}: más en MOEA-CKF en \textbf{los 4 datasets}; máximo en \texttt{ds4} para ambos ($n_F{+}1$ entradas vs.\ 2 salidas).\par\vspace{2pt}
-      \centering\includegraphics[height=2.5cm]{conectividad_ds1_moeackf.png}\\
-      \tiny \texttt{ds1}, MOEA-CKF: conexiones inútiles sin clase desconectada.
+    \begin{column}{0.47\textwidth}
+      \small\raggedright\textbf{Conexiones inútiles}: más en MOEA-CKF en \textbf{los 4 datasets}; máximo en \texttt{ds4} para ambos ($n_F{+}1$ entradas vs.\ 2 salidas).\par\vspace{6pt}
+      \centering\includegraphics[height=2.0cm]{conectividad_ds1_moeackf.png}\\[1pt]
+      \scriptsize \texttt{ds1}, MOEA-CKF: conexiones inútiles sin clase desconectada.
     \end{column}
   \end{columns}
-  \vspace{2pt}
-  \centering\footnotesize Ningún operador tiene noción de topología. \respaldo{bk-conect-tabla}{Por combinación} \respaldo{bk-conect-ej}{Ejemplos}
+  \vspace{6pt}
+  \centering\small Ningún operador tiene noción de topología. \respaldo{bk-conect-tabla}{Por combinación} \respaldo{bk-conect-ej}{Ejemplos}
 \end{frame}
 
 % =====================================================================
@@ -970,6 +1095,7 @@
 % RESPALDO (material de anexos para preguntas)
 % =====================================================================
 \appendix
+\section{Respaldo}
 {
 \setbeamercolor{frametitle}{fg=white,bg=usachgray}
 \setbeamertemplate{footline}{
@@ -978,7 +1104,7 @@
   \end{beamercolorbox}
 }
 
-\begin{frame}[label=bk-indice]{Respaldo --- Índice}
+\begin{frame}[label=bk-indice]{Índice}
   \footnotesize
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
@@ -986,6 +1112,7 @@
       \hyperlink{bk-preguntas1}{\beamergotobutton{Preguntas anticipadas (I)}}\\[2pt]
       \hyperlink{bk-preguntas2}{\beamergotobutton{Preguntas anticipadas (II)}}\\[2pt]
       \hyperlink{bk-preguntas3}{\beamergotobutton{Preguntas anticipadas (III)}}\\[2pt]
+      \hyperlink{bk-hv}{\beamergotobutton{Cálculo del hipervolumen}}\\[2pt]
       \hyperlink{bk-preseleccion}{\beamergotobutton{Preselección de SMOEAs}}\\[2pt]
       \hyperlink{bk-supuestos}{\beamergotobutton{Verificación de supuestos}}\\[2pt]
       \hyperlink{bk-limitaciones}{\beamergotobutton{Limitaciones metodológicas}}\\[2pt]
@@ -1015,7 +1142,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-preguntas1]{Respaldo --- Preguntas anticipadas (I)}
+\begin{frame}[label=bk-preguntas1]{Preguntas anticipadas (I)}
   \small
   \textbf{P1. Si las SNN son más eficientes, ¿por qué ganó la ANN?}\\
   \footnotesize La eficiencia prometida por las SNN es \emph{energética en hardware neuromórfico}, no exactitud de clasificación en CPU convencional. Además, la ANN de referencia no fue ajustada con búsqueda bayesiana y la comparación involucra implementaciones distintas: la conclusión se limita a estas implementaciones.
@@ -1034,7 +1161,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-preguntas2]{Respaldo --- Preguntas anticipadas (II)}
+\begin{frame}[label=bk-preguntas2]{Preguntas anticipadas (II)}
   \small
   \textbf{P5. ¿La búsqueda de hiperparámetros favoreció a un algoritmo?}\\
   \footnotesize Ambos usaron el mismo espacio externo y el mismo presupuesto (60 \emph{trials}). \texttt{sLower}, \texttt{sGap}, \texttt{disSM}, \texttt{proSM} no intervienen en MOEA-CKF: no invalida la comparación final, pero hace su búsqueda menos eficiente (trabajo futuro: espacio específico por algoritmo).
@@ -1053,7 +1180,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-preguntas3]{Respaldo --- Preguntas anticipadas (III)}
+\begin{frame}[label=bk-preguntas3]{Preguntas anticipadas (III)}
   \small
   \textbf{P9. ¿Cómo se calcula el \% de salida desconectada?}\\
   \footnotesize
@@ -1076,7 +1203,53 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-preseleccion]{Respaldo --- Preselección de SMOEAs por familia}
+\begin{frame}[label=bk-hv]{Preguntas anticipadas: hipervolumen}
+  \small\textbf{P11. ¿Cómo se calcula el hipervolumen?}
+  \vspace{-4pt}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \[
+        HV(A,r)=\Lambda\!\Big(\bigcup_{a\in A}[f_1(a),r_1]\times[f_2(a),r_2]\Big)
+      \]
+      \footnotesize
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item $A$: frente de soluciones no dominadas que entrega el algoritmo.
+        \item $r=(r_1,r_2)$: punto de referencia, peor que cualquier solución aceptable. Aquí $r=(1,1)$.
+        \item $[f_1(a),r_1]\times[f_2(a),r_2]$: rectángulo que la solución $a$ domina, desde $a$ hasta $r$.
+        \item $\bigcup$: se unen los rectángulos de todas las soluciones, sin contar dos veces la región que comparten.
+        \item $\Lambda$: medida de Lebesgue; en 2 objetivos es simplemente el \textbf{área}.
+      \end{itemize}
+      \vspace{2pt}
+      Ambos objetivos se minimizan y están en $[0,1]$, así que $HV\in[0,1]$: \textbf{mayor es mejor}; $HV=1$ sería la solución ideal $(0,0)$.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=2.5, font=\scriptsize]
+        \draw[-{Latex}] (0,0) -- (1.12,0) node[right] {$f_1$};
+        \draw[-{Latex}] (0,0) -- (0,1.12) node[above] {$f_2$};
+        \def\pts{(0.08,0.85),(0.18,0.55),(0.32,0.38),(0.5,0.27),(0.72,0.18)}
+        \foreach \p in \pts { \fill[semgreen!35] \p rectangle (1,1); }
+        \draw[usachred,thick,dashed] (0.32,0.38) rectangle (1,1);
+        \node[usachred!70!black,font=\tiny,align=center] at (0.66,0.69) {rectángulo\\dominado por $a$};
+        \foreach \x in {0.18,0.32,0.5,0.72} \draw[usachgray,densely dotted] (\x,0) -- (\x,1);
+        \foreach \p in \pts { \fill[usachdark] \p circle (0.016); }
+        \node[font=\tiny,below left,inner sep=1pt] at (0.32,0.38) {$a$};
+        \draw[fill=black] (1,1) circle (0.018) node[above right,font=\tiny] {$r=(1,1)$};
+        \draw[dashed,usachgray] (1,0) -- (1,1) -- (0,1);
+      \end{tikzpicture}
+
+      \vspace{2pt}
+      \footnotesize En 2D, con $A$ ordenado por $f_1$ creciente y $f_1^{(n+1)}=r_1$, el área se suma por franjas (líneas punteadas):
+      \[
+        HV=\sum_{i=1}^{n}\big(f_1^{(i+1)}-f_1^{(i)}\big)\big(r_2-f_2^{(i)}\big)
+      \]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-preseleccion]{Preselección de SMOEAs por familia}
   \centering\small
   \renewcommand{\arraystretch}{1.2}
   \begin{tabular}{p{4.6cm}lp{3.6cm}}
@@ -1093,7 +1266,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-supuestos]{Respaldo --- Verificación de supuestos y sensibilidad}
+\begin{frame}[label=bk-supuestos]{Verificación de supuestos y sensibilidad}
   \centering\scriptsize
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{llcccc}
@@ -1119,7 +1292,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-limitaciones]{Respaldo --- Limitaciones metodológicas reconocidas}
+\begin{frame}[label=bk-limitaciones]{Limitaciones metodológicas reconocidas}
   \small
   \begin{itemize}
     \setlength{\itemsep}{4pt}
@@ -1134,7 +1307,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-fidelidad]{Respaldo --- Fidelidad de la migración}
+\begin{frame}[label=bk-fidelidad]{Fidelidad de la migración}
   \centering\scriptsize
   \begin{tabular}{p{3.6cm}p{1.6cm}p{6.2cm}}
     \toprule
@@ -1152,7 +1325,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-framework]{Respaldo --- Benchmark de frameworks}
+\begin{frame}[label=bk-framework]{Benchmark de frameworks}
   \begin{columns}[T]
     \begin{column}{0.6\textwidth}
       \centering\tiny
@@ -1186,7 +1359,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-independencia]{Respaldo --- Independencia entre iteraciones (NEST)}
+\begin{frame}[label=bk-independencia]{Independencia entre iteraciones (NEST)}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
       \centering\scriptsize
@@ -1229,7 +1402,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-hiper]{Respaldo --- Hiperparámetros de la mejor configuración}
+\begin{frame}[label=bk-hiper]{Hiperparámetros de la mejor configuración}
   \centering\scriptsize
   \renewcommand{\arraystretch}{0.95}
   \resizebox{\linewidth}{!}{%
@@ -1254,7 +1427,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-optuna]{Respaldo --- Convergencia de la búsqueda (Optuna)}
+\begin{frame}[label=bk-optuna]{Convergencia de la búsqueda (Optuna)}
   \centering
   \begin{tabular}{@{}cccc@{}}
     \scriptsize ds1 & \scriptsize ds2 & \scriptsize ds3 & \scriptsize ds4 \\
@@ -1271,7 +1444,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-fanova]{Respaldo --- Importancia de hiperparámetros (fANOVA)}
+\begin{frame}[label=bk-fanova]{Importancia de hiperparámetros (fANOVA)}
   \centering
   \begin{tabular}{@{}cccc@{}}
     \scriptsize ds1 & \scriptsize ds2 & \scriptsize ds3 & \scriptsize ds4 \\
@@ -1288,7 +1461,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-mejorred]{Respaldo --- Indicadores de la mejor red por corrida}
+\begin{frame}[label=bk-mejorred]{Indicadores de la mejor red por corrida}
   \centering\tiny
   \renewcommand{\arraystretch}{0.9}
   \begin{tabular}{cl|ll|cc}
@@ -1313,7 +1486,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-bandas]{Respaldo --- Error por bandas de complejidad}
+\begin{frame}[label=bk-bandas]{Error por bandas de complejidad}
   \centering
   \begin{tabular}{cc}
     \includegraphics[height=2.7cm]{ds1_complexity_bands.png} &
@@ -1326,7 +1499,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-convergencia]{Respaldo --- Convergencia de los SMOEA}
+\begin{frame}[label=bk-convergencia]{Convergencia de los SMOEA}
   \begin{columns}[T]
     \begin{column}{0.62\textwidth}
       \centering
@@ -1349,7 +1522,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-ann1]{Respaldo --- SNN vs.\ ANN, tablas completas (ds1--ds2)}
+\begin{frame}[label=bk-ann1]{SNN vs.\ ANN, tablas completas (ds1--ds2)}
   \centering\tiny
   \begin{tabular}{lcccc}
     \toprule
@@ -1386,7 +1559,7 @@
   \footnotesize Medianas; $p$ de Mann-Whitney U; \Atwelve\ = $P(\text{SNN} > \text{ANN})$. \hyperlink{bk-ann2}{\beamergotobutton{ds3--ds4}}
 \end{frame}
 
-\begin{frame}[label=bk-ann2]{Respaldo --- SNN vs.\ ANN, tablas completas (ds3--ds4)}
+\begin{frame}[label=bk-ann2]{SNN vs.\ ANN, tablas completas (ds3--ds4)}
   \centering\tiny
   \begin{tabular}{lcccc}
     \toprule
@@ -1424,7 +1597,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-remuestreo]{Respaldo --- Remuestreo vs.\ evaluación completa}
+\begin{frame}[label=bk-remuestreo]{Remuestreo vs.\ evaluación completa}
   \centering\scriptsize
   \begin{tabular}{llllllc}
     \toprule
@@ -1444,7 +1617,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-conect-tabla]{Respaldo --- Conectividad por combinación}
+\begin{frame}[label=bk-conect-tabla]{Conectividad por combinación}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
       \centering\scriptsize
@@ -1480,7 +1653,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}[label=bk-conect-ej]{Respaldo --- Conectividad: ejemplos (ds1--ds3)}
+\begin{frame}[label=bk-conect-ej]{Conectividad: ejemplos (ds1--ds3)}
   \centering
   \begin{tabular}{@{}ccc@{}}
     \includegraphics[height=2.45cm]{conectividad_ds1_moeackf.png} &
@@ -1495,7 +1668,7 @@
   \tiny Verde: viva; roja: muerta; naranjo: sumidero; amarillo: fuente; estrellas: neuronas de salida. \hyperlink{bk-conect-ds4}{\beamergotobutton{ds4}}
 \end{frame}
 
-\begin{frame}[label=bk-conect-ds4]{Respaldo --- Conectividad: ds4 (Sonar, 60 características)}
+\begin{frame}[label=bk-conect-ds4]{Conectividad: ds4 (Sonar, 60 características)}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \centering
