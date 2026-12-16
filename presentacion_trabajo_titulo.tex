@@ -673,6 +673,7 @@
 \section{Implementación}
 % =====================================================================
 \begin{frame}{Arquitectura del sistema}
+  \vspace{10pt}
   \centering
   \resizebox{\linewidth}{!}{%
   \begin{tikzpicture}[font=\scriptsize,
@@ -719,21 +720,22 @@
     \end{scope}
     \node[lab, text=usachgray, anchor=north east] at (bin.south east) {un solo binario \texttt{platemo\_cpp} (C++17 $\cdot$ CMake $\cdot$ Eigen $\cdot$ OpenMP)};
     % ---------- Entradas externas
-    \node[mod, text width=4.3cm, fill=semyellow!25] (orq) at (1.9,4.95)
+    \node[mod, text width=4.3cm, fill=semyellow!25] (orq) at (1.9,5.45)
       {\textbf{Configuración experimental}\\Bash/Python $\cdot$ Optuna $\cdot$ 31 semillas};
-    \node[mod, text width=3.6cm, fill=semyellow!25] (data) at (6.6,4.95)
+    \node[mod, text width=3.6cm, fill=semyellow!25] (data) at (6.6,5.45)
       {\textbf{Datasets}\\CSV $\cdot$ min-max $[0,1]$ $\cdot$ 80/20};
-    \draw[flow] (orq.south) -- node[lab, right, pos=0.35] {parámetros CLI} (orq.south |- evo.north);
-    \draw[flow] (data.south) -- node[lab, right, pos=0.35] {muestras} (data.south |- evo.north);
+    \draw[flow] ([xshift=1.4cm]orq.south) -- node[lab, right, pos=0.4] {parámetros CLI} ([xshift=1.4cm]orq.south |- evo.north);
+    \draw[flow] (data.south) -- node[lab, right, pos=0.4] {muestras} (data.south |- evo.north);
     % ---------- Interfaz evolutivo <-> simulador
     \draw[flow] ([yshift=5pt]prob.east) -- node[lab, above] {pesos $x$} ([yshift=5pt]prob.east -| snn.west);
     \draw[flow, semgreen!70!black] ([yshift=-5pt]prob.east -| snn.west) -- node[lab, below] {predicciones} ([yshift=-5pt]prob.east);
   \end{tikzpicture}}
 
-  \vspace{4pt}
-  \begin{alertblock}{Migración PlatEMO/MATLAB $\to$ C++}
-    \footnotesize\raggedright Equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
-  \end{alertblock}
+  \vspace{12pt}
+  \begin{minipage}{0.95\linewidth}
+    \footnotesize\raggedright La \textbf{migración de PlatEMO/MATLAB a C++} tiene equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
+  \end{minipage}
+  \vfill
 \end{frame}
 
 % =====================================================================
@@ -763,8 +765,10 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{Resultados de la búsqueda de hiperparámetros}
-  \centering\scriptsize
-  \renewcommand{\arraystretch}{0.95}
+  \vfill
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \setlength{\tabcolsep}{4.3pt}
   \begin{tabular}{ccclcccl}
     \toprule
     \textbf{DS} & \textbf{Caract.} & \textbf{maxFE} & \textbf{Algoritmo} & \textbf{HV medio} & \textbf{\textit{Trial}} & \textbf{Codificador} & \textbf{Más importante (fANOVA)} \\
@@ -779,22 +783,7 @@
                        &                     &                          & S-NSGA-II & 0.8268 & 11 & TTFS    & \texttt{wScale} (35.9\%) \\
     \bottomrule
   \end{tabular}
-  \vspace{4pt}
-  \begin{columns}[T]
-    \begin{column}{0.6\textwidth}
-      \small
-      \begin{itemize}
-        \item \texttt{wScale} domina en \textbf{7 de 8} estudios (amplifica pesos en $[0,1]$ para producir disparos).
-        \item El codificador ganador solo coincide en \texttt{ds4} (TTFS).
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.4\textwidth}
-      \begin{alertblock}{Cautela}
-        \scriptsize Mejor de 60 \emph{trials}, 1 semilla: estimación optimista. El orden de la búsqueda \textbf{no predice} el experimento final.
-      \end{alertblock}
-    \end{column}
-  \end{columns}
-  \vspace{2pt}
+  \vfill
   \respaldo{bk-hiper}{Hiperparámetros completos}
   \respaldo{bk-optuna}{Convergencia Optuna}
   \respaldo{bk-fanova}{fANOVA}
@@ -1002,7 +991,7 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{Conectividad de las redes (II): resultados}
-  \vspace{4pt}
+  \vfill
   \begin{center}
   \small
   \renewcommand{\arraystretch}{1.25}
@@ -1016,21 +1005,34 @@
     \bottomrule
   \end{tabular}
   \end{center}
-  \vspace{6pt}
+  \vspace{12pt}
   \begin{columns}[T]
     \begin{column}{0.47\textwidth}
-      \small\raggedright\textbf{Salidas desconectadas}: concentradas en los datasets \textbf{desbalanceados} (S-NSGA-II: 100\% en \texttt{ds2}, 83.9\% en \texttt{ds3}).\par\vspace{6pt}
-      \centering\includegraphics[height=2.0cm]{conectividad_ds2_snsgaii.png}\\[1pt]
-      \scriptsize \texttt{ds2}, S-NSGA-II: una neurona viva y una clase desconectada.
+      \small\raggedright\textbf{Salidas desconectadas}: concentradas en los datasets \textbf{desbalanceados} (S-NSGA-II: 100\% en \texttt{ds2}, 83.9\% en \texttt{ds3}).
     \end{column}
     \begin{column}{0.47\textwidth}
-      \small\raggedright\textbf{Conexiones inútiles}: más en MOEA-CKF en \textbf{los 4 datasets}; máximo en \texttt{ds4} para ambos ($n_F{+}1$ entradas vs.\ 2 salidas).\par\vspace{6pt}
-      \centering\includegraphics[height=2.0cm]{conectividad_ds1_moeackf.png}\\[1pt]
-      \scriptsize \texttt{ds1}, MOEA-CKF: conexiones inútiles sin clase desconectada.
+      \small\raggedright\textbf{Conexiones inútiles}: más en MOEA-CKF en \textbf{los 4 datasets}; máximo en \texttt{ds4} para ambos ($n_F{+}1$ entradas vs.\ 2 salidas).
     \end{column}
   \end{columns}
-  \vspace{6pt}
+  \vspace{14pt}
   \centering\small Ningún operador tiene noción de topología. \respaldo{bk-conect-tabla}{Por combinación} \respaldo{bk-conect-ej}{Ejemplos}
+  \vfill
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Conectividad de las redes (III): ejemplos}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering\small\textbf{Salida desconectada}\\[4pt]
+      \includegraphics[width=\linewidth]{conectividad_ds2_snsgaii.png}\\[2pt]
+      \footnotesize \texttt{ds2}, S-NSGA-II: una neurona viva y una clase desconectada.
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering\small\textbf{Conexiones inútiles}\\[4pt]
+      \includegraphics[width=\linewidth]{conectividad_ds1_moeackf.png}\\[2pt]
+      \footnotesize \texttt{ds1}, MOEA-CKF: conexiones inútiles sin clase desconectada.
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % =====================================================================
