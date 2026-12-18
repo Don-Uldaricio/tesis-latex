@@ -62,7 +62,14 @@
 \setbeamercolor{frametitle}{fg=white,bg=usachred}
 \setbeamercolor{block title}{fg=white,bg=usachred}
 \setbeamercolor{block body}{fg=black,bg=lightbg}
-\setbeamercolor{alerted text}{fg=usachred}
+% Texto destacado (\alert): negrita, sin color
+\setbeamercolor{alerted text}{fg=black}
+\setbeamerfont{alerted text}{series=\bfseries}
+% Mantener el título de los alertblock como antes (color principal)
+\setbeamercolor{block title alerted}{fg=usachred}
+% exampleblock: título en el color principal, texto negro
+\setbeamercolor{block title example}{fg=usachred}
+\setbeamercolor{block body example}{fg=black}
 \setbeamercolor{item}{fg=usachred}
 \setbeamercolor{footline}{fg=usachgray}
 \setbeamercolor{button}{bg=usachred!15,fg=usachred}
@@ -164,10 +171,10 @@
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
       \begin{itemize}
+        \setlength{\itemsep}{8pt}
+        \item El \textbf{aprendizaje profundo} ha revolucionado la inteligencia artificial, pero a un alto costo energético.
         \item Un computador estándar reconociendo 1000 tipos de objetos requiere \alert{$\approx$250\,W}.
         \item El cerebro humano realiza razonamiento, reconocimiento y control \emph{simultáneamente} con $\approx$\alert{20\,W}.
-        \item Las \textbf{Redes Neuronales de Espigas (SNN)} son un paradigma \emph{event-driven}: procesan información mediante impulsos discretos (espigas), no de forma continua.
-        \item Dispersión temporal $\rightarrow$ menor consumo energético teórico frente a ANN.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -186,6 +193,142 @@
       \end{tikzpicture}
       \end{center}
       \small\centering (Roy et al., 2019) --- barras a escala real ($12.5\times$)
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Computación neuromórfica}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \small
+      \textbf{¿Qué es?}
+      \begin{itemize}
+        \item Paradigma de cómputo \textbf{inspirado en el cerebro}: neuronas y sinapsis implementadas en hardware (p.\,ej. Intel Loihi, IBM TrueNorth, SpiNNaker).
+        \item Memoria y procesamiento \textbf{co-ubicados} en cada neurona, operando en paralelo.
+        \item Cómputo \emph{event-driven}: solo se consume energía cuando ocurre un evento (espiga).
+      \end{itemize}
+      \vspace{6pt}
+      \textbf{¿Qué resuelve?}
+      \begin{itemize}
+        \item El \alert{cuello de botella de von Neumann} y el cómputo \alert{denso y continuo} del hardware convencional.
+      \end{itemize}
+      \vspace{6pt}
+      \textbf{Modelo neuronal}
+      \begin{itemize}
+        \item Las \textbf{Redes Neuronales de Espigas (SNN)} son el \alert{modelo neuronal} de la computación neuromórfica.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          box/.style={draw=usachgray,thick,rounded corners=2pt,minimum width=1.5cm,minimum height=0.8cm,font=\footnotesize},
+          nrn/.style={circle,draw=usachred!80!black,fill=usachred!25,minimum size=0.42cm,inner sep=0pt},
+          mem/.style={rectangle,draw=usachgray,fill=lightbg,minimum size=0.17cm,inner sep=0pt}]
+        % Von Neumann
+        \node[box,fill=usachgray!15] (cpu) at (0,0) {CPU};
+        \node[box,fill=usachgray!15] (ram) at (3.6,0) {Memoria};
+        \draw[{Latex}-{Latex},line width=2.2pt,semred!80] (cpu) -- (ram)
+          node[midway,below=3pt,font=\scriptsize,text=semred!80!black] {cuello de botella};
+        \node[font=\footnotesize\bfseries] at (1.8,0.85) {von Neumann};
+        % Neuromórfico
+        \begin{scope}[yshift=-3.1cm]
+          \node[font=\footnotesize\bfseries] at (1.6,1.45) {Neuromórfico};
+          \foreach \i in {0,...,3} {
+            \foreach \j in {0,1,2} {
+              \node[nrn] (n\i\j) at (\i*1.05+0.05,{-\j*0.85+0.75}) {};
+              \node[mem] at ($(n\i\j)+(0.24,0.2)$) {};
+            }
+          }
+          \foreach \i/\k in {0/1,1/2,2/3} {
+            \foreach \j in {0,1,2} {
+              \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i\j) -- (n\k\j);
+            }
+            \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i0) -- (n\k1);
+            \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i2) -- (n\k1);
+          }
+          \node[font=\scriptsize,align=center,text=usachgray] at (1.6,-1.65) {cada neurona con su memoria local,\\comunicación por espigas};
+        \end{scope}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{ANN vs.\ SNN}
+  \begin{columns}[T]
+    % ---------------- ANN ----------------
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\normalsize\textbf{Red Neuronal Artificial (ANN)}}\\[4pt]
+      \begin{tikzpicture}[
+          inp/.style={font=\footnotesize},
+          nrn/.style={circle,draw=usachred!80!black,thick,fill=usachred!20,minimum size=1.0cm}]
+        \node[inp] (x1) at (0,1.0) {$x_1 = 0.7$};
+        \node[inp] (x2) at (0,0) {$x_2 = 0.2$};
+        \node[inp] (x3) at (0,-1.0) {$x_3 = 0.9$};
+        \node[nrn] (n) at (2.4,0) {$f\!\left(\sum w_i x_i\right)$};
+        \foreach \k/\w in {1/w_1,2/w_2,3/w_3}
+          \draw[-{Latex},thick,usachgray] (x\k) -- node[midway,above,font=\scriptsize,sloped] {$\w$} (n);
+        \node[inp] (y) at (4.3,0) {$y = 0.83$};
+        \draw[-{Latex},thick,usachgray] (n) -- (y);
+        % activación continua
+        \begin{scope}[shift={(1.45,-2.6)}]
+          \draw[-{Latex}] (0,0) -- (2.0,0) node[right,font=\scriptsize] {$z$};
+          \draw[-{Latex}] (1.0,-0.1) -- (1.0,1.0);
+          \draw[very thick,ckfcol!70!black] plot[domain=0:1.9,samples=40,smooth] (\x,{0.85/(1+exp(-6*(\x-1)))});
+          \node[font=\scriptsize,anchor=west] at (-1.5,0.5) {activación continua};
+        \end{scope}
+      \end{tikzpicture}
+    \end{column}
+    % ---------------- SNN ----------------
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\normalsize\textbf{Red Neuronal de Espigas (SNN)}}\\[4pt]
+      \begin{tikzpicture}[
+          nrn/.style={circle,draw=nsgacol!80!black,thick,fill=nsgacol!20,minimum size=1.0cm}]
+        % trenes de espigas de entrada
+        \foreach \y/\ts in {1.0/{0.15,0.55,1.1}, 0/{0.4}, -1.0/{0.1,0.35,0.8,1.2}} {
+          \draw[usachgray] (-0.2,\y) -- (1.4,\y);
+          \foreach \t in \ts \draw[thick] (\t-0.2,\y) -- (\t-0.2,\y+0.3);
+        }
+        \node[nrn] (n) at (2.4,0) {$v(t)$};
+        \foreach \y in {1.0,0,-1.0}
+          \draw[-{Latex},thick,usachgray] (1.45,\y+0.1) -- (n);
+        % tren de salida
+        \draw[-{Latex},thick,usachgray] (n) -- (3.25,0);
+        \draw[usachgray] (3.3,0) -- (4.6,0);
+        \foreach \t in {3.7,4.3} \draw[thick] (\t,0) -- (\t,0.3);
+        \node[font=\scriptsize] at (0.6,1.55) {espigas de entrada};
+        \node[font=\scriptsize] at (3.95,0.55) {salida};
+        % potencial de membrana
+        \begin{scope}[shift={(0.3,-2.6)}]
+          \draw[-{Latex}] (0,0) -- (3.6,0) node[right,font=\scriptsize] {$t$};
+          \draw[-{Latex}] (0,0) -- (0,1.0);
+          \draw[dashed,semred] (0,0.75) -- (3.4,0.75) node[right,font=\scriptsize] {umbral};
+          \draw[very thick,nsgacol] (0,0.1) -- (0.5,0.1) -- (0.5,0.35) to[out=-20,in=180] (0.9,0.25)
+            -- (1.1,0.25) -- (1.1,0.5) -- (1.3,0.5) -- (1.3,0.78) -- (1.38,0.95) -- (1.42,0.05)
+            to[out=10,in=180] (2.1,0.12) -- (2.6,0.12) -- (2.6,0.4) -- (2.8,0.4) -- (2.8,0.78) -- (2.88,0.95) -- (2.92,0.05) -- (3.4,0.1);
+          \node[font=\scriptsize,anchor=south] at (1.7,1.0) {potencial de membrana};
+        \end{scope}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Valores \textbf{continuos}; todas las neuronas calculan en cada paso.
+        \item Función de activación diferenciable $\Rightarrow$ \textit{Backpropagation}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Impulsos \textbf{discretos} en el tiempo; cómputo \emph{event-driven}.
+        \item Dispersión temporal $\Rightarrow$ \alert{menor consumo energético} teórico.
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
@@ -254,10 +397,10 @@
   \small
   \begin{enumerate}
     \setlength{\itemsep}{3pt}
-    \item Seleccionar $\geq$1 SMOEA disperso, multiobjetivo y a gran escala para SNN.
+    \item Seleccionar $\geq$1 SMOEA multiobjetivo y a gran escala para SNN.
     \item Seleccionar un framework de simulación SNN (Izhikevich) eficiente en C++.
     \item Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos (precisión y dispersión).
-    \item Evaluar el desempeño en $\geq$3 datasets (generalización, convergencia).
+    \item Evaluar el desempeño en $\geq$3 datasets.
     \item Comparar SNN vs.\ ANN equivalente mediante Hipervolumen (HV).
   \end{enumerate}
   \end{exampleblock}
@@ -446,8 +589,6 @@
         \end{itemize}
         \item \textbf{Desempate}: publicación más reciente.
       \end{enumerate}
-      \vspace{2pt}
-      \footnotesize Diseño inicial: \textbf{un} algoritmo (O1: $\geq$1). Como los tiempos de ejecución resultaron acotados, se incorporó un segundo. No es un criterio: C1--C3 y el desempate deciden \emph{qué} candidatos; el tiempo solo decidió \emph{cuántos}.
     \end{column}
     \begin{column}{0.58\textwidth}
       \centering\footnotesize
@@ -457,14 +598,14 @@
         \textbf{Algoritmo} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{Resultado} \\
         \midrule
         MOEA-ESD  & $\times$ & $\times$ & --- & Descartado (C1) \\
+        CNEA      & $\times$ & $\checkmark$ & $\times$ & Descartado (C1) \\
         LRMOEA    & $\checkmark$ & $\times$ & --- & Descartado (C2) \\
         SCEA      & $\checkmark$ & $\times$ & --- & Descartado (C2) \\
         SparseEA2 & $\checkmark$ & $\checkmark$ & $\checkmark$ & Desempate (2021) \\
         \rowcolor{semgreen!20} S-NSGA-II & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{Seleccionado} (2024) \\
         \rowcolor{semgreen!20} MOEA-CKF  & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{Seleccionado} (2024) \\
         \bottomrule
-      \end{tabular}\\[4pt]
-      \scriptsize CNEA (revisión de literatura): descartada por C1.\\[4pt]
+      \end{tabular}\\[6pt]
       \respaldo{bk-preseleccion}{Preselección por familia}
     \end{column}
   \end{columns}
@@ -839,42 +980,43 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Frentes de Pareto combinados}
-  \begin{columns}[T]
-    \begin{column}{0.62\textwidth}
-      \centering
-      \includegraphics[height=2.75cm]{ds1_combined_front.png}\hspace{4pt}
-      \includegraphics[height=2.75cm]{ds2_combined_front.png}\\[1pt]
-      \includegraphics[height=2.75cm]{ds3_combined_front.png}\hspace{4pt}
-      \includegraphics[height=2.75cm]{ds4_combined_front.png}\\
-      \scriptsize Unión no dominada de las 31 corridas (ds1, ds2 / ds3, ds4).
-    \end{column}
-    \begin{column}{0.38\textwidth}
-      \small
-      \textbf{Mejor red de cada corrida:}
-      \begin{itemize}\footnotesize
-        \item \texttt{ds2}, \texttt{ds3}: S-NSGA-II con redes mucho más dispersas (complejidad 0.0024 y 0.0028 vs.\ 0.0202 y 0.0120).
-        \item \texttt{ds1}, \texttt{ds2}: MOEA-CKF con menor error.
-      \end{itemize}
-      \textbf{Cobertura (C-metric):}
-      \begin{itemize}\footnotesize
-        \item \texttt{ds4}: 84.6\% del frente de MOEA-CKF cubierto por S-NSGA-II (vs.\ 21.4\%).
-        \item HV y C-metric \textbf{solo coinciden claramente en \texttt{ds4}}.
-      \end{itemize}
-      \respaldo{bk-mejorred}{Tabla mejor red}\\
-      \respaldo{bk-bandas}{Bandas de complejidad}
-    \end{column}
-  \end{columns}
-\end{frame}
+% \begin{frame}{Frentes de Pareto combinados}
+%   \begin{columns}[T]
+%     \begin{column}{0.62\textwidth}
+%       \centering
+%       \includegraphics[height=2.75cm]{ds1_combined_front.png}\hspace{4pt}
+%       \includegraphics[height=2.75cm]{ds2_combined_front.png}\\[1pt]
+%       \includegraphics[height=2.75cm]{ds3_combined_front.png}\hspace{4pt}
+%       \includegraphics[height=2.75cm]{ds4_combined_front.png}\\
+%       \scriptsize Unión no dominada de las 31 corridas (ds1, ds2 / ds3, ds4).
+%     \end{column}
+%     \begin{column}{0.38\textwidth}
+%       \small
+%       \textbf{Mejor red de cada corrida:}
+%       \begin{itemize}\footnotesize
+%         \item \texttt{ds2}, \texttt{ds3}: S-NSGA-II con redes mucho más dispersas (complejidad 0.0024 y 0.0028 vs.\ 0.0202 y 0.0120).
+%         \item \texttt{ds1}, \texttt{ds2}: MOEA-CKF con menor error.
+%       \end{itemize}
+%       \textbf{Cobertura (C-metric):}
+%       \begin{itemize}\footnotesize
+%         \item \texttt{ds4}: 84.6\% del frente de MOEA-CKF cubierto por S-NSGA-II (vs.\ 21.4\%).
+%         \item HV y C-metric \textbf{solo coinciden claramente en \texttt{ds4}}.
+%       \end{itemize}
+%       \respaldo{bk-mejorred}{Tabla mejor red}\\
+%       \respaldo{bk-bandas}{Bandas de complejidad}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Tiempo de cómputo y remuestreo}
+\begin{frame}{Tiempo de cómputo: MOEA-CKF vs.\ S-NSGA-II}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \centering\scriptsize
-      \textbf{Tiempo por corrida (conjunto de referencia)}\\[2pt]
+    \begin{column}{0.58\textwidth}
+      \centering\footnotesize
+      \textbf{Tiempo por corrida (conjunto de referencia)}\\[4pt]
+      \renewcommand{\arraystretch}{1.15}
       \resizebox{\linewidth}{!}{%
-\begin{tabular}{ccccc}
+      \begin{tabular}{ccccc}
         \toprule
         \textbf{DS} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{Cod.\ (CKF/NSGA)} & \Atwelve \\
         \midrule
@@ -884,24 +1026,57 @@
         4 & 477.4 s & \cellcolor{semgreen!25}167.4 s & TTFS / TTFS & 1.000 \\
         \bottomrule
       \end{tabular}}\\[3pt]
-      \footnotesize
+      \scriptsize Mediana, $N=31$ corridas pareadas por semilla, Wilcoxon signed-rank.
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
       \begin{itemize}
-        \item Las 4 diferencias son significativas; el más rápido \textbf{coincide con el codificador} elegido.
+        \setlength{\itemsep}{6pt}
+        \item Hardware controlado (mismos procesos e hilos, sin competencia por CPU) $\Rightarrow$ tiempos comparables.
+        \item Las 4 diferencias son significativas, pero \textbf{no hay un algoritmo siempre más rápido}.
+        \item El más rápido \textbf{coincide con el codificador} elegido por cada uno.
         \item \texttt{ds4} (mismo codificador): \textbf{apunta} a un costo algorítmico propio de MOEA-CKF. Otros hiperparámetros no se aíslan.
       \end{itemize}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \small\textbf{Remuestreo vs.\ evaluación completa (HV)}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Remuestreo: ¿mejora el HV estimar $f_2$ en submuestras?}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \small
+      \textbf{¿Qué se compara?}
       \begin{itemize}\footnotesize
-        \item \texttt{ds2}: mejora en \textbf{ambos} algoritmos.
-        \item \texttt{ds1}: solo MOEA-CKF. \texttt{ds3}: solo S-NSGA-II.
-        \item \texttt{ds4}: sin mejora significativa.
-        \item Costo: $\times4.4$--$5.0$ en tiempo (7/8 combinaciones).
+        \item \textbf{Cada algoritmo consigo mismo}: mismos hiperparámetros, semillas y presupuesto.
+        \item Solo cambia $f_2$: error promedio en \textbf{10 submuestras \textit{bootstrap}} (50\,\% del entrenamiento, con reemplazo), regeneradas en cada evaluación.
+        \item Pareado por semilla $\Rightarrow$ Wilcoxon + Holm (2 pruebas por dataset).
       \end{itemize}
+      \vspace{4pt}
       \begin{alertblock}{Cautela}
         \scriptsize El HV con remuestreo usa errores estimados en subconjuntos, sin reevaluar en el conjunto completo: posible sesgo optimista.
       \end{alertblock}
-      \respaldo{bk-remuestreo}{Tabla remuestreo}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering\footnotesize
+      \textbf{HV: remuestreo vs.\ evaluación completa}\\[4pt]
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{ccc}
+        \toprule
+        \textbf{DS} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} \\
+        \midrule
+        1 & \cellcolor{semgreen!25}mejora & \ns \\
+        2 & \cellcolor{semgreen!25}mejora & \cellcolor{semgreen!25}mejora \\
+        3 & \ns & \cellcolor{semgreen!25}mejora \\
+        4 & \ns & \ns \\
+        \bottomrule
+      \end{tabular}\\[6pt]
+      \raggedright
+      \begin{itemize}\footnotesize
+        \item Efecto \textbf{dependiente del dataset y del algoritmo}, sin regla simple.
+        \item Costo: $\times4.4$--$5.0$ en tiempo (7/8 combinaciones; $\times2.8$ en MOEA-CKF/\texttt{ds4}).
+      \end{itemize}
+      \centering\respaldo{bk-remuestreo}{Tabla remuestreo}
     \end{column}
   \end{columns}
 \end{frame}
@@ -1615,7 +1790,7 @@
                        & S-NSGA-II & $0.8229\ (0.0398)$ & $0.8246\ (0.0320)$ & $1.000$  & $1.000$ & 0.581 \\
     \bottomrule
   \end{tabular}\\[6pt]
-  \footnotesize Mediana (IQR). Remuestreo: error promedio sobre 50 subconjuntos del 30\% del entrenamiento. Costo $\times4.4$--$5.0$ ($\times2.8$ en MOEA-CKF/ds4). Posible artefacto de medición o sobreajuste a los subconjuntos.
+  \footnotesize Mediana (IQR). Remuestreo: error promedio sobre 10 submuestras \textit{bootstrap} del 50\% del entrenamiento. Costo $\times4.4$--$5.0$ ($\times2.8$ en MOEA-CKF/ds4). Posible artefacto de medición o sobreajuste a los subconjuntos.
 \end{frame}
 
 % ---------------------------------------------------------------------
