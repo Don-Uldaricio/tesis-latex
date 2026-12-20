@@ -26,6 +26,8 @@
 \usepackage{subcaption}
 \usepackage{tabularx}
 \usepackage{appendixnumberbeamer}
+\usepackage[spanish,onelanguage,ruled,vlined,linesnumbered]{algorithm2e}
+\SetAlgoSkip{}\SetAlCapSkip{2pt}\SetNlSty{}{\color{usachgray}}{}
 
 \graphicspath{{images/}}
 
@@ -168,71 +170,71 @@
 \section{Problema y objetivos}
 % =====================================================================
 \begin{frame}{Motivación}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
       \begin{itemize}
-        \setlength{\itemsep}{8pt}
-        \item El \textbf{aprendizaje profundo} ha revolucionado la inteligencia artificial, pero a un alto costo energético.
-        \item Un computador estándar reconociendo 1000 tipos de objetos requiere \alert{$\approx$250\,W}.
-        \item El cerebro humano realiza razonamiento, reconocimiento y control \emph{simultáneamente} con $\approx$\alert{20\,W}.
+        \setlength{\itemsep}{10pt}
+        \item Actualmente IA está presente en casi todas partes debido al aprendizaje profundo, basado en redes neuronales artificiales (ANN).
+        \item Su cómputo tiene un \alert{alto costo energético}.
+        % \item Esto limita su uso en \textbf{dispositivos con batería}: sensores, drones, implantes.
+        \item El cerebro humano hace mucho más con \alert{$\approx$20\,W}: razona, reconoce y controla \emph{simultáneamente}.
       \end{itemize}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.44\textwidth}
       \begin{center}
-      \begin{tikzpicture}[scale=1]
+      \begin{tikzpicture}[scale=0.8]
         \def\hmax{3.5}
         \draw[thick,-{Latex}] (0,0) -- (0,3.9);
         \node[rotate=90,anchor=south] at (-0.55,1.95) {\small Consumo (W)};
         \draw[fill=usachred!85] (0.4,0) rectangle (1.6,\hmax);
         \node at (1.0,\hmax+0.35) {\bfseries 250\,W};
-        \node[align=center] at (1.0,-0.55) {\small ANN\\[-2pt]\small (1000 objetos)};
+        \node[align=center] at (1.0,-0.75) {\small ANN\\[-2pt]\scriptsize 1 tarea\\[-3pt]\scriptsize (1000 objetos)};
         \pgfmathsetmacro{\hbrain}{\hmax*20/250}
-        \draw[fill=semgreen!80] (2.2,0) rectangle (3.4,\hbrain);
-        \node at (2.8,\hbrain+0.35) {\bfseries 20\,W};
-        \node[align=center] at (2.8,-0.55) {\small Cerebro\\[-2pt]\small humano};
-      \end{tikzpicture}
+        \draw[fill=semgreen!80] (2.7,0) rectangle (3.9,\hbrain);
+        \node at (3.3,\hbrain+0.35) {\bfseries 20\,W};
+        \node[align=center] at (3.3,-0.75) {\small Cerebro\\[-2pt]\scriptsize muchas tareas\\[-3pt]\scriptsize a la vez};
+      \end{tikzpicture}\\[2pt]
+      {\tiny\color{usachgray} Fuente: Roy et al.\ (2019)}
       \end{center}
-      \small\centering (Roy et al., 2019) --- barras a escala real ($12.5\times$)
     \end{column}
   \end{columns}
+  \vspace{2pt}
+  \begin{center}
+    \begin{tikzpicture}
+      \node[draw=usachred, thick, rounded corners=4pt, fill=usachred!8, inner xsep=10pt, inner ysep=5pt, font=\small] {
+        \textbf{¿Podemos acercar la IA a la eficiencia del cerebro?}};
+    \end{tikzpicture}
+  \end{center}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Computación neuromórfica}
   \begin{columns}[c]
-    \begin{column}{0.54\textwidth}
-      \small
-      \textbf{¿Qué es?}
+    \begin{column}{0.60\textwidth}
+      \footnotesize
+      \setlength{\leftmargini}{1.2em}
+      \textbf{Idea: imitar al cerebro}
       \begin{itemize}
-        \item Paradigma de cómputo \textbf{inspirado en el cerebro}: neuronas y sinapsis implementadas en hardware (p.\,ej. Intel Loihi, IBM TrueNorth, SpiNNaker).
-        \item Memoria y procesamiento \textbf{co-ubicados} en cada neurona, operando en paralelo.
-        \item Cómputo \emph{event-driven}: solo se consume energía cuando ocurre un evento (espiga).
+        \item Procesamiento \textbf{asíncrono y disperso}: se gasta energía solo ante un evento.
+        \item \textbf{Paralelismo masivo}: muchas neuronas simples operan a la vez, cada una con su \textbf{memoria local} (TrueNorth, Loihi, SpiNNaker).
       \end{itemize}
-      \vspace{6pt}
-      \textbf{¿Qué resuelve?}
-      \begin{itemize}
-        \item El \alert{cuello de botella de von Neumann} y el cómputo \alert{denso y continuo} del hardware convencional.
-      \end{itemize}
-      \vspace{6pt}
-      \textbf{Modelo neuronal}
-      \begin{itemize}
-        \item Las \textbf{Redes Neuronales de Espigas (SNN)} son el \alert{modelo neuronal} de la computación neuromórfica.
-      \end{itemize}
+      \vspace{2pt}
+      \begin{exampleblock}{Modelo neuronal computacional}
+        \footnotesize Las \textbf{Redes Neuronales de Espigas (SNN)} son el modelo de cómputo del paradigma neuromórfico:
+        \begin{itemize}
+          \item Procesan información mediante \textbf{espigas} (impulsos discretos).
+          \item Son \emph{event-driven}: pueden \textbf{reducir el consumo} energético respecto de las ANN.
+          \item En \emph{hardware} neuromórfico se han reportado reducciones significativas en tareas específicas, \alert{si la actividad es dispersa}.
+        \end{itemize}
+      \end{exampleblock}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.38\textwidth}
       \centering
       \begin{tikzpicture}[
-          box/.style={draw=usachgray,thick,rounded corners=2pt,minimum width=1.5cm,minimum height=0.8cm,font=\footnotesize},
           nrn/.style={circle,draw=usachred!80!black,fill=usachred!25,minimum size=0.42cm,inner sep=0pt},
           mem/.style={rectangle,draw=usachgray,fill=lightbg,minimum size=0.17cm,inner sep=0pt}]
-        % Von Neumann
-        \node[box,fill=usachgray!15] (cpu) at (0,0) {CPU};
-        \node[box,fill=usachgray!15] (ram) at (3.6,0) {Memoria};
-        \draw[{Latex}-{Latex},line width=2.2pt,semred!80] (cpu) -- (ram)
-          node[midway,below=3pt,font=\scriptsize,text=semred!80!black] {cuello de botella};
-        \node[font=\footnotesize\bfseries] at (1.8,0.85) {von Neumann};
         % Neuromórfico
-        \begin{scope}[yshift=-3.1cm]
+        \begin{scope}
           \node[font=\footnotesize\bfseries] at (1.6,1.45) {Neuromórfico};
           \foreach \i in {0,...,3} {
             \foreach \j in {0,1,2} {
@@ -341,14 +343,14 @@
       La función de disparo de las neuronas \textbf{no es diferenciable} $\Rightarrow$ no hay \textit{Backpropagation} directo.
 
       \vspace{8pt}
-      Se revisaron cinco enfoques alternativos y se observa un patrón general:
+      Existe, por tanto, la necesidad de métodos de entrenamiento que:
       \vspace{2pt}
-      \begin{itemize}
+      \begin{enumerate}
         \setlength{\itemsep}{6pt}
-        \item \textbf{Mayor exactitud} (gradientes sustitutos, mapeo ANN$\to$SNN): operan sobre arquitecturas \alert{fijas y densas}.
-        \item \textbf{Menor costo de entrenamiento} (computación de reservorio, STDP): desempeño \alert{inferior} en clasificación compleja.
-        \item \textbf{Neuroevolución}: el único que \textbf{optimiza explícitamente la topología}, a cambio de un mayor costo de entrenamiento.
-      \end{itemize}
+        \item \textbf{No dependan de gradientes} (diferenciabilidad).
+        \item Aprovechen la \textbf{naturaleza discreta} de las SNN.
+        \item Optimicen no solo los pesos sinápticos, sino también la \textbf{arquitectura (topología)} para crear redes eficientes.
+      \end{enumerate}
     \end{column}
     \begin{column}{0.42\textwidth}
       \centering
@@ -381,7 +383,7 @@
   \begin{center}
     \begin{minipage}{0.82\textwidth}
       \centering\Large
-      ¿Cómo entrenar SNN sin depender de gradientes, aprovechando la naturaleza discreta de las espigas, modificando simultáneamente \alert{estructura y pesos}, para minimizar \alert{conexiones activas} y \alert{error de clasificación}, equilibrando ambos objetivos?
+      ¿Cómo entrenar SNN sin depender de gradientes, aprovechando la naturaleza discreta de las espigas, modificando simultáneamente \alert{estructura y pesos}, para minimizar \alert{conexiones activas} y \alert{error de clasificación}?
     \end{minipage}
   \end{center}
   \vfill
@@ -390,18 +392,18 @@
 % ---------------------------------------------------------------------
 \begin{frame}{Objetivos}
   \begin{exampleblock}{Objetivo general}
-    \small \textbf{Optimizar} SNN en tareas de clasificación, maximizando simultáneamente la precisión y la eficiencia estructural (dispersión), mediante la implementación y evaluación de algoritmos evolutivos de optimización dispersa multiobjetivo a gran escala.
+    \small \textbf{Optimizar} SNN en tareas de clasificación, minimizando simultáneamente el error de clasificación y la complejidad (fracción de conexiones activas) de la red, mediante la implementación y evaluación de algoritmos evolutivos de optimización dispersa multiobjetivo a gran escala.
   \end{exampleblock}
   \vspace{6pt}
   \begin{exampleblock}{Objetivos específicos}
   \small
   \begin{enumerate}
     \setlength{\itemsep}{3pt}
-    \item Seleccionar $\geq$1 SMOEA multiobjetivo y a gran escala para SNN.
-    \item Seleccionar un framework de simulación SNN (Izhikevich) eficiente en C++.
+    \item Seleccionar uno o más SMOEA a gran escala para SNN.
+    \item Seleccionar un framework de simulación SNN eficiente en C++.
     \item Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos (precisión y dispersión).
-    \item Evaluar el desempeño en $\geq$3 datasets.
-    \item Comparar SNN vs.\ ANN equivalente mediante Hipervolumen (HV).
+    \item Evaluar el desempeño en tres o más conjuntos de datos.
+    \item Comparar rendimiento de SNN vs.\ ANN.
   \end{enumerate}
   \end{exampleblock}
   % \vspace{4pt}
@@ -411,6 +413,81 @@
 % =====================================================================
 \section{Fundamentos mínimos}
 % =====================================================================
+\begin{frame}{Formulación del problema de SNN Dispersa}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \vspace{-6pt}
+      \begin{gather*}
+        \min_{x\in[0,1]^D} \; F(x)=\big(f_1(x),\, f_2(x)\big)\\[2pt]
+        \underbrace{f_1(x)=\frac{\|x\|_a}{\|x\|}}_{\text{complejidad}} \qquad \underbrace{f_2(x)=1-\mathrm{Acc}(x)}_{\text{error}}
+      \end{gather*}
+      \vspace{-4pt}
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item $x=(w_0,\ldots,w_{D-1})\in[0,1]^D$: vector de decisión real; $w_i=0$ desactiva la sinapsis.
+        \item Dimensión del espacio de decisión: $D=(n_F+1)\, n_H + n_H\, n_O$.
+      \end{itemize}
+      \small La topología es fija; el vector decide simultáneamente \textbf{presencia} de conexión e \textbf{intensidad}.
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \tikzset{
+          neuron/.style={circle, draw, thick, minimum size=0.55cm, inner sep=0pt, font=\scriptsize},
+          biasn/.style={rectangle, draw, thick, fill=usachgray!15, minimum size=0.5cm, inner sep=0pt, font=\scriptsize},
+          wact/.style={-, usachred!80!black},
+          woff/.style={-, gray!45, dashed},
+          wlab/.style={font=\scriptsize, fill=white, inner sep=0.5pt},
+          cell/.style={draw, minimum width=0.56cm, minimum height=0.48cm, inner sep=0pt, font=\scriptsize},
+          celloff/.style={cell, fill=gray!15, text=gray}}
+      \begin{tikzpicture}
+        % Neuronas
+        \node[neuron] (I1) at (0, 1.1) {$x_1$};
+        \node[neuron] (I2) at (0, 0)   {$x_2$};
+        \node[biasn]  (B)  at (0,-1.1) {$b$};
+        \node[neuron] (H1) at (2.3, 0.6) {};
+        \node[neuron] (H2) at (2.3,-0.6) {};
+        \node[neuron] (O1) at (4.4, 0.6) {};
+        \node[neuron] (O2) at (4.4,-0.6) {};
+        % Capa 1: entrada+bias -> oculta  (w0..w5)
+        \draw[wact, line width=1.6pt] (I1) -- (H1) node[wlab,pos=0.22] {$w_0$};
+        \draw[woff]                   (I2) -- (H1) node[wlab,pos=0.68,text=gray] {$w_1$};
+        \draw[wact, line width=0.7pt] (B)  -- (H1) node[wlab,pos=0.20] {$w_2$};
+        \draw[woff]                   (I1) -- (H2) node[wlab,pos=0.30,text=gray] {$w_3$};
+        \draw[wact, line width=1.2pt] (I2) -- (H2) node[wlab,pos=0.20] {$w_4$};
+        \draw[woff]                   (B)  -- (H2) node[wlab,pos=0.55,text=gray] {$w_5$};
+        % Capa 2: oculta -> salida  (w6..w9)
+        \draw[wact, line width=1.8pt] (H1) -- (O1) node[wlab,pos=0.5,above=1pt] {$w_6$};
+        \draw[wact, line width=0.9pt] (H2) -- (O1) node[wlab,pos=0.28] {$w_7$};
+        \draw[woff]                   (H1) -- (O2) node[wlab,pos=0.28,text=gray] {$w_8$};
+        \draw[wact, line width=1.4pt] (H2) -- (O2) node[wlab,pos=0.5,below=1pt] {$w_9$};
+        \node[font=\scriptsize] at (0,  -1.75) {Entrada};
+        \node[font=\scriptsize] at (2.3,-1.75) {Oculta};
+        \node[font=\scriptsize] at (4.4,-1.75) {Salida};
+        % Vector x
+        \begin{scope}[yshift=-2.65cm, xshift=-0.35cm]
+          \node[font=\small, anchor=east] at (-0.05,0) {$x=$};
+          \foreach \v [count=\k from 0] in {0.8,0,0.3,0,0.6,0,0.9,0.4,0,0.7} {
+            \pgfmathsetmacro{\px}{\k*0.56+0.28}
+            \ifdim \v pt=0pt
+              \node[celloff] at (\px,0) {$0$};
+            \else
+              \node[cell] at (\px,0) {$\v$};
+            \fi
+            \node[font=\tiny, text=usachgray] at (\px,-0.4) {$w_{\k}$};
+          }
+          \draw[decorate, decoration={brace, mirror, amplitude=3pt}, usachgray]
+            (0.02,-0.58) -- (3.34,-0.58) node[midway, below=3pt, font=\tiny] {entrada + bias $\to$ oculta};
+          \draw[decorate, decoration={brace, mirror, amplitude=3pt}, usachgray]
+            (3.38,-0.58) -- (5.58,-0.58) node[midway, below=3pt, font=\tiny] {oculta $\to$ salida};
+        \end{scope}
+      \end{tikzpicture}\\[2pt]
+      % \footnotesize\textit{Cada componente de $x$ es el peso de una sinapsis; $w_i=0$ la elimina (línea punteada). Aquí $D=10$ y hay 6 sinapsis activas $\Rightarrow f_1=6/10=0.6$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}{SNN y modelo neuronal de Izhikevich}
   \begin{columns}[T]
     \begin{column}{0.45\textwidth}
@@ -420,11 +497,11 @@
         \frac{du}{dt} &= a(bv-u)
       \end{align*}
       \textbf{Reinicio} si $v \geq 30\,\text{mV}$: \quad $v \leftarrow c, \;\; u \leftarrow u+d$
-      \begin{itemize}
-        \setlength{\itemsep}{1pt}
-        \item $v$: potencial de membrana; $u$: variable de recuperación; $I$: corriente sináptica.
-        \item $(a,b,c,d)$ parametrizan distintos fenotipos de disparo.
-      \end{itemize}
+      % \begin{itemize}
+      %   \setlength{\itemsep}{1pt}
+      %   \item $v$: potencial de membrana; $u$: variable de recuperación; $I$: corriente sináptica.
+      %   \item $(a,b,c,d)$ parametrizan distintos fenotipos de disparo.
+      % \end{itemize}
     \end{column}
     \begin{column}{0.53\textwidth}
       \centering
@@ -438,39 +515,168 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
+% Espiga en un tren: \spk{tiempo ms}{y}{color}; requiere \tz (origen), \ts (cm por ms) y estilo sp
+\newcommand{\spk}[3]{\draw[sp, #3] (\tz+#1*\ts, #2-0.17) -- (\tz+#1*\ts, #2+0.17);}
 \begin{frame}{Codificación y decodificación de espigas}
-  \begin{center}
-  \begin{tikzpicture}[scale=0.82, every node/.style={transform shape}, font=\small]
-    \node[draw,rounded corners,fill=usachred!10,minimum height=1cm] (val) at (0,0) {$x_i \in [0,1]$};
-    \node[draw,rounded corners,fill=lightbg,minimum height=1cm,minimum width=2.2cm,align=center] (poi) at (2.9,1.1) {Poisson\\[-1pt]\scriptsize (rate coding)};
-    \node[draw,rounded corners,fill=lightbg,minimum height=1cm,minimum width=2.2cm,align=center] (ttfs) at (2.9,-1.1) {TTFS\\[-1pt]\scriptsize (latencia)};
-    \draw[-{Latex}] (val.east) -- (poi.west);
-    \draw[-{Latex}] (val.east) -- (ttfs.west);
-    \node[draw,rounded corners,fill=usachred!10,minimum height=3cm,minimum width=1.8cm,align=center] (red) at (7.4,0) {Red\\SNN\\(Izhikevich)};
-    % Trenes de espigas: eje temporal desde cada codificador hasta la red
-    \draw[thick,-{Latex}] (poi.east) -- (red.west |- poi.east);
-    \foreach \x in {4.3,4.5,4.9,5.1,5.5,5.8} \draw[semgreen,line width=1pt] (\x,0.95) -- (\x,1.25);
-    \draw[thick,-{Latex}] (ttfs.east) -- (red.west |- ttfs.east);
-    \draw[usachred,line width=1.4pt] (4.6,-1.25) -- (4.6,-0.95);
-    \node[below,font=\scriptsize] at (4.6,-1.25) {1.\textsuperscript{a} espiga};
-    % Decodificación
-    \draw[-{Latex}] (red.east) -- (9.1,0);
-    \draw[fill=semgreen!70] (9.1,-0.9) rectangle (9.5,1.1);
-    \draw[fill=usachred!60] (9.7,-0.9) rectangle (10.1,-0.1);
-    \node[below,font=\scriptsize] at (9.3,-0.9) {c0};
-    \node[below,font=\scriptsize] at (9.9,-0.9) {c1};
-    \node[above,font=\scriptsize] at (9.6,1.1) {conteo espigas};
-    \node[draw,rounded corners,fill=usachred,text=white,align=center] (arg) at (11.9,0) {\scriptsize\textbf{Rate}\\[-2pt]\scriptsize\textbf{argmax}};
-    \draw[-{Latex}] (10.1,0) -- (arg);
-    \draw[-{Latex}] (arg) -- ++(1.6,0) node[right,align=left,font=\scriptsize] {clase\\predicha};
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      train/.style={usachgray!60, thick},
+      sp/.style={line width=1.3pt},
+      hdr/.style={font=\small\bfseries, anchor=west},
+      lab/.style={anchor=east, font=\scriptsize},
+      note/.style={anchor=west, font=\tiny, text=usachgray},
+    ]
+    % escala temporal: 50 ms -> 4.5 cm, origen en x=1.2
+    \def\tz{1.2}\def\ts{0.09}
+    \colorlet{poicol}{semgreen!85!black}
+    \colorlet{ttfscol}{semred!85!black}
+
+    % ===================== Poisson =====================
+    \node[hdr, text=poicol] at (0,3.95) {Poisson \normalfont\scriptsize(tasa)};
+    \node[note] at (2.6,3.95) {$p = x \cdot 100\,\text{Hz} \cdot dt$ en cada paso};
+    \node[lab] at (1.05,3.35) {$x = 0.9$};
+    \draw[train] (\tz,3.35) -- (\tz+4.5,3.35);
+    \foreach \t in {3,16,29,42} \spk{\t}{3.35}{poicol}
+    \node[note] at (\tz+4.6,3.35) {muchas espigas};
+    \node[lab] at (1.05,2.8) {$x = 0.2$};
+    \draw[train] (\tz,2.8) -- (\tz+4.5,2.8);
+    \spk{31}{2.8}{poicol}
+    \node[note] at (\tz+4.6,2.8) {pocas espigas};
+
+    % ===================== TTFS =====================
+    \node[hdr, text=ttfscol] at (0,2.15) {TTFS \normalfont\scriptsize(latencia)};
+    \node[note] at (2.6,2.15) {$t = (1-x)\, t_{max}$, \textbf{una} espiga};
+    \node[lab] at (1.05,1.55) {$x = 0.9$};
+    \draw[train] (\tz,1.55) -- (\tz+4.5,1.55);
+    \spk{5}{1.55}{ttfscol}
+    \draw[{Stealth[length=1mm]}-{Stealth[length=1mm]}, ttfscol] (\tz,1.3) -- (\tz+5*\ts,1.3);
+    \node[note] at (\tz+4.6,1.55) {temprana};
+    \node[lab] at (1.05,1.0) {$x = 0.2$};
+    \draw[train] (\tz,1.0) -- (\tz+4.5,1.0);
+    \spk{40}{1.0}{ttfscol}
+    \draw[{Stealth[length=1mm]}-{Stealth[length=1mm]}, ttfscol] (\tz,0.75) -- (\tz+40*\ts,0.75);
+    \node[note] at (\tz+4.6,1.0) {tardía};
+
+    % eje temporal
+    \draw[-{Latex[length=1.5mm]}] (\tz,0.4) -- (\tz+4.8,0.4);
+    \draw (\tz,0.34) -- (\tz,0.46) node[below=2pt, font=\tiny] {0};
+    \draw (\tz+4.5,0.34) -- (\tz+4.5,0.46) node[below=2pt, font=\tiny] {50 ms};
+    \node[font=\tiny, text=usachgray] at (\tz+2.25,0.15) {ventana de codificación};
+
+    % ===================== Red =====================
+    \node[draw, rounded corners, thick, fill=usachred!10, minimum height=3.2cm, minimum width=1.4cm, align=center]
+      (red) at (8.35,2.2) {Red\\SNN\\[-1pt]\tiny(Izhikevich)};
+    \draw[-{Latex[length=2mm]}, thick, usachgray] (7.2,2.2) -- (red.west);
+
+    % ===================== Decodificación =====================
+    \node[hdr] at (9.55,3.95) {Rate argmax \normalfont\scriptsize(decodificación)};
+    \begin{scope}[shift={(10.05,0)}]
+      \node[note] at (2.35,2.95) {conteo};
+      \node[lab] at (-0.05,2.5) {$c_0$};
+      \draw[train] (0,2.5) -- (2.2,2.5);
+      \foreach \t in {0.2,0.6,1.0,1.4,1.9} \draw[sp, usachgray!90!black] (\t,2.33) -- (\t,2.67);
+      \node[anchor=west, font=\small\bfseries] at (2.35,2.5) {5};
+      \node[lab] at (-0.05,1.9) {$c_1$};
+      \draw[train] (0,1.9) -- (2.2,1.9);
+      \foreach \t in {0.8,1.7} \draw[sp, usachgray!90!black] (\t,1.73) -- (\t,2.07);
+      \node[anchor=west, font=\small\bfseries] at (2.35,1.9) {2};
+      \node[draw, rounded corners, fill=usachred, text=white, font=\scriptsize] (arg) at (1.35,0.95)
+        {$\arg\max$ $\Rightarrow$ \textbf{clase $c_0$}};
+      \draw[-{Latex[length=1.5mm]}, usachgray] (2.5,1.7) |- (arg.east);
+      \node[note, anchor=north] at (1.35,0.65) {empates $\to$ al azar};
+    \end{scope}
+    \draw[-{Latex[length=2mm]}, thick, usachgray] (red.east) -- (9.75,2.2);
   \end{tikzpicture}
-  \end{center}
-  \begin{itemize}\small
-    \item \textbf{Poisson}: espiga por paso con probabilidad $\propto$ valor normalizado (tasa media).
-    \item \textbf{TTFS}: a lo sumo una espiga; la latencia codifica la intensidad (más alto $\Rightarrow$ más temprano).
-    \item \textbf{Rate argmax} (fijo): cuenta espigas de salida en la ventana y elige la neurona con más conteo (empates $\rightarrow$ azar uniforme).
+
+  \vspace{2pt}
+  \begin{itemize}\footnotesize
+    \setlength{\itemsep}{1pt}
+    \item \textbf{Poisson}: valor alto $\Rightarrow$ \textbf{más espigas}; es estocástico (cada simulación da un tren distinto).
+    \item \textbf{TTFS}: valor alto $\Rightarrow$ espiga \textbf{más temprana}; a lo sumo una espiga por entrada.
+    \item \textbf{Rate argmax}: gana la neurona de salida que más dispara en la ventana.
   \end{itemize}
-  % \centering\footnotesize\textit{El codificador es el único elemento de arquitectura que se optimiza; reaparecerá en el tiempo de cómputo.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Algoritmos evolutivos multiobjetivo dispersos (SMOEA)}
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      stage/.style={draw=usachred, thick, rounded corners=3pt, fill=usachred!8, align=center,
+                    minimum width=2.5cm, minimum height=0.72cm, inner sep=2pt},
+      opstage/.style={stage, fill=usachred!25},
+      cyc/.style={-{Latex[length=1.8mm]}, thick, usachgray},
+      gene/.style={draw=gray!70, minimum size=0.24cm, inner sep=0pt},
+      gon/.style={gene, fill=usachred!65},
+      gmid/.style={gene, fill=usachred!30},
+      goff/.style={gene, fill=white},
+      gnew/.style={gene, draw=semred, very thick},
+    ]
+    % ---------------- Ciclo ----------------
+    \node[stage, fill=white, dashed] (init) at (0,2.4) {\textbf{Inicialización}: $N$ redes con\\distintos niveles de dispersión};
+    \node[stage] (pop)  at (0,1.35)      {\textbf{Población} $P$\\$N$ redes (vectores $x$)};
+    \node[stage] (sel)  at (2.1,0.45)    {\textbf{Selección de padres}\\(torneo binario)};
+    \node[opstage] (cx) at (2.1,-0.85)   {\textbf{Cruce}\\combina dos padres};
+    \node[opstage] (mut) at (0,-1.7)     {\textbf{Mutación}\\perturba a cada hijo};
+    \node[stage] (ev)   at (-2.1,-0.85)  {\textbf{Evaluación}\\simular SNN $\Rightarrow (f_1,f_2)$};
+    \node[stage] (surv) at (-2.1,0.45)   {\textbf{Selección de supervivientes}\\$P \cup$ hijos $\to$ mejores $N$};
+    \draw[cyc] (init) -- (pop);
+    \draw[cyc] (pop.east)  to[out=0,in=90]    (sel.north);
+    \draw[cyc] (sel)       -- (cx);
+    \draw[cyc] (cx.south)  to[out=-90,in=0]   (mut.east);
+    \draw[cyc] (mut.west)  to[out=180,in=-90] (ev.south);
+    \draw[cyc] (ev)        -- (surv);
+    \draw[cyc] (surv.north) to[out=90,in=180] (pop.west);
+    \node[text=usachgray, align=center, font=\footnotesize\itshape] at (0,-0.2) {una\\generación};
+
+    % ---------------- Genotipos: mutación ----------------
+    \begin{scope}[shift={(-1.55,-2.36)}]
+      \foreach \s [count=\k from 0] in {gon,gon,gon,goff,gmid,goff}   \node[\s] at (\k*0.26,0) {};
+      \draw[-{Latex[length=1.2mm]}, usachgray] (1.5,0) -- (1.85,0);
+      \begin{scope}[xshift=2.0cm]
+        \foreach \s [count=\k from 0] in {gon,goff,gmid,goff,gmid,goff} \node[\s] at (\k*0.26,0) {};
+        \node[gnew, fill=white] at (0.26,0) {};
+        \node[gnew, fill=usachred!30] at (0.52,0) {};
+      \end{scope}
+      \node[anchor=west, font=\tiny, text=usachgray, align=left] at (3.6,0) {cambia pesos y\\apaga/enciende conexiones};
+    \end{scope}
+
+    % Leyenda de genes
+    \begin{scope}[shift={(5.5,-1.9)}]
+      \node[gon] at (0,0) {};  \node[anchor=west, font=\tiny] at (0.15,0) {conexión activa ($w_i\neq0$)};
+      \node[goff] at (0,-0.3) {}; \node[anchor=west, font=\tiny] at (0.15,-0.3) {conexión eliminada ($w_i=0$)};
+    \end{scope}
+
+    % ---------------- Salida: población final ----------------
+    \node[font=\footnotesize\bfseries, text=usachred] (fin) at (6.65,1.9) {Población final};
+    \draw[-{Latex[length=2mm]}, thick, usachred] (pop.north east) ++(0,-0.12) -- (fin.west |- 0,1.78)
+      node[pos=0.55, below, font=\tiny, text=usachred] {al agotar FE};
+    % N redes finales (genotipos con distinta densidad)
+    \begin{scope}[shift={(5.6,1.25)}]
+      \foreach \row [count=\r from 0] in {
+          {gon,gon,gmid,gon,gon,gmid},
+          {gon,gmid,goff,gon,gon,goff},
+          {gmid,goff,gon,goff,gon,goff},
+          {goff,gon,goff,goff,gmid,goff},
+          {goff,goff,gon,goff,goff,goff}} {
+        \foreach \s [count=\k from 0] in \row \node[\s] at (\k*0.26,-\r*0.34) {};
+        \node[anchor=west, font=\tiny, text=usachgray] at (1.5,-\r*0.34) {red \the\numexpr\r+1\relax};
+      }
+      \node[font=\small, text=usachgray] at (0.65,-1.78) {$\vdots$};
+      \node[anchor=west, font=\tiny, text=usachgray] at (1.5,-1.78) {red $N$};
+      \node[draw=usachred, thick, rounded corners=3pt, fit={(-0.25,0.25)(2.35,-2.1)}] {};
+      \node[font=\tiny, text=usachgray, align=center] at (1.05,-2.5) {redes con distinta\\complejidad y error};
+    \end{scope}
+  \end{tikzpicture}
+
+  \vspace{-1pt}
+  \begin{itemize}\footnotesize
+    \setlength{\itemsep}{0pt}
+    \item Cada individuo es \textbf{una red}: el vector $x$ de pesos; los ceros son conexiones eliminadas.
+    \item Un \textbf{SMOEA} adapta la inicialización y los operadores para \textbf{respetar y controlar los ceros} de $x$.
+    \item El resultado no es una sola red, sino un \alert{conjunto de compromisos} entre complejidad y error.
+  \end{itemize}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -484,9 +690,6 @@
         \item \textbf{Hipervolumen (HV)}: volumen del espacio objetivo dominado respecto a un punto de referencia $r$.
       \end{itemize}
       \vspace{4pt}
-      \begin{alertblock}{¿Por qué importa?}
-        \footnotesize Integra convergencia \emph{y} diversidad en un solo escalar, compatible con dominancia de Pareto. En este trabajo $r=(1,1)$, fijo para todo algoritmo/dataset.
-      \end{alertblock}
       \respaldo{bk-hv}{Cálculo del HV}
     \end{column}
     \begin{column}{0.5\textwidth}
@@ -499,8 +702,15 @@
           \fill[semgreen!45] \p rectangle (1,1);
         }
         \draw[usachred,thick] plot coordinates {(0.08,0.85)(0.18,0.55)(0.32,0.38)(0.5,0.27)(0.72,0.18)};
-        \foreach \p in \pts { \fill[usachred] \p circle (0.012); }
+        \foreach \p in \pts { \fill[usachred] \p circle (0.02); }
         \draw[fill=black] (1,1) circle (0.014) node[below left,font=\tiny] {$r=(1,1)$};
+        % Soluciones dominadas (dentro de la región dominada)
+        \foreach \p in {(0.27,0.72),(0.45,0.52),(0.62,0.40),(0.85,0.30),(0.40,0.88),(0.70,0.62),(0.90,0.50)}
+          \fill[gray!70] \p circle (0.016);
+        \node[font=\tiny, text=usachgray] at (0.82,0.78) {dominadas};
+        % Extremos del frente
+        \node[font=\tiny, anchor=east, text=usachgray, align=right] at (-0.04,0.85) {menos\\conexiones,\\más error};
+        \node[font=\tiny, anchor=north, text=usachgray, align=center] at (0.72,-0.03) {más conexiones,\\menos error};
       \end{tikzpicture}
       \small\textit{Área verde = HV(A,r)}
     \end{column}
@@ -510,69 +720,6 @@
 % =====================================================================
 \section{Metodología}
 % =====================================================================
-\begin{frame}{Formulación del problema de SNN Dispersa}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \small
-      \[
-        f_1(x)=\frac{\|x\|_0}{\|x\|} \qquad f_2(x)=1-\mathrm{Acc}(x)
-      \]
-      \begin{itemize}
-        \item $x=(w_0,\ldots,w_{D-1})\in[0,1]^D$: vector de decisión real; $w_i=0$ desactiva la sinapsis.
-        \item Dimensión del espacio de decisión:
-      \end{itemize}
-      \[
-        D=(n_F+1)\cdot n_H + n_H\cdot n_O
-      \]
-      \small La topología es fija; el vector decide simultáneamente \textbf{presencia} de conexión e \textbf{intensidad}.
-    \end{column}
-    \begin{column}{0.52\textwidth}
-      \centering
-      \tikzset{
-          neuron/.style={circle, draw, minimum size=0.5cm},
-          inactive/.style={circle, draw, dashed, gray!60, minimum size=0.5cm},
-          conn/.style={-, gray, opacity=0.5},
-          active/.style={-, black, opacity=0.75, thick}}
-      \begin{tikzpicture}[scale=0.62, every node/.style={transform shape}, x=1.1cm, y=0.75cm]
-        \foreach \i/\y in {1/1.5, 2/0.5, 3/-0.5, 4/-1.5}
-            \node[neuron] (I\i) at (0,\y) {};
-        \foreach \j/\y in {1/2, 2/1, 3/0, 4/-1, 5/-2}
-            \node[neuron] (H\j) at (2,\y) {};
-        \node[neuron] (O1) at (4,0.6) {};
-        \node[neuron] (O2) at (4,-0.6) {};
-        \foreach \i in {1,...,4}
-            \foreach \j in {1,...,5}
-                \draw[conn] (I\i) -- (H\j);
-        \foreach \j in {1,...,5}{
-            \draw[conn] (H\j) -- (O1);
-            \draw[conn] (H\j) -- (O2);
-        }
-        \node at (0,-2.9) {\small Entrada};
-        \node at (2,-2.9) {\small Oculta};
-        \node at (4,-2.9) {\small Salida};
-        \node[font=\normalsize\bfseries] at (2,2.9) {Densa};
-      \end{tikzpicture}\hspace{4pt}%
-      \begin{tikzpicture}[scale=0.62, every node/.style={transform shape}, x=1.1cm, y=0.75cm]
-        \foreach \i/\y in {1/1.5, 2/0.5, 3/-0.5, 4/-1.5}
-            \node[neuron] (I\i) at (0,\y) {};
-        \foreach \j/\y in {1/2, 2/1, 3/0, 5/-2}
-            \node[neuron] (H\j) at (2,\y) {};
-        \node[inactive] (H4) at (2,-1) {};
-        \node[neuron] (O1) at (4,0.6) {};
-        \node[neuron] (O2) at (4,-0.6) {};
-        \foreach \i/\j in {1/1, 1/3, 2/2, 3/3, 3/5, 4/2, 4/5}
-            \draw[active] (I\i) -- (H\j);
-        \foreach \j/\o in {1/1, 2/2, 3/1, 3/2, 5/2}
-            \draw[active] (H\j) -- (O\o);
-        \node at (0,-2.9) {\small Entrada};
-        \node at (2,-2.9) {\small Oculta};
-        \node at (4,-2.9) {\small Salida};
-        \node[font=\normalsize\bfseries] at (2,2.9) {Dispersa};
-      \end{tikzpicture}\\[2pt]
-      \footnotesize\textit{La red densa define el espacio de búsqueda de dimensión $D$; una solución con $f_1$ baja es una red dispersa. La neurona punteada queda inactiva al perder todas sus conexiones.}
-    \end{column}
-  \end{columns}
-\end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}[label=sel-algoritmos]{Selección de algoritmos: regla jerárquica}
@@ -589,6 +736,10 @@
         \end{itemize}
         \item \textbf{Desempate}: publicación más reciente.
       \end{enumerate}
+      \vspace{4pt}
+      \begin{exampleblock}{¿Por qué dos algoritmos?}
+        \footnotesize Se seleccionaron \textbf{dos} algoritmos porque el tiempo de ejecución de sus experimentos era \textbf{compatible con el plazo} del trabajo de título.
+      \end{exampleblock}
     \end{column}
     \begin{column}{0.58\textwidth}
       \centering\footnotesize
@@ -667,17 +818,15 @@
       \small\textbf{Candidatos}\\[3pt]
       \footnotesize
       \renewcommand{\arraystretch}{1.1}
-      \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X c}
+      \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X}
         \toprule
-        \textbf{Framework} & \textbf{Características} & \textbf{Benchmark} \\
+        \textbf{Framework} & \textbf{Características} \\
         \midrule
-        NEST & Núcleo C++ + Python; orientado a HPC & \semaforo{1} \\
-        ANNarchy & Genera y compila C++ desde Python & \semaforo{1} \\
-        Brian2 & Python + generación de código & \semaforo{3} \\
-        \textit{snn-simulator} & Propio en C++, mismo proceso que el MOEA & \semaforo{1} \\
+        NEST & Núcleo C++ + Python; orientado a HPC \\
+        ANNarchy & Genera y compila C++ desde Python \\
+        \textit{snn-simulator} & Propio en C++, mismo proceso que el MOEA \\
         \bottomrule
-      \end{tabularx}\\[2pt]
-      \scriptsize \semaforo{1} medido \quad \semaforo{3} descartado cualitativamente
+      \end{tabularx}
     \end{column}
     \begin{column}{0.46\textwidth}
       \small\textbf{Protocolo del benchmark}\\[2pt]
@@ -689,14 +838,14 @@
         \item Uso real: la red se construye \textbf{una vez} y solo cambian los pesos entre evaluaciones.
         \item Métrica: tiempo por evaluación de \textit{fitness}; comparación con Mann-Whitney $U$.
       \end{itemize}
-      \vspace{3pt}
-      \footnotesize\textbf{Criterio:} \alert{tiempo de evaluación significativamente menor} y sin costos extra de construcción o compilación.
+      % \vspace{3pt}
+      % \footnotesize\textbf{Criterio:} \alert{tiempo de evaluación significativamente menor} y sin costos extra de construcción o compilación.
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Datasets y diseño experimental}
+\begin{frame}{Datasets}
   \begin{table}
   \centering\scriptsize
   \setlength{\tabcolsep}{4pt}
@@ -711,30 +860,14 @@
     \bottomrule
   \end{tabular}
   \end{table}
-  \vspace{-4pt}
-  {\centering\scriptsize\textbf{Partición:} protocolo determinista de PlatEMO (\textit{Sparse\_NN}): primer 80\,\% sin barajar = entrenamiento, idéntico en todas las corridas. $f_2$, HV y todas las comparaciones usan solo ese conjunto; el 20\,\% reservado no interviene. Sin \textit{train/test} ni validación cruzada $\Rightarrow$ los errores reportados son \alert{de entrenamiento}.\par}
   \vspace{2pt}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \small
-      \textbf{Tres conjuntos experimentales:}
-      \begin{itemize}
-        \item \textbf{Referencia}: MOEA-CKF vs.\ S-NSGA-II en SNN + tiempo de cómputo.
-        \item \textbf{Remuestreo}: ¿estimar $f_2$ por remuestreo mejora el HV?
-        \item \textbf{ANN}: SNN (C++) vs.\ ANN original de PlatEMO/MATLAB.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Configuración del experimento final}
-        \footnotesize
-        \textbf{31 corridas pareadas por semilla} por combinación; 40 neuronas ocultas; población 100.\\
-        \texttt{maxFE}: 20\,000 (\texttt{ds1}, \texttt{ds2}) y 40\,000 (\texttt{ds3}, \texttt{ds4}), igual para ambos algoritmos.\\
-        Hardware controlado (mismos procesos e hilos).
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+  \small\textbf{¿Por qué estos datasets?}
+  \begin{itemize}
+    \setlength{\itemsep}{4pt}
+    \item \textbf{Comparabilidad}: son los usados en los estudios originales de S-NSGA-II y MOEA-CKF.
+    \item \textbf{Reproducibilidad}: ya disponibles y formateados en PlatEMO (\textit{Sparse\_NN}) $\Rightarrow$ sin adaptación manual y misma base para la comparación con ANN.
+  \end{itemize}
 \end{frame}
-
 % ---------------------------------------------------------------------
 \begin{frame}{Búsqueda de hiperparámetros}
   \begin{columns}[T]
@@ -743,11 +876,11 @@
       \begin{itemize}
         \item \textbf{Optuna + TPE}: 60 \emph{trials} por combinación algoritmo--dataset (8 estudios).
         \item Cada \emph{trial} ejecuta el SMOEA completo con 20, 40 y 80 neuronas ocultas; objetivo externo: \textbf{HV medio}.
-        \item Espacio mixto: continuos (\texttt{disC}, \texttt{disM}, \texttt{wScale}\ldots), discretos (\texttt{refractory\_period}) y categórico (\texttt{architecture} = codificador Poisson/TTFS).
+        \item Espacio mixto: continuos, discretos y categórico.
       \end{itemize}
-      \begin{alertblock}{Precisión importante}
-        \footnotesize \texttt{sLower}, \texttt{sGap} (VSSPS) y \texttt{disSM}, \texttt{proSM} \textbf{solo intervienen en S-NSGA-II}. En MOEA-CKF se muestrearon, pero no alteran la corrida.
-      \end{alertblock}
+      % \begin{alertblock}{Precisión importante}
+      %   \footnotesize \texttt{sLower}, \texttt{sGap} (VSSPS) y \texttt{disSM}, \texttt{proSM} \textbf{solo intervienen en S-NSGA-II}. En MOEA-CKF se muestrearon, pero no alteran la corrida.
+      % \end{alertblock}
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
@@ -784,32 +917,31 @@
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------------
-\begin{frame}{Rigor estadístico: la prueba se elige por el diseño}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \small
-      \begin{itemize}
-        \item \textbf{Pareado por semilla} ($N=31$) $\to$ \textbf{Wilcoxon signed-rank}: algoritmos, remuestreo, tiempo.
-        \item \textbf{Independiente} (RNG MATLAB $\neq$ C++) $\to$ \textbf{Mann-Whitney U}: SNN vs.\ ANN.
-        \item \textbf{Tamaño de efecto} \Atwelve\ de Vargha-Delaney: $P(\text{MOEA-CKF} > \text{S-NSGA-II})$, empates $=0.5$.
-        \item \textbf{Holm-Bonferroni por familia}: 5 pruebas por dataset (algoritmos), 3 por dataset y algoritmo (plataformas), 2 por dataset (remuestreo).
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \begin{block}{¿Por qué no paramétricas?}
-        \footnotesize
-        HV con efecto techo, complejidad acotada en $[0,1]$ y cercana a 0, frentes como conteos, tiempos asimétricos. 
-        %   Decidir la prueba tras un test de normalidad altera las tasas de error (Rochon, 2012). Costo bajo: eficiencia $\approx0.955$ frente a $t$ bajo normalidad. Práctica recomendada en computación evolutiva (Demšar; Derrac; Arcuri).
-      \end{block}
-      \begin{exampleblock}{Verificación de sensibilidad}
-        \footnotesize Repetido con $t$ pareada / Welch: \textbf{misma decisión en 54 de 56} comparaciones.
-        \respaldo{bk-supuestos}{Detalle}
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-\end{frame}
 
+% ---------------------------------------------------------------------
+\begin{frame}{Diseño experimental y pruebas estadísticas}
+  \vfill
+  {\centering\footnotesize
+  \textbf{Experimento final:} \textbf{31 corridas pareadas por semilla} por combinación $\cdot$ 40 neuronas ocultas $\cdot$ población 100\\
+  \texttt{maxFE} 20\,000 (\texttt{ds1}, \texttt{ds2}) y 40\,000 (\texttt{ds3}, \texttt{ds4}), igual para ambos algoritmos $\cdot$ mismo hardware, procesos e hilos\par}
+  \vfill
+  {\centering\footnotesize
+  \renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X l l l}
+    \toprule
+    \textbf{Experimento} & \textbf{Pregunta} & \textbf{Diseño} & \textbf{Prueba} & \textbf{Holm (familia)} \\
+    \midrule
+    Referencia & ¿MOEA-CKF o S-NSGA-II? (HV, mejor red, convergencia, tiempo) & Pareado & Wilcoxon & 5 por dataset + tiempo \\
+    Remuestreo & ¿Estimar $f_2$ por submuestras mejora el HV? & Pareado & Wilcoxon & 2 por dataset \\
+    ANN & SNN (C++) vs.\ ANN (PlatEMO/MATLAB) & Independiente$^{*}$ & Mann-Whitney $U$ & 3 por dataset y alg. \\
+    \bottomrule
+  \end{tabularx}\\[2pt]
+  {\tiny $^{*}$Generadores aleatorios de MATLAB y C++ distintos: la misma semilla no produce la misma corrida.}\par}
+  \vfill
+  \vspace{4pt}
+  {\centering\respaldo{bk-pruebas}{¿Por qué no paramétricas? / Tamaño de efecto}\par}
+  \vfill
+\end{frame}
 % =====================================================================
 \section{Implementación}
 % =====================================================================
@@ -949,7 +1081,7 @@
   \end{tabular}
   \end{center}
   \vspace{-2pt}
-  \footnotesize $N=31$ corridas pareadas, Wilcoxon + Holm-Bonferroni. Entre paréntesis: n.º de características. \ns: sin diferencia significativa. $\dagger$: significativo solo antes de la corrección.
+  \footnotesize $N=31$ corridas pareadas, Wilcoxon + Holm-Bonferroni. Entre paréntesis: n.º de características. \ns: sin diferencia significativa. $\dagger$: significativo solo antes de la corrección. \respaldo{bk-tiempo}{Tiempo de cómputo}
   \begin{alertblock}{Lectura}
     \small \textbf{No hay un ganador universal.} MOEA-CKF gana en HV en los datasets de menor dimensión; S-NSGA-II en el de mayor dimensión (Sonar) y produce las redes más dispersas.
   \end{alertblock}
@@ -1009,39 +1141,6 @@
 % \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Tiempo de cómputo: MOEA-CKF vs.\ S-NSGA-II}
-  \begin{columns}[T]
-    \begin{column}{0.58\textwidth}
-      \centering\footnotesize
-      \textbf{Tiempo por corrida (conjunto de referencia)}\\[4pt]
-      \renewcommand{\arraystretch}{1.15}
-      \resizebox{\linewidth}{!}{%
-      \begin{tabular}{ccccc}
-        \toprule
-        \textbf{DS} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{Cod.\ (CKF/NSGA)} & \Atwelve \\
-        \midrule
-        1 & 275.4 s & \cellcolor{semgreen!25}159.5 s & Poisson / TTFS & 1.000 \\
-        2 & \cellcolor{semgreen!25}188.1 s & 223.4 s & TTFS / Poisson & 0.226 \\
-        3 & \cellcolor{semgreen!25}627.8 s & 1026.0 s & TTFS / Poisson & 0.000 \\
-        4 & 477.4 s & \cellcolor{semgreen!25}167.4 s & TTFS / TTFS & 1.000 \\
-        \bottomrule
-      \end{tabular}}\\[3pt]
-      \scriptsize Mediana, $N=31$ corridas pareadas por semilla, Wilcoxon signed-rank.
-    \end{column}
-    \begin{column}{0.40\textwidth}
-      \small
-      \begin{itemize}
-        \setlength{\itemsep}{6pt}
-        \item Hardware controlado (mismos procesos e hilos, sin competencia por CPU) $\Rightarrow$ tiempos comparables.
-        \item Las 4 diferencias son significativas, pero \textbf{no hay un algoritmo siempre más rápido}.
-        \item El más rápido \textbf{coincide con el codificador} elegido por cada uno.
-        \item \texttt{ds4} (mismo codificador): \textbf{apunta} a un costo algorítmico propio de MOEA-CKF. Otros hiperparámetros no se aíslan.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
 \begin{frame}{Remuestreo: ¿mejora el HV estimar $f_2$ en submuestras?}
   \begin{columns}[T]
     \begin{column}{0.50\textwidth}
@@ -1053,9 +1152,9 @@
         \item Pareado por semilla $\Rightarrow$ Wilcoxon + Holm (2 pruebas por dataset).
       \end{itemize}
       \vspace{4pt}
-      \begin{alertblock}{Cautela}
-        \scriptsize El HV con remuestreo usa errores estimados en subconjuntos, sin reevaluar en el conjunto completo: posible sesgo optimista.
-      \end{alertblock}
+      % \begin{alertblock}{Cautela}
+      %   \scriptsize El HV con remuestreo usa errores estimados en subconjuntos, sin reevaluar en el conjunto completo: posible sesgo optimista.
+      % \end{alertblock}
     \end{column}
     \begin{column}{0.48\textwidth}
       \centering\footnotesize
@@ -1109,105 +1208,77 @@
         \item \textbf{SNN más dispersa en 6/8}; excepciones en \texttt{ds4}.
       \end{itemize}
     \end{column}
-    \begin{column}{0.45\textwidth}
-      \begin{alertblock}{Salvedad}
-        \tiny La ANN no tuvo ajuste bayesiano; la comparación incluye diferencias de implementación.
-      \end{alertblock}
-    \end{column}
+    % \begin{column}{0.45\textwidth}
+    %   \begin{alertblock}{Salvedad}
+    %     \tiny La ANN no tuvo ajuste bayesiano; la comparación incluye diferencias de implementación.
+    %   \end{alertblock}
+    % \end{column}
   \end{columns}
   \respaldo{bk-ann1}{Tablas completas}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Conectividad de las redes (I): el concepto}
-  \begin{columns}[T]
+  \vfill
+  \begin{columns}[c]
     \begin{column}{0.55\textwidth}
-      \small Se analiza la \textbf{solución de mejor exactitud} de cada una de las 248 corridas (la que se desplegaría).\\[4pt]
-      \textbf{Estados de una neurona oculta:}
-      \begin{itemize}
-        \item \textcolor{semgreen!70!black}{\textbf{Viva}}: entrada y salida activas (camino completo).
-        \item \textcolor{semred}{\textbf{Muerta}}: sin ninguna conexión activa.
-        \item \textcolor{orange!90!black}{\textbf{Sumidero}}: entrada activa, sin salida.
-        \item \textcolor{yellow!70!orange}{\textbf{Fuente}}: salida activa, sin entrada.
-      \end{itemize}
+      \small Se analiza la \textbf{solución de mejor exactitud} de cada una de las 248 corridas (la que se desplegaría).\\[8pt]
       \begin{alertblock}{Dos indicadores}
-        \footnotesize \textbf{Clase desconectada}: su neurona de salida no recibe conexiones $\Rightarrow$ nunca se predice.\\
-        \textbf{Conexión inútil}: sinapsis activa que llega a un sumidero o sale de una fuente.
+        \small
+        \begin{itemize}
+          \setlength{\itemsep}{6pt}
+          \item \textbf{Clase desconectada}: su neurona de salida no recibe ninguna conexión activa $\Rightarrow$ nunca se predice.
+          \item \textbf{Conexión inútil}: sinapsis activa que no forma parte de ningún camino entrada $\to$ salida (llega a una neurona sin salida o sale de una sin entrada).
+        \end{itemize}
       \end{alertblock}
     \end{column}
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.42\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.78, every node/.style={transform shape},
-          neuron/.style={circle,draw,minimum size=0.7cm}, font=\small]
+      \begin{tikzpicture}[scale=0.85, every node/.style={transform shape},
+          neuron/.style={circle,draw,minimum size=0.7cm,fill=gray!15}, font=\small]
         \node[neuron,fill=blue!15] (i1) at (0,1.2) {};
         \node[neuron,fill=blue!15] (i2) at (0,0) {};
         \node[neuron,fill=blue!15] (i3) at (0,-1.2) {};
 
-        \node[neuron,fill=semgreen!60] (h1) at (2.4,1.5) {};
-        \node[neuron,fill=semred!50] (h2) at (2.4,0.5) {};
-        \node[neuron,fill=orange!60] (h3) at (2.4,-0.5) {};
-        \node[neuron,fill=yellow!60] (h4) at (2.4,-1.5) {};
+        \node[neuron] (h1) at (2.4,1.5) {};
+        \node[neuron] (h2) at (2.4,0.5) {};
+        \node[neuron] (h3) at (2.4,-0.5) {};
+        \node[neuron] (h4) at (2.4,-1.5) {};
 
         \node[star,star points=5,draw,fill=red!70,minimum size=0.55cm] (o1) at (4.8,0.7) {};
         \node[star,star points=5,draw,fill=red!70,minimum size=0.55cm] (o2) at (4.8,-0.7) {};
 
         \draw[-{Latex},thick] (i1) -- (h1); \draw[-{Latex},thick] (i2) -- (h1);
-        \draw[-{Latex},thick] (i1) -- (h3); \draw[-{Latex},thick,usachred,line width=1.1pt] (i3) -- (h3);
         \draw[-{Latex},thick] (h1) -- (o1);
-        \draw[-{Latex},thick,usachred,line width=1.1pt] (h4) -- (o2);
+        \draw[-{Latex},thick,usachred,line width=1.1pt] (i3) -- (h3);
+        \draw[-{Latex},thick,usachred,line width=1.1pt] (h4) -- (o1);
 
-        \node[below,font=\scriptsize] at (2.4,-2.1) {viva / muerta / sumidero / fuente};
-        \draw[decorate,decoration={brace,amplitude=4pt}] (5.3,0.4) -- (5.3,-1.9) node[midway,right,font=\scriptsize,align=left,xshift=2pt] {sin conexión\\hacia esta clase};
-      \end{tikzpicture}
-      \footnotesize\centering Esquema mínimo (4 neuronas); conexiones inútiles resaltadas en rojo.
+        \node[font=\scriptsize,anchor=west,align=left] at (5.15,-0.7) {clase\\desconectada};
+      \end{tikzpicture}\\[4pt]
+      \footnotesize Esquema mínimo: conexiones inútiles \textcolor{usachred}{\textbf{resaltadas}}.
     \end{column}
   \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Conectividad de las redes (II): resultados}
-  \vfill
-  \begin{center}
-  \small
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{8pt}
-  \begin{tabular}{lrrrr}
-    \toprule
-    \textbf{Algoritmo} & \textbf{Corridas} & \textbf{Exactitud} (\%) & \textbf{\% salida desc.} & \textbf{\% conex.\ inútiles} \\
-    \midrule
-    MOEA-CKF  & 124 & 82.7 & \cellcolor{semgreen!25}21.0 & \cellcolor{semred!20}52.5 \\
-    S-NSGA-II & 124 & 82.0 & \cellcolor{semred!20}51.6 & \cellcolor{semgreen!25}20.3 \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspace{12pt}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \small\raggedright\textbf{Salidas desconectadas}: concentradas en los datasets \textbf{desbalanceados} (S-NSGA-II: 100\% en \texttt{ds2}, 83.9\% en \texttt{ds3}).
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \small\raggedright\textbf{Conexiones inútiles}: más en MOEA-CKF en \textbf{los 4 datasets}; máximo en \texttt{ds4} para ambos ($n_F{+}1$ entradas vs.\ 2 salidas).
-    \end{column}
-  \end{columns}
-  \vspace{14pt}
-  \centering\small Ningún operador tiene noción de topología. \respaldo{bk-conect-tabla}{Por combinación} \respaldo{bk-conect-ej}{Ejemplos}
   \vfill
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Conectividad de las redes (III): ejemplos}
+\begin{frame}{Conectividad de las redes (II): ejemplos y resumen}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
-      \centering\small\textbf{Salida desconectada}\\[4pt]
-      \includegraphics[width=\linewidth]{conectividad_ds2_snsgaii.png}\\[2pt]
-      \footnotesize \texttt{ds2}, S-NSGA-II: una neurona viva y una clase desconectada.
+      \centering\small\textbf{Clase desconectada}\\[3pt]
+      \includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{conectividad_ds2_snsgaii.png}\\[1pt]
+      \scriptsize \texttt{ds2}, S-NSGA-II: una clase desconectada.\\[4pt]
+      \footnotesize\raggedright \textbf{51.6\,\%} de las redes de S-NSGA-II (vs.\ 21.0\,\% MOEA-CKF), concentradas en los datasets \textbf{desbalanceados}.
     \end{column}
     \begin{column}{0.49\textwidth}
-      \centering\small\textbf{Conexiones inútiles}\\[4pt]
-      \includegraphics[width=\linewidth]{conectividad_ds1_moeackf.png}\\[2pt]
-      \footnotesize \texttt{ds1}, MOEA-CKF: conexiones inútiles sin clase desconectada.
+      \centering\small\textbf{Conexiones inútiles}\\[3pt]
+      \includegraphics[width=\linewidth,height=0.40\textheight,keepaspectratio]{conectividad_ds1_moeackf.png}\\[1pt]
+      \scriptsize \texttt{ds1}, MOEA-CKF: sinapsis sin camino a una salida.\\[4pt]
+      \footnotesize\raggedright \textbf{52.5\,\%} de las sinapsis activas en MOEA-CKF (vs.\ 20.3\,\% S-NSGA-II), promedio por red; mayor en \textbf{los 4 datasets}.
     \end{column}
   \end{columns}
+  \vspace{2pt}
+  {\centering\footnotesize Mejor red de 124 corridas por algoritmo; exactitud similar (82.7\,\% vs.\ 82.0\,\%). Ningún operador considera la topología. \respaldo{bk-conect-res}{Tabla} \respaldo{bk-conect-tabla}{Por combinación}\par}
 \end{frame}
 
 % =====================================================================
@@ -1227,18 +1298,25 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{Cumplimiento de objetivos}
-  \scriptsize
-  \begin{tabular}{cp{10.3cm}}
-    \semaforo{1} & \textbf{O1 (cumplido)}: 2 algoritmos seleccionados mediante regla jerárquica (MOEA-CKF, S-NSGA-II), aplicados a las 4 tareas. \\[2pt]
-    \semaforo{2} & \textbf{O2 (parcial)}: \textit{snn-simulator} validado estadísticamente vs.\ ANNarchy/NEST; Brian2 solo evaluado cualitativamente. \\[2pt]
-    \semaforo{2} & \textbf{O3 (parcial)}: migración e integración exitosas (33 tests), pero la conectividad revela redes estructuralmente incoherentes. \\[2pt]
-    \semaforo{2} & \textbf{O4 (parcial)}: 4 datasets, 31 corridas pareadas. S-NSGA-II converge antes en los 4 (costo inicial de MOEA-CKF), pero no predice la calidad final; \textbf{generalización no verificada} con conjunto de prueba. \\[2pt]
-    \semaforo{1} & \textbf{O5 (cumplido)}: SNN vs.\ ANN en 8 combinaciones; salvedad de ajuste de hiperparámetros e implementación. \\
-  \end{tabular}
-  \vspace{4pt}
+  \vfill
+  {\centering\scriptsize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    & \textbf{Objetivo específico} & \textbf{Resultado} \\
+    \midrule
+    \semaforo{1} & \textbf{O1.} Seleccionar uno o más SMOEA a gran escala para SNN. & \textbf{Cumplido}: 2 algoritmos seleccionados mediante regla jerárquica (MOEA-CKF, S-NSGA-II), aplicados a las 4 tareas. \\
+    \semaforo{2} & \textbf{O2.} Seleccionar un framework de simulación SNN eficiente en C++. & \textbf{Parcial}: \textit{snn-simulator} validado estadísticamente vs.\ ANNarchy/NEST; Brian2 solo evaluado cualitativamente. \\
+    \semaforo{2} & \textbf{O3.} Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos (precisión y dispersión). & \textbf{Parcial}: migración e integración exitosas (33 tests), pero la conectividad revela redes estructuralmente incoherentes. \\
+    \semaforo{2} & \textbf{O4.} Evaluar el desempeño en tres o más conjuntos de datos. & \textbf{Parcial}: 4 datasets, 31 corridas pareadas. S-NSGA-II converge antes en los 4 (costo inicial de MOEA-CKF), pero no predice la calidad final; \textbf{generalización no verificada} con conjunto de prueba. \\
+    \semaforo{1} & \textbf{O5.} Comparar rendimiento de SNN vs.\ ANN. & \textbf{Cumplido}: SNN vs.\ ANN en 8 combinaciones; salvedad de ajuste de hiperparámetros e implementación. \\
+    \bottomrule
+  \end{tabularx}\par}
+  \vfill
   \begin{alertblock}{Objetivo general}
     \footnotesize \textbf{Cumplido parcialmente.} Plataforma funcional y validada estadísticamente, condicionada por dos limitaciones transversales: (1) la ANN de referencia superó a la SNN en las 8 combinaciones; (2) ningún algoritmo incorpora consciencia topológica.
   \end{alertblock}
+  \vfill
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -1291,6 +1369,7 @@
       \hyperlink{bk-preguntas3}{\beamergotobutton{Preguntas anticipadas (III)}}\\[2pt]
       \hyperlink{bk-hv}{\beamergotobutton{Cálculo del hipervolumen}}\\[2pt]
       \hyperlink{bk-preseleccion}{\beamergotobutton{Preselección de SMOEAs}}\\[2pt]
+      \hyperlink{bk-pruebas}{\beamergotobutton{Pruebas y tamaño de efecto}}\\[2pt]
       \hyperlink{bk-supuestos}{\beamergotobutton{Verificación de supuestos}}\\[2pt]
       \hyperlink{bk-limitaciones}{\beamergotobutton{Limitaciones metodológicas}}\\[2pt]
       \hyperlink{bk-fidelidad}{\beamergotobutton{Fidelidad de la migración}}
@@ -1308,14 +1387,19 @@
       \hyperlink{bk-mejorred}{\beamergotobutton{Indicadores mejor red}}\\[2pt]
       \hyperlink{bk-bandas}{\beamergotobutton{Bandas de complejidad}}\\[2pt]
       \hyperlink{bk-convergencia}{\beamergotobutton{Convergencia SMOEA}}\\[2pt]
+      \hyperlink{bk-tiempo}{\beamergotobutton{Tiempo de cómputo}}\\[2pt]
       \hyperlink{bk-ann1}{\beamergotobutton{SNN vs.\ ANN (ds1--ds2)}}\\[2pt]
       \hyperlink{bk-ann2}{\beamergotobutton{SNN vs.\ ANN (ds3--ds4)}}\\[2pt]
       \hyperlink{bk-remuestreo}{\beamergotobutton{Remuestreo}}\\[2pt]
+      \hyperlink{bk-conect-res}{\beamergotobutton{Conectividad: resultados}}\\[2pt]
       \hyperlink{bk-conect-tabla}{\beamergotobutton{Conectividad por combinación}}\\[2pt]
       \hyperlink{bk-conect-ej}{\beamergotobutton{Conectividad: ejemplos}}\\[2pt]
       \hyperlink{bk-conect-ds4}{\beamergotobutton{Conectividad: ds4}}
     \end{column}
   \end{columns}
+  \vspace{6pt}
+  \hspace*{-0.6em}\textbf{Algoritmos}\\[3pt]\hspace*{-0.6em}\hyperlink{bk-snsgaii}{\beamergotobutton{S-NSGA-II: pseudocódigo}}\ \hyperlink{bk-snsgaii-ops}{\beamergotobutton{S-NSGA-II: operadores}}\ \hyperlink{bk-moeackf}{\beamergotobutton{MOEA-CKF: pseudocódigo}}\ \hyperlink{bk-moeackf-know}{\beamergotobutton{MOEA-CKF: conocimiento}}\ \hyperlink{bk-moeackf-repro}{\beamergotobutton{MOEA-CKF: reproducciones}}
+
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -1440,6 +1524,37 @@
     \bottomrule
   \end{tabular}\\[6pt]
   \footnotesize Adaptado de la taxonomía de Shao et al.\ (2025). Uno o dos SMOEA por familia; luego se aplicó la regla jerárquica C1--C3 + desempate. Entorno de referencia: PlatEMO (MATLAB).
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-pruebas]{Pruebas estadísticas: justificación y tamaño de efecto}
+  \vfill
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{¿Por qué no paramétricas?}
+        \footnotesize
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item HV con efecto techo; complejidad acotada en $[0,1]$ y cercana a 0; frentes como conteos; tiempos asimétricos.
+          \item Regla fijada \textbf{a priori} según el diseño: elegir la prueba tras un test de normalidad altera las tasas de error (Rochon, 2012).
+          \item Costo bajo: eficiencia $\approx0.955$ frente a $t$ bajo normalidad. Práctica recomendada en computación evolutiva (Demšar; Derrac; Arcuri).
+          \item Verificación con $t$ pareada / Welch: \textbf{misma decisión en 54 de 56} comparaciones. \respaldo{bk-supuestos}{Detalle}
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Tamaño de efecto}
+        \footnotesize
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item \Atwelve\ de Vargha-Delaney: $P(\text{MOEA-CKF} > \text{S-NSGA-II})$, empates $=0.5$ (en SNN vs.\ ANN: $P(\text{SNN} > \text{ANN})$).
+          \item 0.5 = sin diferencia; 1 o 0 = un algoritmo siempre gana.
+          \item Complementa al valor $p$: indica \emph{cuánto} difieren, no solo \emph{si} difieren.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \vfill
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -1699,6 +1814,39 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}[label=bk-tiempo]{Tiempo de cómputo: MOEA-CKF vs.\ S-NSGA-II}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \centering\footnotesize
+      \textbf{Tiempo por corrida (conjunto de referencia)}\\[4pt]
+      \renewcommand{\arraystretch}{1.15}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{ccccc}
+        \toprule
+        \textbf{DS} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{Cod.\ (CKF/NSGA)} & \Atwelve \\
+        \midrule
+        1 & 275.4 s & \cellcolor{semgreen!25}159.5 s & Poisson / TTFS & 1.000 \\
+        2 & \cellcolor{semgreen!25}188.1 s & 223.4 s & TTFS / Poisson & 0.226 \\
+        3 & \cellcolor{semgreen!25}627.8 s & 1026.0 s & TTFS / Poisson & 0.000 \\
+        4 & 477.4 s & \cellcolor{semgreen!25}167.4 s & TTFS / TTFS & 1.000 \\
+        \bottomrule
+      \end{tabular}}\\[3pt]
+      \scriptsize Mediana, $N=31$ corridas pareadas por semilla, Wilcoxon signed-rank.
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      \begin{itemize}
+        \setlength{\itemsep}{6pt}
+        \item Hardware controlado (mismos procesos e hilos, sin competencia por CPU) $\Rightarrow$ tiempos comparables.
+        \item Las 4 diferencias son significativas, pero \textbf{no hay un algoritmo siempre más rápido}.
+        \item El más rápido \textbf{coincide con el codificador} elegido por cada uno.
+        \item \texttt{ds4} (mismo codificador): \textbf{apunta} a un costo algorítmico propio de MOEA-CKF. Otros hiperparámetros no se aíslan.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}[label=bk-ann1]{SNN vs.\ ANN, tablas completas (ds1--ds2)}
   \centering\tiny
   \begin{tabular}{lcccc}
@@ -1794,6 +1942,36 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}[label=bk-conect-res]{Conectividad de las redes: resultados}
+  \vfill
+  \begin{center}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Corridas} & \textbf{Exactitud} (\%) & \textbf{\% salida desc.} & \textbf{\% conex.\ inútiles} \\
+    \midrule
+    MOEA-CKF  & 124 & 82.7 & \cellcolor{semgreen!25}21.0 & \cellcolor{semred!20}52.5 \\
+    S-NSGA-II & 124 & 82.0 & \cellcolor{semred!20}51.6 & \cellcolor{semgreen!25}20.3 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{12pt}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \small\raggedright\textbf{Salidas desconectadas}: concentradas en los datasets \textbf{desbalanceados} (S-NSGA-II: 100\% en \texttt{ds2}, 83.9\% en \texttt{ds3}).
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \small\raggedright\textbf{Conexiones inútiles}: más en MOEA-CKF en \textbf{los 4 datasets}; máximo en \texttt{ds4} para ambos ($n_F{+}1$ entradas vs.\ 2 salidas).
+    \end{column}
+  \end{columns}
+  \vspace{14pt}
+  \centering\small Ningún operador tiene noción de topología. \respaldo{bk-conect-tabla}{Por combinación} \respaldo{bk-conect-ej}{Ejemplos}
+  \vfill
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}[label=bk-conect-tabla]{Conectividad por combinación}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
@@ -1859,6 +2037,310 @@
     \end{column}
   \end{columns}
 \end{frame}
+
+% =====================================================================
+% Algoritmos: pseudocódigo + diagramas (S-NSGA-II y MOEA-CKF)
+% =====================================================================
+\tikzset{
+  flow/.style={draw, thick, rounded corners=2pt, align=center, font=\scriptsize,
+               minimum height=0.55cm, inner sep=2.5pt, fill=white},
+  farr/.style={-{Latex[length=2mm]}, thick},
+  acell/.style={draw, minimum width=0.46cm, minimum height=0.40cm, inner sep=0pt, font=\tiny},
+  zcell/.style={acell, fill=gray!15, text=gray},
+}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-snsgaii]{S-NSGA-II: pseudocódigo y flujo}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \scriptsize
+      \begin{algorithm}[H]
+        \caption{S-NSGA-II (Kropp et al., 2024)}
+        \KwIn{$N$, $D$, $maxFE$, $s_{low}$, $s_{up}$}
+        \KwOut{población final $P$ (aprox.\ frente de Pareto)}
+        $P \leftarrow \text{VSSPS}(N, D, s_{low}, s_{up})$\;
+        $(F, CD) \leftarrow$ orden no dominado y \textit{crowding} de $P$\;
+        \While{$FE < maxFE$}{
+          $Q \leftarrow$ torneo binario sobre $P$ según $(F, -CD)$\;
+          $O \leftarrow \text{S-SBX}(Q, p_c{=}1, \eta_c)$\;
+          $O \leftarrow \text{S-PM}(O, p_m, \eta_m, p_{sm}, \eta_{sm})$\;
+          Evaluar $O$: simular la SNN $\Rightarrow (f_1, f_2)$\;
+          $(P, F, CD) \leftarrow \text{SelecciónNSGA-II}(P \cup O, N)$\;
+        }
+        \Return{$P$}
+      \end{algorithm}
+      \vspace{2pt}
+      Un solo vector real por individuo: la dispersión \textbf{emerge de sus ceros}. Sobre NSGA-II, solo cambian la \textbf{inicialización} y los \textbf{operadores}.
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.32cm]
+        \node[flow, fill=nsgacol!15, draw=nsgacol] (init) {\textbf{VSSPS}: población inicial\\con densidades distintas};
+        \node[flow, below=of init] (pop) {Población $P$ ($N$ redes)};
+        \node[flow, below=of pop] (sel) {Torneo binario\\(frente, \textit{crowding})};
+        \node[flow, below=of sel, fill=nsgacol!15, draw=nsgacol] (cx) {\textbf{S-SBX}: cruza respetando\\el patrón de ceros};
+        \node[flow, below=of cx, fill=nsgacol!15, draw=nsgacol] (mut) {\textbf{S-PM}: muta valores\\y nivel de dispersión};
+        \node[flow, below=of mut] (ev) {Evaluar $N$ hijos (simular SNN)};
+        \node[flow, below=of ev] (env) {$P \cup O$ $\to$ frentes + \textit{crowding}\\$\to$ mejores $N$};
+        \draw[farr] (init) -- (pop);
+        \draw[farr] (pop) -- (sel);
+        \draw[farr] (sel) -- (cx);
+        \draw[farr] (cx) -- (mut);
+        \draw[farr] (mut) -- (ev);
+        \draw[farr] (ev) -- (env);
+        \draw[farr] (env.east) -- ++(0.45,0) |- (pop.east)
+          node[pos=0.25, right, font=\tiny, align=left] {siguiente\\generación};
+      \end{tikzpicture}\\[2pt]
+      \tiny Naranjo: lo que S-NSGA-II agrega a NSGA-II. \respaldo{bk-snsgaii-ops}{Operadores}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-snsgaii-ops]{S-NSGA-II: los tres operadores dispersos}
+  \begin{columns}[T]
+    % ---------------- VSSPS ----------------
+    \begin{column}{0.31\textwidth}
+      \centering\small\textbf{1. VSSPS} (inicialización)\\[3pt]
+      \begin{tikzpicture}[x=0.235cm, y=0.30cm]
+        % filas: individuo, inicio, ancho (D = 16)
+        \foreach \r/\s/\w in {1/0/5, 2/5/5, 3/10/6, 4/0/4, 5/4/3, 6/7/3, 7/10/2, 8/12/1} {
+          \foreach \c in {0,...,15}
+            \draw[gray!40, fill=white] (\c,-\r) rectangle ++(1,1);
+          \fill[nsgacol!70] (\s,-\r) rectangle ++(\w,1);
+          \node[font=\tiny, anchor=east] at (-0.2,-\r+0.5) {\r};
+        }
+        \node[font=\tiny, rotate=90] at (-2.2,-4) {individuo};
+        \node[font=\tiny] at (8,-9.1) {variable $j = 1 \dots D$};
+        \draw[farr, usachgray] (16.6,-0.2) -- (16.6,-7.8) node[midway, right=1pt, font=\tiny, rotate=90, anchor=north] {densidad decrece};
+      \end{tikzpicture}\\[3pt]
+      \raggedright\scriptsize Cada individuo activa una \textbf{franja contigua}; el ancho baja de $(1-s_{low})D$ a $\approx 0$. Así la población cubre \textbf{todo el eje de complejidad} desde la generación 0, y entre todos los individuos se usan todas las variables.
+    \end{column}
+    % ---------------- S-SBX ----------------
+    \begin{column}{0.36\textwidth}
+      \centering\small\textbf{2. S-SBX} (cruce)\\[3pt]
+      \begin{tikzpicture}
+        \def\dx{0.47}
+        % P1 y P2
+        \foreach \v [count=\k from 0] in {0.6,0,0.9,0,0.2,0,0.7,0.4} {
+          \ifdim \v pt=0pt \node[zcell] at (\k*\dx,0) {0}; \else \node[acell] at (\k*\dx,0) {\v}; \fi }
+        \foreach \v [count=\k from 0] in {0.5,0.3,0,0,0.8,0,0,0.1} {
+          \ifdim \v pt=0pt \node[zcell] at (\k*\dx,-0.45) {0}; \else \node[acell] at (\k*\dx,-0.45) {\v}; \fi }
+        \node[font=\scriptsize, anchor=east] at (-0.3,0) {$P_1$};
+        \node[font=\scriptsize, anchor=east] at (-0.3,-0.45) {$P_2$};
+        % tipo de posición
+        \foreach \t [count=\k from 0] in {s,x,x,s,s,s,x,s} {
+          \if s\t \node[acell, fill=usachred!25] at (\k*\dx,-1.05) {\tiny SBX};
+          \else   \node[acell, fill=semyellow!45] at (\k*\dx,-1.05) {\tiny $\leftrightarrow$}; \fi }
+        % hijo
+        \foreach \v [count=\k from 0] in {0.58,0.3,0.9,0,0.24,0,0,0.36} {
+          \ifdim \v pt=0pt \node[zcell] at (\k*\dx,-1.65) {0}; \else \node[acell] at (\k*\dx,-1.65) {\v}; \fi }
+        \node[font=\scriptsize, anchor=east] at (-0.3,-1.65) {$C_1$};
+        % leyenda
+        \node[acell, fill=usachred!25, minimum width=0.3cm] (l1) at (0,-2.3) {};
+        \node[font=\tiny, anchor=west, align=left] at (0.2,-2.3) {ambos $=0$ o ambos $\neq0$: SBX normal};
+        \node[acell, fill=semyellow!45, minimum width=0.3cm] (l2) at (0,-2.75) {};
+        \node[font=\tiny, anchor=west, align=left] at (0.2,-2.75) {uno $=0$, otro $\neq0$: se \textbf{intercambian}};
+      \end{tikzpicture}\\[3pt]
+      \raggedright\scriptsize El SBX clásico mezclaría $0$ con $0.9$ y daría $\approx0.45$: \textbf{destruiría los ceros}. S-SBX hereda el patrón de conexiones de los padres.
+    \end{column}
+    % ---------------- S-PM ----------------
+    \begin{column}{0.31\textwidth}
+      \centering\small\textbf{3. S-PM} (mutación)\\[3pt]
+      \begin{tikzpicture}
+        \def\dx{0.40}
+        \tikzset{acell/.append style={minimum width=0.40cm}}
+        \node[font=\tiny, anchor=west] at (-0.2,0.38) {(a) PM solo en valores $\neq 0$};
+        \foreach \v [count=\k from 0] in {0.6,0,0.9,0,0.2,0,0.7,0.4} {
+          \ifdim \v pt=0pt \node[zcell] at (\k*\dx,0) {0}; \else \node[acell] at (\k*\dx,0) {\v}; \fi }
+        \draw[farr] (1.4,-0.28) -- (1.4,-0.6);
+        \foreach \v [count=\k from 0] in {0.6,0,0.85,0,0.2,0,0.7,0.4} {
+          \ifdim \v pt=0pt \node[zcell] at (\k*\dx,-0.88) {0};
+          \else \ifnum\k=2 \node[acell, fill=usachred!25] at (\k*\dx,-0.88) {\v};
+                \else \node[acell] at (\k*\dx,-0.88) {\v}; \fi \fi }
+        \node[font=\tiny, anchor=west, align=left] at (-0.2,-1.55) {(b) PM sobre la dispersión del individuo:\\ $s = 4/8 = 0.50 \ \to\  s' = 0.625$};
+        \draw[farr] (1.4,-1.95) -- (1.4,-2.25);
+        \foreach \v [count=\k from 0] in {0.6,0,0.85,0,0,0,0.7,0.4} {
+          \ifdim \v pt=0pt
+            \ifnum\k=4 \node[zcell, fill=semred!25, text=black] at (\k*\dx,-2.53) {0};
+            \else \node[zcell] at (\k*\dx,-2.53) {0}; \fi
+          \else \node[acell] at (\k*\dx,-2.53) {\v}; \fi }
+        \node[font=\tiny, anchor=west, align=left] at (-0.2,-3.05) {se apaga 1 conexión al azar ($s'>s$);\\si $s'<s$ se encienden ceros con valor aleatorio};
+      \end{tikzpicture}\\[3pt]
+      \raggedright\scriptsize Dos mutaciones \textbf{independientes}: una ajusta los pesos, otra mueve al individuo en el eje de \textbf{complejidad}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-moeackf]{MOEA-CKF: pseudocódigo y flujo}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \scriptsize
+      \begin{algorithm}[H]
+        \caption{MOEA-CKF (Ding et al., 2024)}
+        \KwIn{$N$, $D$, $maxFE$, $T{=}5$}
+        \KwOut{población final $P$; cada individuo es $(m, d)$, $x = m \odot d$}
+        $(P, pv) \leftarrow \text{AnálisisPrevio}(D, T)$\;
+        $P \leftarrow \text{SelecciónAmbiental}(P, N)$;\ $\rho \leftarrow 0.5$\;
+        \While{$FE < maxFE$}{
+          $(GSI, LSI, NSV, SV, \eta) \leftarrow \text{AnálisisDispersión}(P, pv)$\;
+          $P_1, P_2 \leftarrow$ repartir $P$ (a $P_1$ con prob.\ $\rho$)\;
+          $O_1 \leftarrow \text{Reproducción1}(P_1, GSI, LSI, NSV, SV, \eta)$\;
+          $O_2 \leftarrow \text{Reproducción2}(P_2, NSV, SV)$\;
+          Evaluar $O_1 \cup O_2$ (simular SNN)\;
+          $P \leftarrow \text{SelecciónAmbiental}(P \cup O_1 \cup O_2, N)$\;
+          $\rho \leftarrow \tfrac{1}{2}\big(\rho + \tfrac{s_1}{s_1+s_2}\big)$ \tcp*{$s_k$: sobrevivientes de $O_k$}
+        }
+        \Return{$P$}
+      \end{algorithm}
+      \vspace{2pt}
+      \textbf{SelecciónAmbiental}: sin duplicados; frentes + recorte del último frente por \textbf{vecino más cercano} (tipo SPEA2).
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.20cm]
+        \node[flow, fill=ckfcol!12, draw=ckfcol] (prior) {\textbf{Análisis previo}: $D$ redes con\\una sola conexión $\to$ $pv$};
+        \node[flow, below=of prior] (pop) {Población $P$ ($N$ redes)};
+        \node[flow, below=of pop, fill=ckfcol!12, draw=ckfcol] (sa) {\textbf{Análisis de dispersión}\\$NSV/SV$, $GSI/LSI$};
+        \node[flow, below=of sa] (split) {Repartir con prob.\ $\rho$};
+        \node[flow, below left=0.35cm and -0.9cm of split, fill=ckfcol!12, draw=ckfcol] (r1) {\textbf{Reprod.\ 1}\\PCA};
+        \node[flow, below right=0.35cm and -0.9cm of split, fill=ckfcol!12, draw=ckfcol] (r2) {\textbf{Reprod.\ 2}\\grupos};
+        \node[flow, below=1.10cm of split] (ev) {Evaluar hijos (simular SNN)};
+        \node[flow, below=of ev, fill=ckfcol!12, draw=ckfcol] (rho) {Selección ambiental $\to N$\\y actualizar $\rho$};
+        \draw[farr] (prior) -- (pop);
+        \draw[farr] (pop) -- (sa);
+        \draw[farr] (sa) -- (split);
+        \draw[farr] (split) -- node[left, font=\tiny] {$P_1$} (r1);
+        \draw[farr] (split) -- node[right, font=\tiny] {$P_2$} (r2);
+        \draw[farr] (r1) -- (ev);
+        \draw[farr] (r2) -- (ev);
+        \draw[farr] (ev) -- (rho);
+        \draw[farr] (rho.east) -- ++(0.55,0) |- (pop.east)
+          node[pos=0.25, right, font=\tiny, align=left] {siguiente\\generación};
+      \end{tikzpicture}\\[2pt]
+      \tiny Azul: lo propio de MOEA-CKF. \respaldo{bk-moeackf-know}{Conocimiento} \respaldo{bk-moeackf-repro}{Reproducciones}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-moeackf-know]{MOEA-CKF: cómo aprende qué conexiones importan}
+  \begin{columns}[T]
+    % ---------------- Análisis previo ----------------
+    \begin{column}{0.48\textwidth}
+      \centering\small\textbf{Análisis previo} (una vez, al inicio)\\[4pt]
+      \begin{tikzpicture}
+        \def\dx{0.40}
+        \tikzset{acell/.append style={minimum width=0.40cm}}
+        \foreach \r in {0,...,4} {
+          \foreach \c in {0,...,4} {
+            \ifnum\r=\c \node[acell, fill=black!75, text=white] at (\c*\dx,-\r*0.42) {1};
+            \else \node[acell] at (\c*\dx,-\r*0.42) {0}; \fi }
+          \node[font=\tiny, anchor=east] at (-0.3,-\r*0.42) {red \the\numexpr\r+1\relax};
+        }
+        \node[font=\tiny] at (0.8,0.42) {máscara $m$ = identidad};
+        \draw[farr] (2.1,-0.84) -- node[above, font=\tiny, align=center] {simular +\\orden no dom.} (3.6,-0.84);
+        % pv como barras (menor = más importante)
+        \foreach \h [count=\k from 0] in {1,3,1,2,3} {
+          \fill[ckfcol!60] (3.9+\k*0.32,-1.9) rectangle ++(0.24,\h*0.3);
+          \node[font=\tiny] at (4.02+\k*0.32,-2.05) {\the\numexpr\k+1\relax};
+        }
+        \node[font=\tiny] at (4.6,0.2) {$pv_j$ = frente de la red $j$};
+        \node[font=\tiny, text=usachgray] at (4.6,-2.35) {variable $j$};
+      \end{tikzpicture}\\[4pt]
+      \raggedright\scriptsize Se evalúan $D$ redes con \textbf{una sola conexión activa}, $T{=}5$ veces. Si la red de la conexión $j$ queda en un frente bajo, esa conexión \textbf{sola ya aporta} $\Rightarrow$ $pv_j$ bajo = importante. La población inicial se sortea con sesgo hacia las $j$ de $pv$ bajo.
+    \end{column}
+    % ---------------- Análisis de dispersión ----------------
+    \begin{column}{0.50\textwidth}
+      \centering\small\textbf{Análisis de dispersión} (cada generación)\\[4pt]
+      \begin{tikzpicture}
+        \def\dx{0.40}
+        \tikzset{acell/.append style={minimum width=0.40cm}}
+        % máscaras de la población: col 0 siempre 1, col 3 y 6 siempre 0
+        \foreach \row [count=\r from 0] in {{1,0,1,0,1,1,0,0},{1,1,0,0,1,0,0,1},{1,0,1,0,0,1,0,0},{1,1,1,0,1,0,0,1}} {
+          \foreach \b [count=\c from 0] in \row {
+            \ifnum\b=1 \node[acell, fill=black!75, text=white] at (\c*\dx,-\r*0.42) {1};
+            \else \node[acell] at (\c*\dx,-\r*0.42) {0}; \fi }
+        }
+        \node[font=\tiny, anchor=east] at (-0.3,-0.63) {$m$ de $P$};
+        \foreach \c in {0} \draw[semgreen, very thick, rounded corners=1pt] (\c*\dx-0.22,0.25) rectangle (\c*\dx+0.22,-1.5);
+        \foreach \c in {3,6} \draw[semred, very thick, rounded corners=1pt] (\c*\dx-0.22,0.25) rectangle (\c*\dx+0.22,-1.5);
+        \node[font=\tiny, anchor=west, align=left] at (-0.2,-1.82) {\textcolor{semgreen}{\textbf{AllOne}}: siempre 1 \quad \textcolor{semred}{\textbf{AllZero}}: siempre 0};
+        \node[font=\tiny, anchor=west, align=left] at (-0.2,-2.25) {$GSI$: sobre toda $P$; \ $LSI$: solo sobre los no dominados};
+        % k-means sobre pv
+        \draw[usachgray] (0,-3.0) -- (3.0,-3.0);
+        \foreach \x in {0.15,0.35,0.5,0.7} \fill[semgreen] (\x,-3.0) circle (0.06);
+        \foreach \x in {1.9,2.2,2.4,2.6,2.85} \fill[usachgray] (\x,-3.0) circle (0.06);
+        \node[font=\tiny, text=semgreen] at (0.6,-3.3) {$NSV$: $pv$ bajo, tienden a $\neq0$};
+        \node[font=\tiny, text=usachgray] at (2.5,-3.65) {$SV$: $pv$ alto, tienden a $0$};
+        \node[font=\tiny, anchor=west, align=left] at (3.1,-3.0) {$k$-means ($k{=}2$)\\sobre $pv$};
+      \end{tikzpicture}\\[4pt]
+      \raggedright\scriptsize \textbf{Conocimiento de dispersión}: columnas fijas en toda la población (AllOne / AllZero) no se tocan al cruzar. \textbf{Agrupamiento}: $pv$ se actualiza con la frecuencia de cada conexión en la élite y $k$-means separa las conexiones que \textbf{tienden a estar activas} ($NSV$) de las que \textbf{tienden a ser cero} ($SV$). Cada grupo se cruza por separado.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+{\setbeamerfont{block title}{size=\small}
+\begin{frame}[label=bk-moeackf-repro]{MOEA-CKF: las dos reproducciones y el $\rho$ adaptativo}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Reproducción 1: reducción de dimensión dual}
+        \scriptsize
+        \textbf{Máscara $m$}: se fijan las columnas AllOne (=1) y AllZero (=0) del $LSI$ (prob.\ $\eta$) o $GSI$; en el resto, cruce/mutación binaria \textbf{por separado} en $NSV$ y en $SV$.\\[3pt]
+        \textbf{Valores $d$}: PCA sobre los $d$ de $P_1$ y cruce \textbf{en el espacio reducido}:\\[3pt]
+        \centering
+        \begin{tikzpicture}[font=\tiny]
+          \node[flow, font=\tiny] (a) {$d \in \mathbb{R}^{D}$};
+          \node[flow, font=\tiny, right=0.5cm of a, fill=ckfcol!12, draw=ckfcol] (b) {$d\,U_K \in \mathbb{R}^{K}$};
+          \node[flow, font=\tiny, right=0.5cm of b] (c) {SBX + PM};
+          \node[flow, font=\tiny, right=0.5cm of c] (d) {$\cdot\,U_K^{T} \in \mathbb{R}^{D}$};
+          \draw[farr] (a) -- (b); \draw[farr] (b) -- (c); \draw[farr] (c) -- (d);
+        \end{tikzpicture}\\[2pt]
+        \raggedright $K = |AllOne| + |NSV'|$ = n.º esperado de conexiones activas $\ll D$: se busca en las \textbf{direcciones en que la población varía}, no en las $D$ variables.
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Reproducción 2: agrupamiento dual}
+        \scriptsize
+        \textbf{Máscara $m$}: cruce/mutación binaria por separado en $NSV$ y en $SV$ (sin fijar columnas).\\[3pt]
+        \textbf{Valores $d$}: SBX + PM por separado en las posiciones donde el hijo quedó \textbf{activo} ($m_j{=}1$) y donde quedó \textbf{inactivo} ($m_j{=}0$):\\[3pt]
+        \centering
+        \begin{tikzpicture}
+          \def\dx{0.42}
+          \tikzset{acell/.append style={minimum width=0.42cm}}
+          \foreach \b [count=\c from 0] in {1,0,1,1,0,0,1,0} {
+            \ifnum\b=1 \node[acell, fill=black!75, text=white] at (\c*\dx,0) {1};
+            \else \node[acell] at (\c*\dx,0) {0}; \fi
+            \ifnum\b=1 \node[acell, fill=usachred!25] at (\c*\dx,-0.45) {$d_{\c}$};
+            \else \node[acell, fill=gray!15] at (\c*\dx,-0.45) {$d_{\c}$}; \fi }
+          \node[font=\tiny, anchor=east] at (-0.3,0) {$m$ hijo};
+          \node[font=\tiny, anchor=east] at (-0.3,-0.45) {$d$};
+        \end{tikzpicture}\\[2pt]
+        \raggedright Los $d_j$ inactivos \textbf{siguen evolucionando}: si la conexión se reactiva, vuelve con un valor ya ajustado.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \scriptsize\textbf{$\rho$ adaptativo (fusión de conocimiento)}: tras la selección se cuentan los hijos sobrevivientes de cada estrategia, $s_1$ y $s_2$. La estrategia que más aporta al frente recibe \textbf{más padres} en la generación siguiente: $\rho \leftarrow \frac{1}{2}\big(\rho + \frac{s_1}{s_1+s_2}\big)$, acotado a $[0.1, 0.9]$.
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tikzpicture}[font=\tiny]
+        \draw[thick, ckfcol!60] (0,0) rectangle (3.4,0.38);
+        \fill[ckfcol!50] (0,0) rectangle (2.3,0.38);
+        \node at (1.15,0.19) {$P_1$ (Reprod.\ 1): $\rho$};
+        \node at (2.85,0.19) {$P_2$};
+        \draw[farr, semgreen] (2.3,-0.12) -- (2.8,-0.12);
+        \node[anchor=north, align=center] at (1.7,-0.2) {si $O_1$ sobrevive más, $\rho$ crece};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+}
 
 }
 
