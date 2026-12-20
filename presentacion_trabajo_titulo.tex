@@ -158,8 +158,8 @@
     \setlength{\itemsep}{8pt}
     \item \textbf{Problema y objetivos}
     \item \textbf{Fundamentos mínimos}
-    \item \textbf{Metodología}
     \item \textbf{Implementación}
+    \item \textbf{Metodología}
     \item \alert{\textbf{Resultados}}
     \item \textbf{Cierre}
   \end{enumerate}
@@ -171,38 +171,35 @@
 % =====================================================================
 \begin{frame}{Motivación}
   \begin{columns}[c]
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.50\textwidth}
+      \small
       \begin{itemize}
-        \setlength{\itemsep}{10pt}
-        \item Actualmente IA está presente en casi todas partes debido al aprendizaje profundo, basado en redes neuronales artificiales (ANN).
-        \item Su cómputo tiene un \alert{alto costo energético}.
-        % \item Esto limita su uso en \textbf{dispositivos con batería}: sensores, drones, implantes.
-        \item El cerebro humano hace mucho más con \alert{$\approx$20\,W}: razona, reconoce y controla \emph{simultáneamente}.
+        \setlength{\itemsep}{9pt}
+        \item La IA actual se basa en redes neuronales artificiales (ANN), que se ejecutan en computadores con \alert{arquitectura de von Neumann}.
+        \item En ella, el \textbf{procesador} y la \textbf{memoria} están separados: cada peso de la red debe viajar de uno a otro para poder usarse.
+        \item Con millones de pesos, lo más costoso ya no es calcular, sino \alert{mover los datos}: es el \textbf{cuello de botella de von Neumann}.
       \end{itemize}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{center}
-      \begin{tikzpicture}[scale=0.8]
-        \def\hmax{3.5}
-        \draw[thick,-{Latex}] (0,0) -- (0,3.9);
-        \node[rotate=90,anchor=south] at (-0.55,1.95) {\small Consumo (W)};
-        \draw[fill=usachred!85] (0.4,0) rectangle (1.6,\hmax);
-        \node at (1.0,\hmax+0.35) {\bfseries 250\,W};
-        \node[align=center] at (1.0,-0.75) {\small ANN\\[-2pt]\scriptsize 1 tarea\\[-3pt]\scriptsize (1000 objetos)};
-        \pgfmathsetmacro{\hbrain}{\hmax*20/250}
-        \draw[fill=semgreen!80] (2.7,0) rectangle (3.9,\hbrain);
-        \node at (3.3,\hbrain+0.35) {\bfseries 20\,W};
-        \node[align=center] at (3.3,-0.75) {\small Cerebro\\[-2pt]\scriptsize muchas tareas\\[-3pt]\scriptsize a la vez};
-      \end{tikzpicture}\\[2pt]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          blk/.style={rectangle,rounded corners=3pt,thick,minimum width=1.75cm,minimum height=2.1cm,align=center,font=\small\bfseries}]
+        \node[font=\footnotesize\bfseries] at (2.4,1.6) {Arquitectura de von Neumann};
+        \node[blk,draw=usachred!80!black,fill=usachred!25] (cpu) at (0,0) {Procesador\\[2pt]\scriptsize\mdseries calcula};
+        \node[blk,draw=usachgray,fill=lightbg] (mem) at (4.8,0) {Memoria\\[2pt]\scriptsize\mdseries guarda pesos\\[-2pt]\scriptsize\mdseries y activaciones};
+        \draw[very thick,semred!80,-{Latex}] ($(mem.west)+(0,0.22)$) -- node[above,font=\scriptsize,text=black] {leer datos} ($(cpu.east)+(0,0.22)$);
+        \draw[very thick,semred!80,-{Latex}] ($(cpu.east)+(0,-0.22)$) -- node[below,font=\scriptsize,text=black] {escribir datos} ($(mem.west)+(0,-0.22)$);
+        \node[font=\footnotesize\bfseries,text=semred] (cb) at (2.4,-1.6) {cuello de botella};
+        \draw[semred,-{Latex}] (cb) -- (2.4,-0.75);
+      \end{tikzpicture}\\[4pt]
       {\tiny\color{usachgray} Fuente: Roy et al.\ (2019)}
-      \end{center}
     \end{column}
   \end{columns}
-  \vspace{2pt}
+  \vspace{10pt}
   \begin{center}
     \begin{tikzpicture}
       \node[draw=usachred, thick, rounded corners=4pt, fill=usachred!8, inner xsep=10pt, inner ysep=5pt, font=\small] {
-        \textbf{¿Podemos acercar la IA a la eficiencia del cerebro?}};
+        \textbf{¿Y si la memoria estuviera junto al cómputo, como en el cerebro?}};
     \end{tikzpicture}
   \end{center}
 \end{frame}
@@ -215,16 +212,17 @@
       \setlength{\leftmargini}{1.2em}
       \textbf{Idea: imitar al cerebro}
       \begin{itemize}
-        \item Procesamiento \textbf{asíncrono y disperso}: se gasta energía solo ante un evento.
-        \item \textbf{Paralelismo masivo}: muchas neuronas simples operan a la vez, cada una con su \textbf{memoria local} (TrueNorth, Loihi, SpiNNaker).
+        \item \textbf{Memoria junto al cómputo}: los pesos se guardan donde se usan, \alert{sin traspaso a una memoria central}.
+        \item \textbf{Paralelismo masivo}: muchas neuronas simples operan a la vez (TrueNorth, Loihi, SpiNNaker).
+        \item Procesamiento \textbf{asíncrono}: se calcula solo ante un evento.
       \end{itemize}
       \vspace{2pt}
       \begin{exampleblock}{Modelo neuronal computacional}
         \footnotesize Las \textbf{Redes Neuronales de Espigas (SNN)} son el modelo de cómputo del paradigma neuromórfico:
         \begin{itemize}
           \item Procesan información mediante \textbf{espigas} (impulsos discretos).
-          \item Son \emph{event-driven}: pueden \textbf{reducir el consumo} energético respecto de las ANN.
-          \item En \emph{hardware} neuromórfico se han reportado reducciones significativas en tareas específicas, \alert{si la actividad es dispersa}.
+          \item Son \emph{event-driven}: una neurona solo se comunica cuando dispara.
+          \item Una \alert{red dispersa} (menos conexiones) tiene menos pesos que guardar y menos espigas que transmitir.
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -349,7 +347,7 @@
         \setlength{\itemsep}{6pt}
         \item \textbf{No dependan de gradientes} (diferenciabilidad).
         \item Aprovechen la \textbf{naturaleza discreta} de las SNN.
-        \item Optimicen no solo los pesos sinápticos, sino también la \textbf{arquitectura (topología)} para crear redes eficientes.
+        \item Optimicen no solo los pesos sinápticos, sino también la \textbf{arquitectura (topología)} para crear redes más pequeñas.
       \end{enumerate}
     \end{column}
     \begin{column}{0.42\textwidth}
@@ -417,7 +415,8 @@
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \small
-      \vspace{-6pt}
+      Es un problema de \alert{optimización multiobjetivo}:
+      \vspace{-4pt}
       \begin{gather*}
         \min_{x\in[0,1]^D} \; F(x)=\big(f_1(x),\, f_2(x)\big)\\[2pt]
         \underbrace{f_1(x)=\frac{\|x\|_a}{\|x\|}}_{\text{complejidad}} \qquad \underbrace{f_2(x)=1-\mathrm{Acc}(x)}_{\text{error}}
@@ -425,10 +424,10 @@
       \vspace{-4pt}
       \begin{itemize}
         \setlength{\itemsep}{1pt}
+        \item Arquitectura de la red de \textbf{tres capas}: entrada, oculta y salida.
         \item $x=(w_0,\ldots,w_{D-1})\in[0,1]^D$: vector de decisión real; $w_i=0$ desactiva la sinapsis.
         \item Dimensión del espacio de decisión: $D=(n_F+1)\, n_H + n_H\, n_O$.
       \end{itemize}
-      \small La topología es fija; el vector decide simultáneamente \textbf{presencia} de conexión e \textbf{intensidad}.
     \end{column}
     \begin{column}{0.52\textwidth}
       \centering
@@ -508,10 +507,13 @@
       \resizebox{\linewidth}{!}{\input{images/izhikevich_patrones.tex}}
     \end{column}
   \end{columns}
-  \vspace{-2pt}
-  \begin{alertblock}{¿Por qué Izhikevich?}
-    \footnotesize Riqueza dinámica cercana a modelos tipo Hodgkin-Huxley, a un costo computacional cercano al de integrate-and-fire: permite evaluar miles de configuraciones de red dentro del ciclo evolutivo.
-  \end{alertblock}
+  \vspace{14pt}
+  \begin{center}
+    \begin{minipage}{0.88\textwidth}
+      \centering\small
+      Se ha demostrado que el modelo de \textbf{Izhikevich} funciona mejor que otros modelos al entrenar redes neuronales de espigas con \alert{algoritmos evolutivos} {\color{usachgray}(Loyola-Jara et al., 2026)}.
+    \end{minipage}
+  \end{center}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -718,6 +720,72 @@
 \end{frame}
 
 % =====================================================================
+\section{Implementación}
+% =====================================================================
+\begin{frame}{Arquitectura del sistema}
+  \vspace{10pt}
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[font=\scriptsize,
+      mod/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=0.8cm},
+      cont/.style={draw, rounded corners=4pt, dashed, inner xsep=6pt, inner ysep=7pt},
+      ctit/.style={anchor=south west, inner sep=1.5pt, font=\scriptsize},
+      lab/.style={font=\tiny, inner sep=1.5pt},
+      flow/.style={-{Latex[length=1.6mm]}, thick, usachgray}]
+    \pgfdeclarelayer{mid}\pgfsetlayers{background,mid,main}
+    % ---------- Módulo evolutivo (platemo-cpp)
+    \node[mod, text width=6.6cm, fill=ckfcol!15] (smoea) at (3.55,2.95)
+      {\textbf{SMOEA}\\[-1pt]{\tiny operadores genéticos}};
+    \node[mod, text width=6.6cm, minimum height=0.55cm, fill=white] (core) at (3.55,1.85)
+      {\texttt{Problem}/\texttt{Solution} $\cdot$ NDSort $\cdot$ \textit{crowding} $\cdot$ torneo $\cdot$ \textbf{HV}};
+    \node[mod, text width=6.6cm, fill=usachred!15] (prob) at (3.55,0.75)
+      {\textbf{Problema \texttt{SparseSNN}}\\$f_1$ = complejidad (pesos activos) $\cdot$ $f_2$ = error};
+    \draw[flow] (smoea) -- (core);
+    \draw[flow, {Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (core) -- (prob);
+    \begin{pgfonlayer}{mid}
+      \node[cont, draw=usachred, fill=white, fit=(smoea)(core)(prob)] (evo) {};
+    \end{pgfonlayer}
+    \node[ctit] at (evo.north west) {\textbf{\textcolor{usachred}{platemo-cpp}}~\textcolor{usachgray}{módulo evolutivo}};
+    % ---------- Simulador (snn-simulator)
+    \node[mod, text width=1.9cm, fill=semgreen!15] (enc) at (9.5,2.55)
+      {\textbf{Codificador}\\Poisson / TTFS};
+    \node[mod, text width=1.5cm, fill=semgreen!35] (net) at (11.75,2.55)
+      {\textbf{Red}\\Izhikevich};
+    \node[mod, text width=1.9cm, fill=semgreen!15] (dec) at (14.0,2.55)
+      {\textbf{Decodificador}\\\textit{rate} argmax};
+    \draw[flow] (enc) -- (net);
+    \draw[flow] (net) -- (dec);
+    \node[mod, text width=6.4cm, minimum height=0.55cm, fill=white] (pool) at (11.75,1.35)
+      {\textit{pool} OpenMP: red + simulador preconstruidos \textbf{por hilo}};
+    \begin{pgfonlayer}{mid}
+      \node[cont, draw=semgreen!70!black, fill=white, fit=(enc)(dec)(pool)(enc.north|-smoea.north)(pool.south|-prob.south)] (snn) {};
+    \end{pgfonlayer}
+    \node[ctit] at (snn.north west) {\textbf{\textcolor{semgreen!70!black}{snn-simulator}}~\textcolor{usachgray}{librería estática}};
+    % ---------- Binario
+    \begin{scope}[on background layer]
+      \node[draw=usachgray!50, rounded corners=6pt, fill=lightbg, fit=(evo)(snn), inner xsep=6pt, inner ysep=11pt, yshift=6pt] (bin) {};
+    \end{scope}
+    \node[lab, text=usachgray, anchor=north east] at (bin.south east) {un solo binario \texttt{platemo\_cpp} (C++17 $\cdot$ CMake $\cdot$ Eigen $\cdot$ OpenMP)};
+    % ---------- Entradas externas
+    \node[mod, text width=4.3cm, fill=semyellow!25] (orq) at (1.9,5.45)
+      {\textbf{Configuración experimental}\\Bash/Python $\cdot$ Optuna $\cdot$ 31 semillas};
+    \node[mod, text width=3.6cm, fill=semyellow!25] (data) at (6.6,5.45)
+      {\textbf{Datasets}\\CSV $\cdot$ min-max $[0,1]$ $\cdot$ 80/20};
+    \draw[flow] ([xshift=1.4cm]orq.south) -- node[lab, right, pos=0.4] {parámetros CLI} ([xshift=1.4cm]orq.south |- evo.north);
+    \draw[flow] (data.south) -- node[lab, right, pos=0.4] {muestras} (data.south |- evo.north);
+    % ---------- Interfaz evolutivo <-> simulador
+    \draw[flow] ([yshift=5pt]prob.east) -- node[lab, above] {pesos $x$} ([yshift=5pt]prob.east -| snn.west);
+    \draw[flow, semgreen!70!black] ([yshift=-5pt]prob.east -| snn.west) -- node[lab, below] {predicciones} ([yshift=-5pt]prob.east);
+  \end{tikzpicture}}
+
+  \vspace{12pt}
+  \begin{minipage}{0.95\linewidth}
+    \footnotesize\raggedright La \textbf{migración de PlatEMO/MATLAB a C++} tiene equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
+  \end{minipage}
+  \vfill
+\end{frame}
+
+% =====================================================================
 \section{Metodología}
 % =====================================================================
 
@@ -731,15 +799,11 @@
         \item \textbf{Criterios de eliminación} (conjuntos, sin compensación):
         \begin{itemize}\footnotesize
           \item \textbf{C1}: código disponible (PlatEMO).
-          \item \textbf{C2}: resuelve entrenamiento de redes neuronales en su estudio original.
+          \item \textbf{C2}: resuelve entrenamiento de redes neuronales artificiales en su estudio original.
           \item \textbf{C3}: datasets y protocolo experimental reportados.
         \end{itemize}
         \item \textbf{Desempate}: publicación más reciente.
       \end{enumerate}
-      \vspace{4pt}
-      \begin{exampleblock}{¿Por qué dos algoritmos?}
-        \footnotesize Se seleccionaron \textbf{dos} algoritmos porque el tiempo de ejecución de sus experimentos era \textbf{compatible con el plazo} del trabajo de título.
-      \end{exampleblock}
     \end{column}
     \begin{column}{0.58\textwidth}
       \centering\footnotesize
@@ -772,8 +836,7 @@
         \item El \textbf{genotipo} es propio de cada algoritmo (se conservó el de PlatEMO):
       \end{itemize}
       \vspace{2pt}
-      \NSGA: \textbf{una capa}. El individuo \emph{es} $x$; \texttt{S-SBX}/\texttt{S-PM} actúan sobre él; la dispersión emerge de sus ceros.\\[4pt]
-      \CKF: \textbf{bi-nivel}. Máscara $m\in\{0,1\}^D$ y valores $d\in\mathbb{R}^D$, variados por separado; $x_j = m_j \cdot d_j$. Si $m_j=0$, $d_j$ se conserva y la conexión puede \textbf{reactivarse}.
+      \NSGA\ representa cada individuo con \textbf{una capa} (el vector $x$), mientras que \CKF\ usa \textbf{dos capas}: una máscara $m$ y un vector de valores $d$.
     \end{column}
     \begin{column}{0.54\textwidth}
       \centering
@@ -805,6 +868,31 @@
   \end{columns}
   % \vspace{2pt}
   % \centering\footnotesize\textit{Esta diferencia ayuda a interpretar, más adelante, el patrón de conectividad de cada algoritmo.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Datasets}
+  \begin{table}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{clcccccc}
+    \toprule
+    N\textdegree & Dataset & Usado en & Muestras & Entren.\ (80\%) & Caract. & Clases & Minoritaria \\
+    \midrule
+    1 & Statlog Australian & S-NSGA-II & 690  & 552 & 14 & 2 & 44.5\% \\
+    2 & Climate            & S-NSGA-II & 540  & 432 & 18 & 2 & \textbf{8.5\%} \\
+    3 & Statlog German     & S-NSGA-II & 1000 & 800 & 24 & 2 & \textbf{30.0\%} \\
+    4 & Connectionist Bench Sonar & MOEA-CKF & 208 & 167 & 60 & 2 & 46.6\% \\
+    \bottomrule
+  \end{tabular}
+  \end{table}
+  \vspace{2pt}
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{4pt}
+    \item Todos los datasets son de \alert{clasificación binaria}.
+    \item Son los datasets usados en los \alert{estudios originales} de los algoritmos seleccionados.
+  \end{itemize}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -845,29 +933,29 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Datasets}
-  \begin{table}
-  \centering\scriptsize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{clcccccc}
-    \toprule
-    N\textdegree & Dataset & Usado en & Muestras & Entren.\ (80\%) & Caract. & Clases & Minoritaria \\
-    \midrule
-    1 & Statlog Australian & S-NSGA-II & 690  & 552 & 14 & 2 & 44.5\% \\
-    2 & Climate            & S-NSGA-II & 540  & 432 & 18 & 2 & \textbf{8.5\%} \\
-    3 & Statlog German     & S-NSGA-II & 1000 & 800 & 24 & 2 & \textbf{30.0\%} \\
-    4 & Connectionist Bench Sonar & MOEA-CKF & 208 & 167 & 60 & 2 & 46.6\% \\
-    \bottomrule
-  \end{tabular}
-  \end{table}
-  \vspace{2pt}
-  \small\textbf{¿Por qué estos datasets?}
-  \begin{itemize}
-    \setlength{\itemsep}{4pt}
-    \item \textbf{Comparabilidad}: son los usados en los estudios originales de S-NSGA-II y MOEA-CKF.
-    \item \textbf{Reproducibilidad}: ya disponibles y formateados en PlatEMO (\textit{Sparse\_NN}) $\Rightarrow$ sin adaptación manual y misma base para la comparación con ANN.
-  \end{itemize}
+% ---------------------------------------------------------------------
+\begin{frame}{Resultados de la selección del framework}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item Orden estable: \textit{snn-simulator} $<$ ANNarchy $<$ NEST en las 6 configuraciones.
+        \item Mediana \textbf{1.7--3.6$\times$} menor que ANNarchy y \textbf{23--55$\times$} menor que NEST.
+        \item \textbf{18/18} comparaciones: $U=0$, $p\approx3\times10^{-11}$ (separación total).
+        \item Construcción en \textbf{microsegundos}; sin compilación Cython (ANNarchy: $\approx$9.7\,s).
+      \end{itemize}
+      \begin{alertblock}{Limitaciones medidas}
+        \footnotesize $\approx$9\,MB más de memoria que ANNarchy (constante). En NEST el tiempo crece entre iteraciones ($\rho\geq0.998$): no cambia el orden. \respaldo{bk-independencia}{Diagnóstico}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{plot_eval_s_median_iqr.png}\\
+      \footnotesize Tiempo de evaluación por configuración \respaldo{bk-framework}{Tablas}
+    \end{column}
+  \end{columns}
 \end{frame}
+
 % ---------------------------------------------------------------------
 \begin{frame}{Búsqueda de hiperparámetros}
   \begin{columns}[T]
@@ -919,124 +1007,6 @@
 
 
 % ---------------------------------------------------------------------
-\begin{frame}{Diseño experimental y pruebas estadísticas}
-  \vfill
-  {\centering\footnotesize
-  \textbf{Experimento final:} \textbf{31 corridas pareadas por semilla} por combinación $\cdot$ 40 neuronas ocultas $\cdot$ población 100\\
-  \texttt{maxFE} 20\,000 (\texttt{ds1}, \texttt{ds2}) y 40\,000 (\texttt{ds3}, \texttt{ds4}), igual para ambos algoritmos $\cdot$ mismo hardware, procesos e hilos\par}
-  \vfill
-  {\centering\footnotesize
-  \renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X l l l}
-    \toprule
-    \textbf{Experimento} & \textbf{Pregunta} & \textbf{Diseño} & \textbf{Prueba} & \textbf{Holm (familia)} \\
-    \midrule
-    Referencia & ¿MOEA-CKF o S-NSGA-II? (HV, mejor red, convergencia, tiempo) & Pareado & Wilcoxon & 5 por dataset + tiempo \\
-    Remuestreo & ¿Estimar $f_2$ por submuestras mejora el HV? & Pareado & Wilcoxon & 2 por dataset \\
-    ANN & SNN (C++) vs.\ ANN (PlatEMO/MATLAB) & Independiente$^{*}$ & Mann-Whitney $U$ & 3 por dataset y alg. \\
-    \bottomrule
-  \end{tabularx}\\[2pt]
-  {\tiny $^{*}$Generadores aleatorios de MATLAB y C++ distintos: la misma semilla no produce la misma corrida.}\par}
-  \vfill
-  \vspace{4pt}
-  {\centering\respaldo{bk-pruebas}{¿Por qué no paramétricas? / Tamaño de efecto}\par}
-  \vfill
-\end{frame}
-% =====================================================================
-\section{Implementación}
-% =====================================================================
-\begin{frame}{Arquitectura del sistema}
-  \vspace{10pt}
-  \centering
-  \resizebox{\linewidth}{!}{%
-  \begin{tikzpicture}[font=\scriptsize,
-      mod/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=0.8cm},
-      cont/.style={draw, rounded corners=4pt, dashed, inner xsep=6pt, inner ysep=7pt},
-      ctit/.style={anchor=south west, inner sep=1.5pt, font=\scriptsize},
-      lab/.style={font=\tiny, inner sep=1.5pt},
-      flow/.style={-{Latex[length=1.6mm]}, thick, usachgray}]
-    \pgfdeclarelayer{mid}\pgfsetlayers{background,mid,main}
-    % ---------- Módulo evolutivo (platemo-cpp)
-    \node[mod, text width=3.0cm, fill=nsgacol!15] (snsga) at (1.75,2.95)
-      {\textbf{S-NSGA-II}\\S-SBX $\cdot$ S-PM $\cdot$ VSSPS};
-    \node[mod, text width=3.7cm, fill=ckfcol!15] (ckf) at (5.5,2.95)
-      {\textbf{MOEA-CKF}\\\textit{Prior Analysis} $\cdot$ PCA $\cdot$ $k$-means};
-    \node[mod, text width=6.6cm, minimum height=0.55cm, fill=white] (core) at (3.55,1.85)
-      {\texttt{Problem}/\texttt{Solution} $\cdot$ NDSort $\cdot$ \textit{crowding} $\cdot$ torneo $\cdot$ \textbf{HV}};
-    \node[mod, text width=6.6cm, fill=usachred!15] (prob) at (3.55,0.75)
-      {\textbf{Problema \texttt{SparseSNN}}\\$f_1$ = complejidad (pesos activos) $\cdot$ $f_2$ = error};
-    \draw[flow] (snsga) -- (core.north -| snsga);
-    \draw[flow] (ckf) -- (core.north -| ckf);
-    \draw[flow, {Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (core) -- (prob);
-    \begin{pgfonlayer}{mid}
-      \node[cont, draw=usachred, fill=white, fit=(snsga)(ckf)(core)(prob)] (evo) {};
-    \end{pgfonlayer}
-    \node[ctit] at (evo.north west) {\textbf{\textcolor{usachred}{platemo-cpp}}~\textcolor{usachgray}{módulo evolutivo}};
-    % ---------- Simulador (snn-simulator)
-    \node[mod, text width=1.9cm, fill=semgreen!15] (enc) at (9.5,2.55)
-      {\textbf{Codificador}\\Poisson / TTFS};
-    \node[mod, text width=1.5cm, fill=semgreen!35] (net) at (11.75,2.55)
-      {\textbf{Red}\\Izhikevich};
-    \node[mod, text width=1.9cm, fill=semgreen!15] (dec) at (14.0,2.55)
-      {\textbf{Decodificador}\\\textit{rate} argmax};
-    \draw[flow] (enc) -- (net);
-    \draw[flow] (net) -- (dec);
-    \node[mod, text width=6.4cm, minimum height=0.55cm, fill=white] (pool) at (11.75,1.35)
-      {\textit{pool} OpenMP: red + simulador preconstruidos \textbf{por hilo}};
-    \begin{pgfonlayer}{mid}
-      \node[cont, draw=semgreen!70!black, fill=white, fit=(enc)(dec)(pool)(enc.north|-snsga.north)(pool.south|-prob.south)] (snn) {};
-    \end{pgfonlayer}
-    \node[ctit] at (snn.north west) {\textbf{\textcolor{semgreen!70!black}{snn-simulator}}~\textcolor{usachgray}{librería estática}};
-    % ---------- Binario
-    \begin{scope}[on background layer]
-      \node[draw=usachgray!50, rounded corners=6pt, fill=lightbg, fit=(evo)(snn), inner xsep=6pt, inner ysep=11pt, yshift=6pt] (bin) {};
-    \end{scope}
-    \node[lab, text=usachgray, anchor=north east] at (bin.south east) {un solo binario \texttt{platemo\_cpp} (C++17 $\cdot$ CMake $\cdot$ Eigen $\cdot$ OpenMP)};
-    % ---------- Entradas externas
-    \node[mod, text width=4.3cm, fill=semyellow!25] (orq) at (1.9,5.45)
-      {\textbf{Configuración experimental}\\Bash/Python $\cdot$ Optuna $\cdot$ 31 semillas};
-    \node[mod, text width=3.6cm, fill=semyellow!25] (data) at (6.6,5.45)
-      {\textbf{Datasets}\\CSV $\cdot$ min-max $[0,1]$ $\cdot$ 80/20};
-    \draw[flow] ([xshift=1.4cm]orq.south) -- node[lab, right, pos=0.4] {parámetros CLI} ([xshift=1.4cm]orq.south |- evo.north);
-    \draw[flow] (data.south) -- node[lab, right, pos=0.4] {muestras} (data.south |- evo.north);
-    % ---------- Interfaz evolutivo <-> simulador
-    \draw[flow] ([yshift=5pt]prob.east) -- node[lab, above] {pesos $x$} ([yshift=5pt]prob.east -| snn.west);
-    \draw[flow, semgreen!70!black] ([yshift=-5pt]prob.east -| snn.west) -- node[lab, below] {predicciones} ([yshift=-5pt]prob.east);
-  \end{tikzpicture}}
-
-  \vspace{12pt}
-  \begin{minipage}{0.95\linewidth}
-    \footnotesize\raggedright La \textbf{migración de PlatEMO/MATLAB a C++} tiene equivalencia \textbf{funcional por construcción} (lógica, operadores y genotipo conservados), \emph{no} numérica: los RNG difieren entre MATLAB y C++. \respaldo{bk-fidelidad}{Fidelidad}
-  \end{minipage}
-  \vfill
-\end{frame}
-
-% =====================================================================
-\section{Resultados}
-% =====================================================================
-\begin{frame}{Selección del simulador SNN}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \small
-      \begin{itemize}
-        \item Orden estable: \textit{snn-simulator} $<$ ANNarchy $<$ NEST en las 6 configuraciones.
-        \item Mediana \textbf{1.7--3.6$\times$} menor que ANNarchy y \textbf{23--55$\times$} menor que NEST.
-        \item \textbf{18/18} comparaciones: $U=0$, $p\approx3\times10^{-11}$ (separación total).
-        \item Construcción en \textbf{microsegundos}; sin compilación Cython (ANNarchy: $\approx$9.7\,s).
-      \end{itemize}
-      \begin{alertblock}{Limitaciones medidas}
-        \footnotesize $\approx$9\,MB más de memoria que ANNarchy (constante). En NEST el tiempo crece entre iteraciones ($\rho\geq0.998$): no cambia el orden. \respaldo{bk-independencia}{Diagnóstico}
-      \end{alertblock}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{plot_eval_s_median_iqr.png}\\
-      \footnotesize Tiempo de evaluación por configuración \respaldo{bk-framework}{Tablas}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------
 \begin{frame}{Resultados de la búsqueda de hiperparámetros}
   \vfill
   \centering\small
@@ -1063,6 +1033,33 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}{Diseño experimental y pruebas estadísticas}
+  \vfill
+  {\centering\footnotesize
+  \textbf{Experimento final:} \textbf{31 corridas pareadas por semilla} por combinación $\cdot$ 40 neuronas ocultas $\cdot$ población 100\\
+  \texttt{maxFE} 20\,000 (\texttt{ds1}, \texttt{ds2}) y 40\,000 (\texttt{ds3}, \texttt{ds4}), igual para ambos algoritmos $\cdot$ mismo hardware, procesos e hilos\par}
+  \vfill
+  {\centering\footnotesize
+  \renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X l l l}
+    \toprule
+    \textbf{Experimento} & \textbf{Diseño} & \textbf{Prueba} & \textbf{Holm (familia)} \\
+    \midrule
+    \CKF\ vs.\ \NSGA\ en SNN & Pareado & Wilcoxon & 5 por dataset + tiempo \\
+    \CKF\ y \NSGA\ con remuestreo & Pareado & Wilcoxon & 2 por dataset \\
+    ANN vs.\ SNN & Independiente$^{*}$ & Mann-Whitney $U$ & 3 por dataset y alg. \\
+    \bottomrule
+  \end{tabularx}\\[2pt]
+  {\tiny $^{*}$Generadores aleatorios de MATLAB y C++ distintos: la misma semilla no produce la misma corrida.}\par}
+  \vfill
+  \vspace{4pt}
+  {\centering\respaldo{bk-pruebas}{¿Por qué no paramétricas? / Tamaño de efecto}\par}
+  \vfill
+\end{frame}
+
+% =====================================================================
+\section{Resultados}
+% =====================================================================
 \begin{frame}{Resultado central: MOEA-CKF vs.\ S-NSGA-II en SNN}
   \begin{center}
   \small
@@ -1105,40 +1102,10 @@
   \small
   \begin{itemize}
     \item \textbf{MOEA-CKF} significativamente mejor en \texttt{ds1} y \texttt{ds2}; \textbf{S-NSGA-II} en \texttt{ds4}; \textbf{sin diferencia} en \texttt{ds3}.
-    \item Magnitud: moderada en \texttt{ds1} y \texttt{ds4}; pequeña en \texttt{ds2} (diferencia de medianas $0.0021$).
     \item Consistencia: S-NSGA-II es \textbf{menos variable} en \texttt{ds2}--\texttt{ds4}, pero en \texttt{ds1} su DE es $\approx27\times$ la de MOEA-CKF.
   \end{itemize}
   \footnotesize Mediana [IQR]. \respaldo{bk-convergencia}{Curvas de convergencia}
 \end{frame}
-
-% ---------------------------------------------------------------------
-% \begin{frame}{Frentes de Pareto combinados}
-%   \begin{columns}[T]
-%     \begin{column}{0.62\textwidth}
-%       \centering
-%       \includegraphics[height=2.75cm]{ds1_combined_front.png}\hspace{4pt}
-%       \includegraphics[height=2.75cm]{ds2_combined_front.png}\\[1pt]
-%       \includegraphics[height=2.75cm]{ds3_combined_front.png}\hspace{4pt}
-%       \includegraphics[height=2.75cm]{ds4_combined_front.png}\\
-%       \scriptsize Unión no dominada de las 31 corridas (ds1, ds2 / ds3, ds4).
-%     \end{column}
-%     \begin{column}{0.38\textwidth}
-%       \small
-%       \textbf{Mejor red de cada corrida:}
-%       \begin{itemize}\footnotesize
-%         \item \texttt{ds2}, \texttt{ds3}: S-NSGA-II con redes mucho más dispersas (complejidad 0.0024 y 0.0028 vs.\ 0.0202 y 0.0120).
-%         \item \texttt{ds1}, \texttt{ds2}: MOEA-CKF con menor error.
-%       \end{itemize}
-%       \textbf{Cobertura (C-metric):}
-%       \begin{itemize}\footnotesize
-%         \item \texttt{ds4}: 84.6\% del frente de MOEA-CKF cubierto por S-NSGA-II (vs.\ 21.4\%).
-%         \item HV y C-metric \textbf{solo coinciden claramente en \texttt{ds4}}.
-%       \end{itemize}
-%       \respaldo{bk-mejorred}{Tabla mejor red}\\
-%       \respaldo{bk-bandas}{Bandas de complejidad}
-%     \end{column}
-%   \end{columns}
-% \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Remuestreo: ¿mejora el HV estimar $f_2$ en submuestras?}
@@ -1308,7 +1275,7 @@
     \semaforo{1} & \textbf{O1.} Seleccionar uno o más SMOEA a gran escala para SNN. & \textbf{Cumplido}: 2 algoritmos seleccionados mediante regla jerárquica (MOEA-CKF, S-NSGA-II), aplicados a las 4 tareas. \\
     \semaforo{2} & \textbf{O2.} Seleccionar un framework de simulación SNN eficiente en C++. & \textbf{Parcial}: \textit{snn-simulator} validado estadísticamente vs.\ ANNarchy/NEST; Brian2 solo evaluado cualitativamente. \\
     \semaforo{2} & \textbf{O3.} Implementar un algoritmo evolutivo que optimice topología \emph{y} pesos (precisión y dispersión). & \textbf{Parcial}: migración e integración exitosas (33 tests), pero la conectividad revela redes estructuralmente incoherentes. \\
-    \semaforo{2} & \textbf{O4.} Evaluar el desempeño en tres o más conjuntos de datos. & \textbf{Parcial}: 4 datasets, 31 corridas pareadas. S-NSGA-II converge antes en los 4 (costo inicial de MOEA-CKF), pero no predice la calidad final; \textbf{generalización no verificada} con conjunto de prueba. \\
+    \semaforo{1} & \textbf{O4.} Evaluar el desempeño en tres o más conjuntos de datos. & \textbf{Cumplido}: 4 datasets, 31 corridas pareadas por combinación; HV, mejor red, convergencia y tiempo comparados estadísticamente. \\
     \semaforo{1} & \textbf{O5.} Comparar rendimiento de SNN vs.\ ANN. & \textbf{Cumplido}: SNN vs.\ ANN en 8 combinaciones; salvedad de ajuste de hiperparámetros e implementación. \\
     \bottomrule
   \end{tabularx}\par}
@@ -1384,6 +1351,7 @@
     \end{column}
     \begin{column}{0.33\textwidth}
       \textbf{Resultados detallados}\\[3pt]
+      \hyperlink{bk-frentes}{\beamergotobutton{Frentes de Pareto combinados}}\\[2pt]
       \hyperlink{bk-mejorred}{\beamergotobutton{Indicadores mejor red}}\\[2pt]
       \hyperlink{bk-bandas}{\beamergotobutton{Bandas de complejidad}}\\[2pt]
       \hyperlink{bk-convergencia}{\beamergotobutton{Convergencia SMOEA}}\\[2pt]
@@ -1410,7 +1378,7 @@
   \vspace{5pt}
 
   \small\textbf{P2. ¿Por qué no se reportó exactitud en test?}\\
-  \footnotesize Se replicó el protocolo de PlatEMO (\textit{Sparse\_NN}) usado por S-NSGA-II y MOEA-CKF: partición fija 80/20 y $f_2$ = error de entrenamiento; el 20\,\% reservado no se usa. El objetivo era comparar la capacidad de \emph{optimización} (aproximar el frente), no la capacidad predictiva. Por eso O4 queda \emph{parcial}: la generalización no se verificó (trabajo futuro).
+  \footnotesize Se replicó el protocolo de PlatEMO (\textit{Sparse\_NN}) usado por S-NSGA-II y MOEA-CKF: partición fija 80/20 y $f_2$ = error de entrenamiento; el 20\,\% reservado no se usa. El objetivo era comparar la capacidad de \emph{optimización} (aproximar el frente), no la capacidad predictiva. La generalización no se evaluó y queda como \emph{trabajo futuro}.
   \vspace{5pt}
 
   \small\textbf{P3. ¿Por qué no se trató el desbalance de clases?}\\
@@ -1750,6 +1718,35 @@
     \includegraphics[width=0.22\linewidth]{importancia_SNSGAII_ds4.png}
   \end{tabular}\\[4pt]
   \footnotesize Fila superior: MOEA-CKF; inferior: S-NSGA-II. En MOEA-CKF, la importancia aparente de \texttt{proSM} (11.4\% en ds3) refleja variabilidad entre \emph{trials}: el parámetro no interviene.
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-frentes]{Frentes de Pareto combinados}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[height=2.75cm]{ds1_combined_front.png}\hspace{4pt}
+      \includegraphics[height=2.75cm]{ds2_combined_front.png}\\[1pt]
+      \includegraphics[height=2.75cm]{ds3_combined_front.png}\hspace{4pt}
+      \includegraphics[height=2.75cm]{ds4_combined_front.png}\\
+      \scriptsize Unión no dominada de las 31 corridas (ds1, ds2 / ds3, ds4).
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \textbf{Mejor red de cada corrida:}
+      \begin{itemize}\footnotesize
+        \item \texttt{ds2}, \texttt{ds3}: S-NSGA-II con redes mucho más dispersas (complejidad 0.0024 y 0.0028 vs.\ 0.0202 y 0.0120).
+        \item \texttt{ds1}, \texttt{ds2}: MOEA-CKF con menor error.
+      \end{itemize}
+      \textbf{Cobertura (C-metric):}
+      \begin{itemize}\footnotesize
+        \item \texttt{ds4}: 84.6\% del frente de MOEA-CKF cubierto por S-NSGA-II (vs.\ 21.4\%).
+        \item HV y C-metric \textbf{solo coinciden claramente en \texttt{ds4}}.
+      \end{itemize}
+      \respaldo{bk-mejorred}{Tabla mejor red}\\
+      \respaldo{bk-bandas}{Bandas de complejidad}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
