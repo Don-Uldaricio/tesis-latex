@@ -195,13 +195,13 @@
       {\tiny\color{usachgray} Fuente: Roy et al.\ (2019)}
     \end{column}
   \end{columns}
-  \vspace{10pt}
-  \begin{center}
-    \begin{tikzpicture}
-      \node[draw=usachred, thick, rounded corners=4pt, fill=usachred!8, inner xsep=10pt, inner ysep=5pt, font=\small] {
-        \textbf{¿Y si la memoria estuviera junto al cómputo, como en el cerebro?}};
-    \end{tikzpicture}
-  \end{center}
+  % \vspace{10pt}
+  % \begin{center}
+  %   \begin{tikzpicture}
+  %     \node[draw=usachred, thick, rounded corners=4pt, fill=usachred!8, inner xsep=10pt, inner ysep=5pt, font=\small] {
+  %       \textbf{¿Y si la memoria estuviera junto al cómputo, como en el cerebro?}};
+  %   \end{tikzpicture}
+  % \end{center}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -230,25 +230,46 @@
       \centering
       \begin{tikzpicture}[
           nrn/.style={circle,draw=usachred!80!black,fill=usachred!25,minimum size=0.42cm,inner sep=0pt},
-          mem/.style={rectangle,draw=usachgray,fill=lightbg,minimum size=0.17cm,inner sep=0pt}]
-        % Neuromórfico
-        \begin{scope}
-          \node[font=\footnotesize\bfseries] at (1.6,1.45) {Neuromórfico};
-          \foreach \i in {0,...,3} {
-            \foreach \j in {0,1,2} {
-              \node[nrn] (n\i\j) at (\i*1.05+0.05,{-\j*0.85+0.75}) {};
-              \node[mem] at ($(n\i\j)+(0.24,0.2)$) {};
-            }
+          wc/.style={draw=usachgray,fill=usachred!12,minimum width=0.3cm,minimum height=0.2cm,inner sep=0pt},
+          spk/.style={-{Latex[length=2.5pt]},thick,semred!80}]
+        % ---------- Red completa
+        \node[font=\footnotesize\bfseries] at (1.6,1.72) {Red mapeada en un chip neuromórfico};
+        \foreach \i in {0,...,3} {
+          \foreach \j in {0,1,2} {
+            \node[nrn] (n\i\j) at (\i*1.05+0.05,{-\j*0.85+0.75}) {};
           }
-          \foreach \i/\k in {0/1,1/2,2/3} {
-            \foreach \j in {0,1,2} {
-              \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i\j) -- (n\k\j);
-            }
-            \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i0) -- (n\k1);
-            \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i2) -- (n\k1);
+        }
+        \foreach \i/\k in {0/1,1/2,2/3} {
+          \foreach \j in {0,1,2} {
+            \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i\j) -- (n\k\j);
           }
-          \node[font=\scriptsize,align=center,text=usachgray] at (1.6,-1.65) {cada neurona con su memoria local,\\comunicación por espigas};
+          \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i0) -- (n\k1);
+          \draw[usachred!60,-{Latex[length=1.5pt]}] (n\i2) -- (n\k1);
+        }
+        % núcleo destacado
+        \node[draw=usachdark,thick,dashed,rounded corners=3pt,fit=(n20)(n22),inner xsep=6pt,inner ysep=4pt] (zone) {};
+        \node[font=\tiny\bfseries,text=usachdark,anchor=south,inner sep=1pt] at (zone.north) {núcleo del chip};
+        % ---------- Zoom al núcleo
+        \begin{scope}[yshift=-3.0cm]
+          \node[draw=usachdark,thick,rounded corners=4pt,fill=white,minimum width=4.2cm,minimum height=1.75cm] (z) at (1.95,0) {};
+          \node[font=\tiny\bfseries,text=usachdark,anchor=north west,inner sep=2pt] at (z.north west) {Núcleo (zoom)};
+          % memoria de pesos
+          \foreach \i in {0,...,4} \foreach \j in {0,1,2}
+            \node[wc] (w\i\j) at (0.75+\i*0.3,0.15-\j*0.2) {};
+          \node[draw=usachgray,very thick,fit=(w00)(w42),inner sep=0pt] (wm) {};
+          \node[font=\tiny,anchor=north,inner sep=1.5pt] at (wm.south) {memoria local de pesos};
+          % neuronas del núcleo
+          \foreach \j in {0,1,2} {
+            \node[nrn,minimum size=0.34cm] (zn\j) at (3.5,{0.42-\j*0.42}) {};
+            \draw[usachgray,-{Latex[length=1.5pt]}] ($(wm.east)+(0,{0.2-\j*0.2})$) -- (zn\j.west);
+          }
+          % espiga entrante
+          \draw[spk] (-0.95,-0.05) -- (0.55,-0.05);
+          \node[font=\tiny,align=center,inner sep=1pt] at (-0.58,0.25) {espiga\\(ID)};
         \end{scope}
+        \draw[usachdark,densely dotted] (zone.south west) -- (z.north west);
+        \draw[usachdark,densely dotted] (zone.south east) -- (z.north east);
+        \node[font=\scriptsize,align=center,text=usachgray] at (1.6,-4.3) {llega solo la espiga: el núcleo busca el peso\\en su memoria y lo suma a la corriente};
       \end{tikzpicture}
     \end{column}
   \end{columns}
@@ -1078,33 +1099,10 @@
   \end{tabular}
   \end{center}
   \vspace{-2pt}
-  \footnotesize $N=31$ corridas pareadas, Wilcoxon + Holm-Bonferroni. Entre paréntesis: n.º de características. \ns: sin diferencia significativa. $\dagger$: significativo solo antes de la corrección. \respaldo{bk-tiempo}{Tiempo de cómputo}
+  \footnotesize $N=31$ corridas pareadas, Wilcoxon + Holm-Bonferroni. Entre paréntesis: n.º de características. \ns: sin diferencia significativa. $\dagger$: significativo solo antes de la corrección. \respaldo{bk-hvtabla}{Tabla de HV}\ \respaldo{bk-tiempo}{Tiempo de cómputo}
   \begin{alertblock}{Lectura}
     \small \textbf{No hay un ganador universal.} MOEA-CKF gana en HV en los datasets de menor dimensión; S-NSGA-II en el de mayor dimensión (Sonar) y produce las redes más dispersas.
   \end{alertblock}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Hipervolumen: el indicador principal}
-  \begin{table}
-  \centering\scriptsize
-  \begin{tabular}{cllccc}
-    \toprule
-    \textbf{Dataset} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{$p$ Wilcoxon} & \textbf{$p$ corr.} & \Atwelve \\
-    \midrule
-    1 & \cellcolor{semgreen!25}$0.8705\,[0.8704,0.8721]$ & $0.8459\,[0.7895,0.8712]$ & $1.18\times10^{-4}$* & $4.74\times10^{-4}$* & 0.710 \\
-    2 & \cellcolor{semgreen!25}$0.9298\,[0.9277,0.9319]$ & $0.9278\,[0.9277,0.9278]$ & $0.0289$*  & $0.0408$*  & 0.645 \\
-    3 & $0.7563\,[0.7484,0.7634]$ & $0.7520\,[0.7498,0.7566]$ & $0.2023$   & $0.2075$   & 0.645 \\
-    4 & $0.8043\,[0.7936,0.8283]$ & \cellcolor{semgreen!25}$0.8229\,[0.8020,0.8418]$ & $0.0051$*  & $0.0254$*  & 0.290 \\
-    \bottomrule
-  \end{tabular}
-  \end{table}
-  \small
-  \begin{itemize}
-    \item \textbf{MOEA-CKF} significativamente mejor en \texttt{ds1} y \texttt{ds2}; \textbf{S-NSGA-II} en \texttt{ds4}; \textbf{sin diferencia} en \texttt{ds3}.
-    \item Consistencia: S-NSGA-II es \textbf{menos variable} en \texttt{ds2}--\texttt{ds4}, pero en \texttt{ds1} su DE es $\approx27\times$ la de MOEA-CKF.
-  \end{itemize}
-  \footnotesize Mediana [IQR]. \respaldo{bk-convergencia}{Curvas de convergencia}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -1245,7 +1243,7 @@
     \end{column}
   \end{columns}
   \vspace{2pt}
-  {\centering\footnotesize Mejor red de 124 corridas por algoritmo; exactitud similar (82.7\,\% vs.\ 82.0\,\%). Ningún operador considera la topología. \respaldo{bk-conect-res}{Tabla} \respaldo{bk-conect-tabla}{Por combinación}\par}
+  {\centering\footnotesize Mejor red de 124 corridas por algoritmo. Ningún operador considera la topología. \respaldo{bk-conect-res}{Tabla} \respaldo{bk-conect-tabla}{Por combinación}\par}
 \end{frame}
 
 % =====================================================================
@@ -1256,10 +1254,9 @@
   \begin{enumerate}
     \setlength{\itemsep}{5pt}
     \item \textbf{Plataforma funcional}: SMOEAs migrados a C++ + simulador propio, \textbf{1.7--55$\times$} más rápido que ANNarchy/NEST.
-    \item \textbf{No hay un SMOEA dominante}: \CKF\ gana en HV en \texttt{ds1}--\texttt{ds2}, \NSGA\ en \texttt{ds4}, empate en \texttt{ds3}. S-NSGA-II produce redes más dispersas y más consistentes.
     \item \textbf{ANN supera a SNN} en HV y error en 8/8 combinaciones; la SNN es más dispersa en 6/8.
+    \item \textbf{No hay un SMOEA dominante}: \CKF\ gana en HV en \texttt{ds1}--\texttt{ds2}, \NSGA\ en \texttt{ds4}, empate en \texttt{ds3}. S-NSGA-II produce redes más dispersas y más consistentes.
     \item \textbf{Redes estructuralmente incoherentes}: 21--52\% de las mejores redes con una clase desconectada y 20--53\% de sinapsis inútiles, según el algoritmo.
-    \item \textbf{Conclusiones robustas a la prueba estadística}: 54/56 decisiones iguales con pruebas paramétricas.
   \end{enumerate}
 \end{frame}
 
@@ -1288,16 +1285,13 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{Trabajo futuro}
-  \small
-  \begin{block}{Prioritarias}
-    \begin{itemize}
-      \item \textbf{Operadores conscientes de topología}: inicialización/poda que garanticen un camino activo por clase y eliminen sinapsis de neuronas sumidero/fuente.
-      \item \textbf{Generalización y remuestreo}: reevaluar los frentes finales en el conjunto completo y en un conjunto de test independiente.
-      \item \textbf{Comparación SNN-ANN bajo ajuste equivalente}: repetir la búsqueda bayesiana también para la ANN.
-    \end{itemize}
-  \end{block}
-  \footnotesize
-  También: búsqueda de MOEA-CKF restringida a sus hiperparámetros efectivos; comparación empírica completa de frameworks (incluir Brian2); tratamiento del desbalance de clases en \texttt{ds2}/\texttt{ds3}.
+  \vfill
+  \begin{enumerate}
+    \setlength{\itemsep}{14pt}
+    \item \textbf{Operadores conscientes de topología}: inicialización/poda que garanticen un camino activo por clase y eliminen sinapsis de neuronas sumidero/fuente.
+    \item \textbf{Comparación SNN-ANN bajo ajuste equivalente}: repetir la búsqueda bayesiana también para la ANN.
+  \end{enumerate}
+  \vfill
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -1343,6 +1337,7 @@
     \end{column}
     \begin{column}{0.33\textwidth}
       \textbf{Simulador e hiperparámetros}\\[3pt]
+      \hyperlink{bk-izhikevich}{\beamergotobutton{Modelo de Izhikevich}}\\[2pt]
       \hyperlink{bk-framework}{\beamergotobutton{Benchmark de frameworks}}\\[2pt]
       \hyperlink{bk-independencia}{\beamergotobutton{Independencia (NEST)}}\\[2pt]
       \hyperlink{bk-hiper}{\beamergotobutton{Hiperparámetros ganadores}}\\[2pt]
@@ -1351,6 +1346,7 @@
     \end{column}
     \begin{column}{0.33\textwidth}
       \textbf{Resultados detallados}\\[3pt]
+      \hyperlink{bk-hvtabla}{\beamergotobutton{Hipervolumen: tabla completa}}\\[2pt]
       \hyperlink{bk-frentes}{\beamergotobutton{Frentes de Pareto combinados}}\\[2pt]
       \hyperlink{bk-mejorred}{\beamergotobutton{Indicadores mejor red}}\\[2pt]
       \hyperlink{bk-bandas}{\beamergotobutton{Bandas de complejidad}}\\[2pt]
@@ -1585,6 +1581,82 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
+\begin{frame}[label=bk-izhikevich]{Modelo de Izhikevich: ecuaciones, patrones y corriente}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \footnotesize
+      \vspace{-12pt}
+      \begin{align*}
+        \frac{dv}{dt} &= \underbrace{0.04v^2+5v+140}_{\text{genera la subida de la espiga}} -\underbrace{u}_{\text{freno}}+\underbrace{I}_{\text{entrada}}\\[-1pt]
+        \frac{du}{dt} &= a(bv-u) \qquad \text{si } v\geq 30:\; v\leftarrow c,\; u\leftarrow u+d
+      \end{align*}
+      \vspace{-12pt}
+      \begin{itemize}
+        \setlength{\itemsep}{0pt}
+        \item $v$: potencial de membrana; $u$: recuperación.
+        \item $a$: rapidez de $u$; $b$: sensibilidad de $u$ a $v$.
+        \item $c$: valor de $v$ tras la espiga; $d$: cuánto crece el freno con cada espiga.
+      \end{itemize}
+      \vspace{3pt}
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{lcccl}
+        \toprule
+        & $a$ & $b$ & $c$ & $d$\quad\textbf{Por qué dispara así} \\
+        \midrule
+        \textbf{RS} & 0.02 & 0.2 & $-65$ & 8\quad $d$ alto: se frena y se espacia \\
+        \textbf{IB} & 0.02 & 0.2 & $-55$ & 4\quad $c$ más alto: ráfaga inicial \\
+        \textbf{CH} & 0.02 & 0.2 & $-50$ & 2\quad $c$ alto, $d$ bajo: ráfagas repetidas \\
+        \textbf{FS} & 0.1 & 0.2 & $-65$ & 2\quad $a$ alto: se recupera rápido \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering\footnotesize
+      \textbf{Dinámica de $v$ y $u$} {\scriptsize(RS, escalón de corriente)}\\[2pt]
+      \begin{tikzpicture}[font=\tiny]
+        % ---- v(t): 0.028 cm/ms, 0.019 cm/mV, v=-80 en y=0
+        \begin{scope}[x=0.028cm,y=0.0145cm,shift={(0,80)}]
+          \draw[usachgray!60] (0,-80) -- (205,-80);
+          \draw[-{Latex[length=2pt]}] (0,-80) -- (0,38);
+          \foreach \y in {-65,30} \draw (0,\y) -- (-3,\y) node[left,inner sep=1pt] {\y};
+          \draw[dashed,semred!70] (0,30) -- (200,30);
+          \node[font=\scriptsize,anchor=west,inner sep=1pt] at (94,-45) {$v$ (mV)};
+          \draw[ckfcol,line width=0.6pt,line join=round] plot coordinates {(0.00,-70.00) (1.00,-70.00) (2.00,-70.00) (3.00,-70.00) (4.00,-70.00) (5.00,-70.00) (6.00,-70.00) (7.00,-70.00) (8.00,-70.00) (9.00,-70.00) (10.00,-70.00) (11.00,-70.00) (12.00,-70.00) (13.00,-70.00) (14.00,-70.00) (15.00,-70.00) (16.00,-70.00) (17.00,-70.00) (18.00,-70.00) (19.00,-70.00) (20.00,-67.59) (21.00,-59.55) (22.00,-49.69) (23.00,-21.46) (23.50,30.00) (23.50,-65.00) (24.00,-65.18) (25.00,-65.37) (26.00,-65.40) (27.00,-65.29) (28.00,-65.07) (29.00,-64.77) (30.00,-64.40) (31.00,-63.97) (32.00,-63.46) (33.00,-62.88) (34.00,-62.21) (35.00,-61.40) (36.00,-60.42) (37.00,-59.16) (38.00,-57.42) (39.00,-54.73) (40.00,-49.69) (41.00,-35.67) (42.00,30.00) (42.00,-65.00) (43.00,-70.62) (44.00,-73.45) (45.00,-74.40) (46.00,-74.56) (47.00,-74.42) (48.00,-74.18) (49.00,-73.91) (50.00,-73.62) (51.00,-73.33) (52.00,-73.03) (53.00,-72.74) (54.00,-72.44) (55.00,-72.14) (56.00,-71.84) (57.00,-71.54) (58.00,-71.24) (59.00,-70.93) (60.00,-70.62) (61.00,-70.31) (62.00,-70.00) (63.00,-69.68) (64.00,-69.36) (65.00,-69.03) (66.00,-68.69) (67.00,-68.35) (68.00,-68.01) (69.00,-67.65) (70.00,-67.28) (71.00,-66.90) (72.00,-66.51) (73.00,-66.10) (74.00,-65.66) (75.00,-65.21) (76.00,-64.72) (77.00,-64.20) (78.00,-63.63) (79.00,-62.99) (80.00,-62.27) (81.00,-61.42) (82.00,-60.40) (83.00,-59.08) (84.00,-57.26) (85.00,-54.43) (86.00,-48.99) (87.00,-32.96) (87.75,30.00) (87.75,-65.00) (88.00,-66.61) (89.00,-71.46) (90.00,-73.67) (91.00,-74.36) (92.00,-74.41) (93.00,-74.25) (94.00,-74.00) (95.00,-73.72) (96.00,-73.43) (97.00,-73.14) (98.00,-72.84) (99.00,-72.54) (100.00,-72.25) (101.00,-71.95) (102.00,-71.65) (103.00,-71.34) (104.00,-71.04) (105.00,-70.73) (106.00,-70.42) (107.00,-70.11) (108.00,-69.79) (109.00,-69.47) (110.00,-69.14) (111.00,-68.81) (112.00,-68.47) (113.00,-68.13) (114.00,-67.77) (115.00,-67.41) (116.00,-67.03) (117.00,-66.64) (118.00,-66.24) (119.00,-65.82) (120.00,-65.37) (121.00,-64.89) (122.00,-64.38) (123.00,-63.83) (124.00,-63.22) (125.00,-62.53) (126.00,-61.73) (127.00,-60.78) (128.00,-59.58) (129.00,-57.97) (130.00,-55.57) (131.00,-51.36) (132.00,-41.12) (133.00,21.97) (133.25,30.00) (133.25,-65.00) (134.00,-69.46) (135.00,-72.94) (136.00,-74.24) (137.00,-74.53) (138.00,-74.44) (139.00,-74.22) (140.00,-73.95) (141.00,-73.67) (142.00,-73.37) (143.00,-73.08) (144.00,-72.78) (145.00,-72.49) (146.00,-72.19) (147.00,-71.89) (148.00,-71.59) (149.00,-71.29) (150.00,-70.98) (151.00,-70.67) (152.00,-70.36) (153.00,-70.05) (154.00,-69.73) (155.00,-69.41) (156.00,-69.08) (157.00,-68.75) (158.00,-68.41) (159.00,-68.06) (160.00,-67.70) (161.00,-67.34) (162.00,-66.96) (163.00,-66.57) (164.00,-66.16) (165.00,-65.73) (166.00,-65.28) (167.00,-64.80) (168.00,-64.28) (169.00,-63.72) (170.00,-63.09) (171.00,-62.39) (172.00,-61.56) (173.00,-60.57) (174.00,-59.31) (175.00,-57.59) (176.00,-54.97) (177.00,-50.14) (178.00,-37.20) (179.00,30.00) (179.00,-65.00) (180.00,-70.56) (181.00,-73.37) (182.00,-74.32) (183.00,-74.48) (184.00,-74.35) (185.00,-74.11) (186.00,-73.84) (187.00,-73.55) (188.00,-73.26) (189.00,-72.96) (190.00,-72.67) (191.00,-72.37) (192.00,-72.07) (193.00,-71.77) (194.00,-71.47) (195.00,-71.16) (196.00,-70.86) (197.00,-70.55) (198.00,-70.24) (199.00,-69.92) (200.00,-69.60)};
+          \node[text=semred!80,anchor=south east,inner sep=1pt] at (200,30) {espiga: $v\leftarrow c$};
+        \end{scope}
+        % ---- u(t): 0.11 cm por unidad, u=-15 en y=-1.9
+        \begin{scope}[yshift=-0.15cm,x=0.028cm,y=0.052cm,shift={(0,-1)}]
+          \draw[usachgray!60] (0,-15) -- (205,-15);
+          \draw[-{Latex[length=2pt]}] (0,-15) -- (0,3.5);
+          \foreach \y in {-14,0} \draw (0,\y) -- (-3,\y) node[left,inner sep=1pt] {\y};
+          \node[font=\scriptsize,anchor=west,inner sep=1pt] at (150,-12.5) {$u$ (freno)};
+          \draw[nsgacol,line width=0.6pt,line join=round] plot coordinates {(0.00,-14.00) (1.00,-14.00) (2.00,-14.00) (3.00,-14.00) (4.00,-14.00) (5.00,-14.00) (6.00,-14.00) (7.00,-14.00) (8.00,-14.00) (9.00,-14.00) (10.00,-14.00) (11.00,-14.00) (12.00,-14.00) (13.00,-14.00) (14.00,-14.00) (15.00,-14.00) (16.00,-14.00) (17.00,-14.00) (18.00,-14.00) (19.00,-14.00) (20.00,-14.00) (21.00,-13.97) (22.00,-13.91) (23.00,-13.78) (23.50,-13.61) (23.50,-5.61) (24.00,-5.68) (25.00,-5.83) (26.00,-5.97) (27.00,-6.11) (28.00,-6.25) (29.00,-6.38) (30.00,-6.51) (31.00,-6.64) (32.00,-6.76) (33.00,-6.88) (34.00,-6.99) (35.00,-7.09) (36.00,-7.19) (37.00,-7.29) (38.00,-7.37) (39.00,-7.45) (40.00,-7.51) (41.00,-7.53) (42.00,-7.32) (42.00,0.68) (43.00,0.39) (44.00,0.10) (45.00,-0.20) (46.00,-0.49) (47.00,-0.77) (48.00,-1.05) (49.00,-1.33) (50.00,-1.59) (51.00,-1.85) (52.00,-2.11) (53.00,-2.35) (54.00,-2.59) (55.00,-2.83) (56.00,-3.06) (57.00,-3.28) (58.00,-3.50) (59.00,-3.71) (60.00,-3.92) (61.00,-4.12) (62.00,-4.32) (63.00,-4.51) (64.00,-4.70) (65.00,-4.88) (66.00,-5.05) (67.00,-5.22) (68.00,-5.39) (69.00,-5.55) (70.00,-5.71) (71.00,-5.86) (72.00,-6.01) (73.00,-6.15) (74.00,-6.29) (75.00,-6.43) (76.00,-6.56) (77.00,-6.68) (78.00,-6.80) (79.00,-6.92) (80.00,-7.03) (81.00,-7.14) (82.00,-7.24) (83.00,-7.33) (84.00,-7.42) (85.00,-7.49) (86.00,-7.55) (87.00,-7.56) (87.75,-7.45) (87.75,0.55) (88.00,0.48) (89.00,0.19) (90.00,-0.10) (91.00,-0.39) (92.00,-0.68) (93.00,-0.96) (94.00,-1.23) (95.00,-1.50) (96.00,-1.76) (97.00,-2.02) (98.00,-2.27) (99.00,-2.51) (100.00,-2.75) (101.00,-2.98) (102.00,-3.21) (103.00,-3.43) (104.00,-3.64) (105.00,-3.85) (106.00,-4.05) (107.00,-4.25) (108.00,-4.44) (109.00,-4.63) (110.00,-4.81) (111.00,-4.99) (112.00,-5.17) (113.00,-5.33) (114.00,-5.50) (115.00,-5.66) (116.00,-5.81) (117.00,-5.96) (118.00,-6.11) (119.00,-6.25) (120.00,-6.38) (121.00,-6.51) (122.00,-6.64) (123.00,-6.76) (124.00,-6.88) (125.00,-6.99) (126.00,-7.10) (127.00,-7.20) (128.00,-7.30) (129.00,-7.39) (130.00,-7.47) (131.00,-7.53) (132.00,-7.56) (133.00,-7.48) (133.25,-7.35) (133.25,0.65) (134.00,0.44) (135.00,0.14) (136.00,-0.15) (137.00,-0.45) (138.00,-0.73) (139.00,-1.01) (140.00,-1.29) (141.00,-1.55) (142.00,-1.81) (143.00,-2.07) (144.00,-2.32) (145.00,-2.56) (146.00,-2.79) (147.00,-3.02) (148.00,-3.25) (149.00,-3.47) (150.00,-3.68) (151.00,-3.89) (152.00,-4.09) (153.00,-4.29) (154.00,-4.48) (155.00,-4.67) (156.00,-4.85) (157.00,-5.03) (158.00,-5.20) (159.00,-5.37) (160.00,-5.53) (161.00,-5.69) (162.00,-5.84) (163.00,-5.99) (164.00,-6.13) (165.00,-6.27) (166.00,-6.41) (167.00,-6.54) (168.00,-6.66) (169.00,-6.79) (170.00,-6.90) (171.00,-7.01) (172.00,-7.12) (173.00,-7.22) (174.00,-7.32) (175.00,-7.40) (176.00,-7.48) (177.00,-7.54) (178.00,-7.56) (179.00,-7.40) (179.00,0.60) (180.00,0.32) (181.00,0.02) (182.00,-0.27) (183.00,-0.56) (184.00,-0.84) (185.00,-1.12) (186.00,-1.39) (187.00,-1.66) (188.00,-1.92) (189.00,-2.17) (190.00,-2.41) (191.00,-2.65) (192.00,-2.89) (193.00,-3.11) (194.00,-3.34) (195.00,-3.55) (196.00,-3.76) (197.00,-3.97) (198.00,-4.17) (199.00,-4.36) (200.00,-4.55)};
+          \node[text=nsgacol,anchor=west,inner sep=1pt] at (60,-12.5) {cada espiga: $u\leftarrow u+d$};
+        \end{scope}
+        % ---- I(t)
+        \begin{scope}[yshift=-1.5cm,x=0.028cm]
+          \draw[usachgray,line width=0.7pt] (0,0) -- (20,0) -- (20,0.25) -- (200,0.25);
+          \node[font=\scriptsize,anchor=east,inner sep=1pt] at (-2,0.12) {$I$};
+          \node[anchor=south west,inner sep=1pt] at (22,0.25) {$I=10$};
+          \draw[-{Latex[length=2pt]}] (0,-0.12) -- (210,-0.12) node[right,inner sep=1pt] {$t$};
+          \foreach \x in {0,100,200} \node[below,inner sep=1pt] at (\x,-0.12) {\x};
+          \node[below,inner sep=1pt] at (150,-0.12) {ms};
+        \end{scope}
+      \end{tikzpicture}\\[2pt]
+      \raggedright
+      \begin{itemize}
+        \setlength{\itemsep}{1pt}
+        \item Cada espiga sube el freno $u$ en $d$: las espigas se \textbf{espacian} (adaptación). \alert{A mayor $I$, más espigas}.
+        \item En la red, $I = g_{exc}-g_{inh}+I_{const}+\text{ruido}$: cada espiga entrante suma su \textbf{peso}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  {\tiny\color{usachgray} Modelo y parámetros: Izhikevich (2003). Trazas: simulación propia (RS, $I=10$ desde 20\,ms, sin ruido). Este trabajo usa RS.\par}
+\end{frame}
+
+% ---------------------------------------------------------------------
 \begin{frame}[label=bk-framework]{Benchmark de frameworks}
   \begin{columns}[T]
     \begin{column}{0.6\textwidth}
@@ -1718,6 +1790,29 @@
     \includegraphics[width=0.22\linewidth]{importancia_SNSGAII_ds4.png}
   \end{tabular}\\[4pt]
   \footnotesize Fila superior: MOEA-CKF; inferior: S-NSGA-II. En MOEA-CKF, la importancia aparente de \texttt{proSM} (11.4\% en ds3) refleja variabilidad entre \emph{trials}: el parámetro no interviene.
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[label=bk-hvtabla]{Hipervolumen: tabla completa}
+  \begin{table}
+  \centering\scriptsize
+  \begin{tabular}{cllccc}
+    \toprule
+    \textbf{Dataset} & \textbf{MOEA-CKF} & \textbf{S-NSGA-II} & \textbf{$p$ Wilcoxon} & \textbf{$p$ corr.} & \Atwelve \\
+    \midrule
+    1 & \cellcolor{semgreen!25}$0.8705\,[0.8704,0.8721]$ & $0.8459\,[0.7895,0.8712]$ & $1.18\times10^{-4}$* & $4.74\times10^{-4}$* & 0.710 \\
+    2 & \cellcolor{semgreen!25}$0.9298\,[0.9277,0.9319]$ & $0.9278\,[0.9277,0.9278]$ & $0.0289$*  & $0.0408$*  & 0.645 \\
+    3 & $0.7563\,[0.7484,0.7634]$ & $0.7520\,[0.7498,0.7566]$ & $0.2023$   & $0.2075$   & 0.645 \\
+    4 & $0.8043\,[0.7936,0.8283]$ & \cellcolor{semgreen!25}$0.8229\,[0.8020,0.8418]$ & $0.0051$*  & $0.0254$*  & 0.290 \\
+    \bottomrule
+  \end{tabular}
+  \end{table}
+  \small
+  \begin{itemize}
+    \item \textbf{MOEA-CKF} significativamente mejor en \texttt{ds1} y \texttt{ds2}; \textbf{S-NSGA-II} en \texttt{ds4}; \textbf{sin diferencia} en \texttt{ds3}.
+    \item Consistencia: S-NSGA-II es \textbf{menos variable} en \texttt{ds2}--\texttt{ds4}, pero en \texttt{ds1} su DE es $\approx27\times$ la de MOEA-CKF.
+  \end{itemize}
+  \footnotesize Mediana [IQR]. \respaldo{bk-convergencia}{Curvas de convergencia}
 \end{frame}
 
 % ---------------------------------------------------------------------
